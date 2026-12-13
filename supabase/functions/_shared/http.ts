@@ -15,7 +15,7 @@ export function corsHeaders(req: Request, allowed: string[] = []): Record<string
   }
 }
 
-export function json(body: unknown, status: number, headers: Record<string, string>): Response {
+export function json(body: unknown, status = 200, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: { ...headers, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },

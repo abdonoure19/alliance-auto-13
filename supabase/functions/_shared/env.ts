@@ -4,6 +4,8 @@ import { createClient } from '@supabase/supabase-js'
 import type { LeadAlertChannel } from './alerts.ts'
 import { dispatchPushNotifications } from './send-push.ts'
 import type { StaffRole } from './staff.ts'
+import { dispatchNewLeadTelegramAlerts } from './telegram-alerts.ts'
+import { createTelegramApi } from './telegram-api.ts'
 import type { StoredPushSubscription, VapidConfig } from './web-push.ts'
 
 export function serviceClient() {
@@ -90,9 +92,41 @@ export async function queryActivePushSubscriptions(
   }))
 }
 
+export function siteUrl(): string | undefined {
+  const site = Deno.env.get('SITE_URL')?.trim()
+  return site || undefined
+}
+
+export function telegramBotToken(): string | undefined {
+  return Deno.env.get('TELEGRAM_BOT_TOKEN')?.trim() || undefined
+}
+
+export function telegramWebhookSecret(): string | undefined {
+  return Deno.env.get('TELEGRAM_WEBHOOK_SECRET')?.trim() || undefined
+}
+
+export function aiEnvConfig() {
+  return {
+    apiKey: Deno.env.get('AI_API_KEY')?.trim() || undefined,
+    apiUrl: Deno.env.get('AI_API_URL')?.trim() || undefined,
+    model: Deno.env.get('AI_MODEL')?.trim() || undefined,
+  }
+}
+
+export function isAuthorizedInternalRequest(req: Request): boolean {
+  const auth = req.headers.get('authorization') ?? ''
+  const m = auth.match(/^Bearer\s+(.+)$/i)
+  const token = m ? m[1].trim() : ''
+  if (!token) return false
+  const srv = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')?.trim()
+  const cron = Deno.env.get('CRON_SECRET')?.trim()
+  return Boolean((srv && token === srv) || (cron && token === cron))
+}
+
 /** Extension points: web push (Phase 9) and Telegram (Phase 10). Disabled until configured. */
 export function leadAlertChannels(db?: ReturnType<typeof serviceClient>): LeadAlertChannel[] {
   const vapid = vapidConfig()
+  const botToken = telegramBotToken()
   return [
     {
       name: 'push',
@@ -121,8 +155,11 @@ export function leadAlertChannels(db?: ReturnType<typeof serviceClient>): LeadAl
     },
     {
       name: 'telegram',
-      enabled: () => false, // Phase 10: TELEGRAM_BOT_TOKEN + telegram-notify
-      send: async () => {},
+      enabled: () => Boolean(db && botToken),
+      send: async (alert) => {
+        if (!db || !botToken) return
+        await dispatchNewLeadTelegramAlerts(db, createTelegramApi(botToken), alert, siteUrl())
+      },
     },
   ]
 }

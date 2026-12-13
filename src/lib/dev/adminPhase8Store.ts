@@ -3,7 +3,7 @@
 // Never bundled in `dist/` (loaded dynamically only under `import.meta.env.DEV && !isSupabaseConfigured`).
 import type { AnalyticsReport } from '@/lib/adminAnalytics'
 import type { BannerInput, SocialInput, TestimonialInput } from '@/lib/adminContent'
-import type { OwnerSettingsInput } from '@/lib/adminSettings'
+import type { OwnerSettingsInput, TelegramCodeResult, TelegramLinkItem } from '@/lib/adminSettings'
 import { normalizeDzPhone } from '@/lib/phone'
 import type {
   BannerRow,
@@ -28,7 +28,7 @@ interface Phase8State {
   banners: BannerRow[]
   testimonials: TestimonialRow[]
   profiles: ProfileRow[]
-  telegramLinked: boolean
+  telegramLinks: TelegramLinkItem[]
 }
 
 const initialState = (): Phase8State => {
@@ -109,7 +109,16 @@ const initialState = (): Phase8State => {
         updated_at: ts,
       },
     ],
-    telegramLinked: false,
+    telegramLinks: [
+      {
+        id: '00000000-0000-4000-8000-000000009001',
+        user_id: '00000000-0000-4000-8000-000000000002',
+        full_name: 'Nadia M.',
+        role: 'admin',
+        telegram_user_id: 718293041,
+        linked_at: ts,
+      },
+    ],
   }
 }
 
@@ -344,6 +353,32 @@ export async function devSetProfileRole(
 export async function devUpdateNotificationPrefs(userId: string, prefs: Record<string, string[]>): Promise<void> {
   const p = getState().profiles.find((x) => x.id === userId)
   if (p) p.notification_prefs = prefs
+}
+
+export async function devListTelegramLinks(role: StaffRole, userId: string): Promise<TelegramLinkItem[]> {
+  if (role === 'content') return []
+  const links = getState().telegramLinks
+  if (role === 'owner') return [...links]
+  return links.filter((l) => l.user_id === userId)
+}
+
+export async function devGenerateTelegramCode(role: StaffRole, userId: string): Promise<TelegramCodeResult> {
+  if (role === 'content') throw new Error('forbidden')
+  void userId
+  const num = Math.floor(100000 + Math.random() * 900000)
+  return {
+    code: String(num),
+    expires_at: new Date(Date.now() + 10 * 60_000).toISOString(),
+  }
+}
+
+export async function devRevokeTelegramLink(role: StaffRole, userId: string, linkId: string): Promise<void> {
+  if (role === 'content') throw new Error('forbidden')
+  const s = getState()
+  const idx = s.telegramLinks.findIndex((l) => l.id === linkId)
+  if (idx < 0) throw new Error('not_found')
+  if (role !== 'owner' && s.telegramLinks[idx].user_id !== userId) throw new Error('forbidden')
+  s.telegramLinks.splice(idx, 1)
 }
 
 export async function devAnalyticsReport(role: StaffRole, start: string, end: string): Promise<AnalyticsReport> {

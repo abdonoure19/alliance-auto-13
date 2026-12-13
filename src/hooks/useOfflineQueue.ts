@@ -27,11 +27,19 @@ export function useOfflineQueue(role: StaffRole | null, userId: string | null, o
   }, [])
 
   useEffect(() => {
-    void refresh()
-    return subscribeOfflineQueue(() => {
-      void refresh()
-    })
-  }, [refresh])
+    let active = true
+    const load = () => {
+      void listOfflineMutations().then((next) => {
+        if (active) setItems(next)
+      })
+    }
+    load()
+    const unsub = subscribeOfflineQueue(load)
+    return () => {
+      active = false
+      unsub()
+    }
+  }, [])
 
   const syncNow = useCallback(async () => {
     if (!role || !userId || !online) return

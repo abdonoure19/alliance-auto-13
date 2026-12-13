@@ -1,4 +1,4 @@
-import { Bell, BellRing, MessageCircle, Plus, ShieldCheck, Smartphone, UserPlus } from 'lucide-react'
+import { Bell, BellRing, Copy, KeyRound, MessageCircle, Plus, ShieldCheck, Smartphone, Unlink, UserPlus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -7,7 +7,15 @@ import { InstallPwaGuide } from '@/components/admin/InstallPwaGuide'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { inviteStaffMember, updateOwnNotificationPrefs, updateStaffMemberRole } from '@/lib/adminSettings'
+import {
+  generateTelegramLinkCode,
+  inviteStaffMember,
+  revokeTelegramLink,
+  type TelegramCodeResult,
+  type TelegramLinkItem,
+  updateOwnNotificationPrefs,
+  updateStaffMemberRole,
+} from '@/lib/adminSettings'
 import { normalizeDzPhone } from '@/lib/phone'
 import { getWebPushAvailability, isStandaloneMode } from '@/lib/pwa'
 import { getActivePushEndpoint, subscribeToWebPush, unsubscribeFromWebPush } from '@/lib/webPush'
@@ -403,30 +411,161 @@ export function NotificationPrefsCard({
   )
 }
 
-export function TelegramAndPwaCards({ telegramLinked }: { telegramLinked: boolean }) {
-  const { t } = useTranslation('admin')
+export function TelegramAndPwaCards({
+  actorId,
+  actorRole,
+  links,
+  onLinksChanged,
+}: {
+  actorId: string
+  actorRole: StaffRole
+  links: TelegramLinkItem[]
+  onLinksChanged: () => void
+}) {
+  const { t, i18n } = useTranslation('admin')
   const [guideOpen, setGuideOpen] = useState(false)
+  const [generated, setGenerated] = useState<TelegramCodeResult | null>(null)
+  const [nowMs, setNowMs] = useState(() => Date.now())
+  const [busy, setBusy] = useState(false)
+  const [revokeTarget, setRevokeTarget] = useState<TelegramLinkItem | null>(null)
   const standalone = isStandaloneMode()
+  const showTelegram = actorRole !== 'content'
+  const ownLinked = links.some((l) => l.user_id === actorId)
+
+  useEffect(() => {
+    if (!generated) return
+    const timer = window.setInterval(() => setNowMs(Date.now()), 1000)
+    return () => window.clearInterval(timer)
+  }, [generated])
+
+  const remainingSec = generated ? Math.max(0, Math.floor((new Date(generated.expires_at).getTime() - nowMs) / 1000)) : 0
+  const mins = String(Math.floor(remainingSec / 60)).padStart(2, '0')
+  const secs = String(remainingSec % 60).padStart(2, '0')
+
+  const handleGenerate = async () => {
+    setBusy(true)
+    try {
+      const res = await generateTelegramLinkCode(actorRole, actorId)
+      setNowMs(Date.now())
+      setGenerated(res)
+    } catch {
+      toast.error(t('settings.toasts.actionFailed'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const handleCopy = async () => {
+    if (!generated) return
+    const cmd = `/lier ${generated.code}`
+    try {
+      await navigator.clipboard.writeText(cmd)
+      toast.success(t('settings.telegram.copiedToast'))
+    } catch {
+      toast.success(cmd)
+    }
+  }
+
+  const handleConfirmRevoke = async () => {
+    if (!revokeTarget) return
+    setBusy(true)
+    try {
+      await revokeTelegramLink(actorRole, actorId, revokeTarget.id)
+      setRevokeTarget(null)
+      onLinksChanged()
+      toast.success(t('settings.telegram.revokedToast'))
+    } catch {
+      toast.error(t('settings.toasts.actionFailed'))
+    } finally {
+      setBusy(false)
+    }
+  }
 
   return (
-    <div className="grid grid-cols-1 gap-lg lg:grid-cols-2">
-      <section className={cardClass}>
-        <div className="flex items-center justify-between gap-sm">
-          <div className="flex items-center gap-sm">
-            <MessageCircle className="size-5 text-blue-600 dark:text-blue-300" aria-hidden="true" />
-            <h2 className="font-headline text-headline-sm text-navy-900 dark:text-white">{t('settings.telegram.title')}</h2>
+    <div className={showTelegram ? 'grid grid-cols-1 gap-lg lg:grid-cols-2' : 'grid grid-cols-1 gap-lg'}>
+      {showTelegram && (
+        <section className={cardClass}>
+          <div className="flex flex-wrap items-center justify-between gap-sm">
+            <div className="flex items-center gap-sm">
+              <MessageCircle className="size-5 text-blue-600 dark:text-blue-300" aria-hidden="true" />
+              <h2 className="font-headline text-headline-sm text-navy-900 dark:text-white">{t('settings.telegram.title')}</h2>
+            </div>
+            <Badge variant={ownLinked ? 'available' : 'neutral'}>
+              {ownLinked ? t('settings.telegram.linked') : t('settings.telegram.unlinked')}
+            </Badge>
           </div>
-          <Badge variant={telegramLinked ? 'available' : 'neutral'}>
-            {telegramLinked ? t('settings.telegram.linked') : t('settings.telegram.unlinked')}
-          </Badge>
-        </div>
-        <p className="font-body text-body-md text-graphite-700 dark:text-silver-300">{t('settings.telegram.body')}</p>
-        <div>
-          <Button type="button" variant="outline" className="h-11" disabled>
-            {t('settings.telegram.generateBtn')}
-          </Button>
-        </div>
-      </section>
+          <p className="font-body text-body-md text-graphite-700 dark:text-silver-300">{t('settings.telegram.body')}</p>
+
+          <div>
+            <Button type="button" variant="default" className="h-11" disabled={busy} onClick={() => void handleGenerate()}>
+              <KeyRound className="size-4" aria-hidden="true" />
+              <span>{t('settings.telegram.generateBtn')}</span>
+            </Button>
+          </div>
+
+          {generated && remainingSec > 0 && (
+            <div className="flex flex-col gap-sm rounded-sm border border-blue-600/30 bg-blue-600/10 p-md dark:border-blue-300/30">
+              <div className="flex flex-wrap items-center justify-between gap-xs">
+                <span className="font-label text-label-sm text-navy-900 dark:text-white">{t('settings.telegram.codeLabel')}</span>
+                <span className="font-label text-label-sm text-blue-600 tabular-nums dark:text-blue-300">
+                  {t('settings.telegram.expiresIn')}{' '}
+                  <bdi className="num font-semibold">
+                    {mins}:{secs}
+                  </bdi>
+                </span>
+              </div>
+              <p className="font-label text-label-sm text-graphite-700 dark:text-silver-300">{t('settings.telegram.instruction')}</p>
+              <div className="flex flex-wrap items-center justify-between gap-sm rounded-sm border border-silver-300 bg-white px-md py-sm dark:border-navy-800 dark:bg-navy-950">
+                <code dir="ltr" className="font-price text-headline-sm tracking-wider text-navy-900 tabular-nums dark:text-white">
+                  <bdi>/lier {generated.code}</bdi>
+                </code>
+                <Button type="button" variant="outline" size="sm" className="h-11" onClick={() => void handleCopy()}>
+                  <Copy className="size-4" aria-hidden="true" />
+                  <span>{t('settings.telegram.copyBtn')}</span>
+                </Button>
+              </div>
+            </div>
+          )}
+
+          <div className="flex flex-col gap-xs border-t border-graphite-100 pt-sm dark:border-navy-800">
+            <h3 className="font-label text-label-md font-semibold text-navy-900 dark:text-white">
+              {t('settings.telegram.linkedAccounts')}
+            </h3>
+            {links.length === 0 ? (
+              <p className="font-body text-body-md text-graphite-500 dark:text-silver-300">{t('settings.telegram.emptyLinks')}</p>
+            ) : (
+              <ul className="flex flex-col divide-y divide-graphite-100 dark:divide-navy-800">
+                {links.map((l) => (
+                  <li key={l.id} className="flex flex-wrap items-center justify-between gap-sm py-sm">
+                    <div className="min-w-0">
+                      <p className="font-label text-label-md font-semibold text-navy-900 dark:text-white">
+                        {l.full_name || t(`roles.${l.role}`)} · {t(`roles.${l.role}`)}
+                      </p>
+                      <p className="font-label text-label-sm text-graphite-500 tabular-nums dark:text-silver-300">
+                        {t('settings.telegram.tgIdLabel')}: <bdi className="num">{l.telegram_user_id}</bdi> ·{' '}
+                        <bdi>{new Date(l.linked_at).toLocaleDateString(i18n.language === 'ar' ? 'ar-DZ' : 'fr-FR')}</bdi>
+                      </p>
+                    </div>
+                    {(actorRole === 'owner' || l.user_id === actorId) && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="h-11 text-danger hover:bg-danger/10"
+                        disabled={busy}
+                        onClick={() => setRevokeTarget(l)}
+                      >
+                        <Unlink className="size-4" aria-hidden="true" />
+                        <span>{t('settings.telegram.revokeBtn')}</span>
+                      </Button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
+      )}
 
       <section className={cardClass}>
         <div className="flex items-center justify-between gap-sm">
@@ -452,6 +591,23 @@ export function TelegramAndPwaCards({ telegramLinked }: { telegramLinked: boolea
       </section>
 
       <InstallPwaGuide open={guideOpen} onDismiss={() => setGuideOpen(false)} />
+
+      <Dialog open={Boolean(revokeTarget)} onOpenChange={(open) => (!open ? setRevokeTarget(null) : undefined)}>
+        <DialogContent closeLabel={t('actions.close')}>
+          <DialogHeader>
+            <DialogTitle>{t('settings.telegram.revokeTitle')}</DialogTitle>
+            <DialogDescription>{t('settings.telegram.revokeBody')}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setRevokeTarget(null)} disabled={busy}>
+              {t('actions.cancel')}
+            </Button>
+            <Button type="button" variant="destructive" onClick={() => void handleConfirmRevoke()} disabled={busy}>
+              {t('settings.telegram.revokeBtn')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

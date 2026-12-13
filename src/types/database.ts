@@ -669,6 +669,18 @@ export type Database = {
         Args: { p_start?: string; p_end?: string }
         Returns: Json
       }
+      admin_generate_telegram_code: {
+        Args: Record<string, never>
+        Returns: Json
+      }
+      admin_list_telegram_links: {
+        Args: Record<string, never>
+        Returns: Json
+      }
+      admin_revoke_telegram_link: {
+        Args: { p_link_id: string }
+        Returns: undefined
+      }
     }
     Enums: Record<string, never>
     CompositeTypes: Record<string, never>

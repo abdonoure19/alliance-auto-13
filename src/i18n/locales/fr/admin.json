@@ -624,7 +624,19 @@
       "linked": "Compte lié",
       "unlinked": "Non lié",
       "body": "Liez votre compte Telegram personnel pour recevoir les alertes et gérer vos leads depuis le bot.",
-      "generateBtn": "Générer un code à 6 chiffres"
+      "generateBtn": "Générer un code de liaison",
+      "codeLabel": "Code temporaire à usage unique",
+      "expiresIn": "Expire dans",
+      "instruction": "Envoyez cette commande au bot ALLIANCE AUTO 13 :",
+      "copyBtn": "Copier la commande",
+      "copiedToast": "Commande copiée.",
+      "linkedAccounts": "Comptes Telegram liés",
+      "emptyLinks": "Aucun compte Telegram lié.",
+      "tgIdLabel": "ID Telegram",
+      "revokeBtn": "Révoquer",
+      "revokeTitle": "Révoquer ce lien Telegram ?",
+      "revokeBody": "Le compte Telegram n'aura plus accès aux données ni aux commandes du showroom.",
+      "revokedToast": "Lien Telegram révoqué."
     },
     "pwa": {
       "title": "Application iPhone (PWA)",

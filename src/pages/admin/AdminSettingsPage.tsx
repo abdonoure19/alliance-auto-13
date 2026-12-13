@@ -14,7 +14,7 @@ import { uploadSiteMedia } from '@/lib/adminContent'
 import {
   fetchAdminSiteSettings,
   fetchTeamProfiles,
-  fetchTelegramLinkStatus,
+  fetchTelegramLinks,
   purgeDemoData,
   updateOwnerSiteSettings,
 } from '@/lib/adminSettings'
@@ -418,14 +418,15 @@ export default function AdminSettingsPage() {
     queryFn: fetchTeamProfiles,
   })
   const tgQ = useQuery({
-    queryKey: ['admin', 'telegram-link', user?.id ?? 'none'],
-    enabled: Boolean(user?.id),
-    queryFn: () => fetchTelegramLinkStatus(user!.id),
+    queryKey: ['admin', 'telegram-links', role ?? 'none', user?.id ?? 'none'],
+    enabled: Boolean(user?.id && role),
+    queryFn: () => fetchTelegramLinks(role!, user!.id),
   })
 
   const invalidate = () => {
     void qc.invalidateQueries({ queryKey: ['admin', 'site-settings'] })
     void qc.invalidateQueries({ queryKey: ['admin', 'profiles'] })
+    void qc.invalidateQueries({ queryKey: ['admin', 'telegram-links'] })
     void qc.invalidateQueries({ queryKey: ['admin', 'vehicles'] })
     void qc.invalidateQueries({ queryKey: ['admin', 'content'] })
     void qc.invalidateQueries({ queryKey: ['site-settings'] })
@@ -474,7 +475,14 @@ export default function AdminSettingsPage() {
         />
       )}
 
-      <TelegramAndPwaCards telegramLinked={Boolean(tgQ.data)} />
+      {user && role && (
+        <TelegramAndPwaCards
+          actorId={user.id}
+          actorRole={role}
+          links={tgQ.data ?? []}
+          onLinksChanged={() => void qc.invalidateQueries({ queryKey: ['admin', 'telegram-links'] })}
+        />
+      )}
     </div>
   )
 }

@@ -88,10 +88,7 @@ export function AdminLayout() {
 
   // Hide iOS install sheet automatically if app transitions to standalone mode
   useEffect(() => {
-    if (isStandaloneMode()) {
-      setInstallGuideOpen(false)
-      return
-    }
+    if (isStandaloneMode()) return
     const mql = window.matchMedia('(display-mode: standalone)')
     const onChange = () => {
       if (mql.matches) setInstallGuideOpen(false)

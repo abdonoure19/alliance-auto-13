@@ -87,10 +87,42 @@ export async function updateOwnNotificationPrefs(userId: string, prefs: Record<s
   if (error) throw error
 }
 
-export async function fetchTelegramLinkStatus(userId: string): Promise<boolean> {
-  if (useDevStore) return false
-  if (!supabase) return false
-  // telegram_links is service_role only; Phase 10 adds an Edge Function/RPC for link status.
-  void userId
-  return false
+export interface TelegramLinkItem {
+  id: string
+  user_id: string
+  full_name: string | null
+  role: StaffRole
+  telegram_user_id: number
+  linked_at: string
+}
+
+export interface TelegramCodeResult {
+  code: string
+  expires_at: string
+}
+
+export async function fetchTelegramLinks(role: StaffRole, userId: string): Promise<TelegramLinkItem[]> {
+  if (role === 'content') return []
+  if (useDevStore) return (await devStore()).devListTelegramLinks(role, userId)
+  if (!supabase) return []
+  const { data, error } = await supabase.rpc('admin_list_telegram_links')
+  if (error) throw error
+  return (Array.isArray(data) ? data : []) as unknown as TelegramLinkItem[]
+}
+
+export async function generateTelegramLinkCode(role: StaffRole, userId: string): Promise<TelegramCodeResult> {
+  if (role === 'content') throw new Error('forbidden')
+  if (useDevStore) return (await devStore()).devGenerateTelegramCode(role, userId)
+  if (!supabase) throw new Error('supabase_unavailable')
+  const { data, error } = await supabase.rpc('admin_generate_telegram_code')
+  if (error) throw error
+  return data as unknown as TelegramCodeResult
+}
+
+export async function revokeTelegramLink(role: StaffRole, userId: string, linkId: string): Promise<void> {
+  if (role === 'content') throw new Error('forbidden')
+  if (useDevStore) return (await devStore()).devRevokeTelegramLink(role, userId, linkId)
+  if (!supabase) throw new Error('supabase_unavailable')
+  const { error } = await supabase.rpc('admin_revoke_telegram_link', { p_link_id: linkId })
+  if (error) throw error
 }
