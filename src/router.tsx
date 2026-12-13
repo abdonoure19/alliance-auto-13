@@ -26,7 +26,9 @@ const AdminVehicleWizardPage = lazy(() => import('@/pages/admin/AdminVehicleWiza
 const AdminVehiclePreviewPage = lazy(() => import('@/pages/admin/AdminVehiclePreviewPage'))
 const AdminLeadsPage = lazy(() => import('@/pages/admin/AdminLeadsPage'))
 const AdminLeadDetailPage = lazy(() => import('@/pages/admin/AdminLeadDetailPage'))
-const AdminPlaceholderPage = lazy(() => import('@/pages/admin/AdminPlaceholderPage'))
+const AdminContentPage = lazy(() => import('@/pages/admin/AdminContentPage'))
+const AdminAnalyticsPage = lazy(() => import('@/pages/admin/AdminAnalyticsPage'))
+const AdminSettingsPage = lazy(() => import('@/pages/admin/AdminSettingsPage'))
 const UiGalleryPage = import.meta.env.DEV ? lazy(() => import('@/pages/dev/UiGalleryPage')) : null
 
 function page<P extends object>(Component: ComponentType<P>, props?: P) {
@@ -66,8 +68,6 @@ function publicRoutes(): RouteObject[] {
   return routes
 }
 
-const adminPlaceholder = (titleKey: string, phase: number) => page(AdminPlaceholderPage, { titleKey, phase })
-
 export const router = createBrowserRouter([
   {
     path: '/admin/login',
@@ -88,9 +88,9 @@ export const router = createBrowserRouter([
       { path: 'vehicules/:id', element: page(AdminVehicleWizardPage) },
       { path: 'demandes', element: page(AdminLeadsPage) },
       { path: 'demandes/:id', element: page(AdminLeadDetailPage) },
-      { path: 'contenu', element: adminPlaceholder('nav.content', 8) },
-      { path: 'statistiques', element: adminPlaceholder('nav.analytics', 8) },
-      { path: 'reglages', element: adminPlaceholder('nav.settings', 8) },
+      { path: 'contenu', element: page(AdminContentPage) },
+      { path: 'statistiques', element: page(AdminAnalyticsPage) },
+      { path: 'reglages', element: page(AdminSettingsPage) },
       { path: '*', element: page(AdminOverviewPage) },
     ],
   },

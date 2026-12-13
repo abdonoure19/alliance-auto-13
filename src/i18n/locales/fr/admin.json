@@ -458,5 +458,223 @@
     "phone": "Numéro à configurer",
     "whatsapp": "WhatsApp à configurer",
     "address": "Adresse à configurer"
+  },
+  "content": {
+    "tabs": {
+      "videos": "Vidéos TikTok & Réseaux",
+      "banners": "Bannières",
+      "featured": "Véhicules en vedette",
+      "homepage": "Accueil & FAQ",
+      "testimonials": "Témoignages",
+      "pages": "Pages légales & À propos"
+    },
+    "none": "Aucun",
+    "published": "Publié",
+    "order": "Ordre",
+    "delete": "Supprimer",
+    "videos": {
+      "editTitle": "Modifier la vidéo",
+      "addTitle": "Ajouter une vidéo",
+      "platform": "Plateforme",
+      "url": "URL de la vidéo",
+      "fetchOembed": "Récupérer infos TikTok",
+      "titleField": "Titre",
+      "linkedVehicle": "Véhicule lié (optionnel)",
+      "uploadThumb": "Téléverser miniature",
+      "featured": "Mettre en vedette",
+      "saveBtn": "Enregistrer la vidéo",
+      "emptyTitle": "Aucune vidéo publiée"
+    },
+    "banners": {
+      "formTitle": "Ajouter une bannière",
+      "uploadImage": "Téléverser l'image",
+      "imageRequired": "L'image de la bannière est obligatoire.",
+      "titleFr": "Titre (FR)",
+      "titleAr": "Titre (AR)",
+      "link": "Lien de destination",
+      "placement": "Emplacement",
+      "startsAt": "Date de début",
+      "endsAt": "Date de fin",
+      "active": "Bannière active",
+      "emptyTitle": "Aucune bannière"
+    },
+    "featured": {
+      "title": "Ordre d'affichage des véhicules en vedette",
+      "pickVehicle": "Choisir un véhicule à mettre en vedette",
+      "addBtn": "Mettre en vedette",
+      "emptyTitle": "Aucun véhicule en vedette"
+    },
+    "testimonials": {
+      "formTitle": "Ajouter un témoignage client",
+      "bodyRequired": "Le texte du témoignage est obligatoire.",
+      "consentRequiredError": "Le consentement du client est obligatoire pour publier un témoignage.",
+      "author": "Nom du client",
+      "city": "Ville / Wilaya",
+      "rating": "Note (1 à 5)",
+      "bodyFr": "Témoignage (FR)",
+      "bodyAr": "Témoignage (AR)",
+      "consentLabel": "Consentement du client recueilli",
+      "publishLabel": "Publier sur le site",
+      "emptyTitle": "Aucun témoignage"
+    },
+    "homepage": {
+      "heroTitle": "Section Hero",
+      "headlineFr": "Titre principal (FR)",
+      "headlineAr": "Titre principal (AR)",
+      "subtitleFr": "Sous-titre (FR)",
+      "subtitleAr": "Sous-titre (AR)",
+      "whyTitle": "Points « Pourquoi ALLIANCE AUTO 13 »",
+      "titleFr": "Titre (FR)",
+      "titleAr": "Titre (AR)",
+      "bodyFr": "Texte (FR)",
+      "bodyAr": "Texte (AR)",
+      "faqTitle": "Foire aux questions (FAQ)",
+      "addFaq": "Ajouter une question",
+      "qFr": "Question (FR)",
+      "qAr": "Question (AR)",
+      "aFr": "Réponse (FR)",
+      "aAr": "Réponse (AR)"
+    },
+    "pages": {
+      "addSection": "Ajouter un bloc",
+      "aboutStory": "À propos — Histoire du showroom",
+      "aboutValues": "À propos — Valeurs & engagements",
+      "legal": "Mentions légales",
+      "privacy": "Politique de confidentialité"
+    },
+    "toasts": {
+      "oembedLoaded": "Métadonnées TikTok récupérées.",
+      "oembedFailed": "Impossible de récupérer les informations TikTok.",
+      "uploadFailed": "Échec du téléversement de l'image.",
+      "saved": "Contenu enregistré.",
+      "saveFailed": "Échec de l'enregistrement.",
+      "deleted": "Élément supprimé."
+    }
+  },
+  "analytics": {
+    "presets": {
+      "7d": "7 jours",
+      "30d": "30 jours",
+      "90d": "90 jours",
+      "month": "Ce mois",
+      "custom": "Personnalisé"
+    },
+    "exportCsv": "Exporter CSV",
+    "topVehicles": "Top véhicules",
+    "kpi": {
+      "sessions": "Visites (sessions)",
+      "vehicleViews": "Vues véhicules",
+      "whatsappClicks": "Clics WhatsApp",
+      "phoneClicks": "Clics téléphone",
+      "conversionRate": "Taux de contact",
+      "leadsTotal": "Demandes reçues",
+      "testDrives": "Demandes d'essai",
+      "avgResponse": "Temps moyen 1re réponse",
+      "convertedLeads": "Demandes converties"
+    },
+    "funnel": {
+      "title": "Entonnoir de conversion",
+      "vehicleViews": "Vues véhicule",
+      "contactActions": "Actions de contact",
+      "leads": "Demandes créées",
+      "contacted": "Contactées",
+      "converted": "Converties"
+    },
+    "charts": {
+      "formsByType": "Formulaires par type"
+    },
+    "table": {
+      "contacts": "Contacts",
+      "rate": "Taux"
+    }
+  },
+  "settings": {
+    "team": {
+      "title": "Équipe & Rôles",
+      "inviteBtn": "Inviter un membre",
+      "active": "Actif",
+      "inactive": "Inactif",
+      "role": "Rôle",
+      "deactivate": "Désactiver",
+      "activate": "Activer",
+      "inviteTitle": "Inviter un membre du staff",
+      "inviteDesc": "Un email d'invitation sécurisé sera envoyé via Supabase Auth.",
+      "fullName": "Nom complet",
+      "phone": "Téléphone",
+      "language": "Langue de l'interface",
+      "sendInvite": "Envoyer l'invitation",
+      "invalidPhone": "Numéro algérien invalide (ex. +213 5XX XX XX XX)."
+    },
+    "notifications": {
+      "title": "Préférences de notifications",
+      "pushNote": "Les notifications Push seront disponibles une fois l'application installée sur iPhone.",
+      "events": {
+        "new_lead": "Nouvelle demande reçue",
+        "follow_up": "Relance client à effectuer",
+        "daily_summary": "Résumé quotidien"
+      },
+      "channels": {
+        "in_app": "In-app",
+        "push": "Push",
+        "telegram": "Telegram"
+      }
+    },
+    "telegram": {
+      "title": "Assistant Telegram",
+      "linked": "Compte lié",
+      "unlinked": "Non lié",
+      "body": "Liez votre compte Telegram personnel pour recevoir les alertes et gérer vos leads depuis le bot.",
+      "generateBtn": "Générer un code à 6 chiffres"
+    },
+    "pwa": {
+      "title": "Application iPhone (PWA)",
+      "step1": "1. Ouvrez l'admin dans Safari sur iPhone et touchez le bouton Partager.",
+      "step2": "2. Touchez « Sur l'écran d'accueil » puis confirmez.",
+      "step3": "3. Lancez ALLIANCE AUTO 13 depuis l'icône pour activer le plein écran."
+    },
+    "identity": {
+      "title": "Identité & Coordonnées du showroom",
+      "uploadLogo": "Changer le logo",
+      "businessName": "Nom commercial",
+      "defaultLang": "Langue par défaut du site",
+      "phone": "Téléphone principal",
+      "whatsapp": "Numéro WhatsApp (+213)",
+      "invalidWhatsapp": "Numéro WhatsApp algérien invalide (ex. +213550123456).",
+      "addressFr": "Adresse (FR)",
+      "addressAr": "Adresse (AR)",
+      "mapUrl": "Lien Google Maps",
+      "emptyPublicHint": "Non configuré — masqué sur le site public",
+      "financingNote": "Note financement / paiement (FR)"
+    },
+    "hours": {
+      "title": "Horaires d'ouverture",
+      "closed": "Fermé",
+      "days": {
+        "0": "Dimanche",
+        "1": "Lundi",
+        "2": "Mardi",
+        "3": "Mercredi",
+        "4": "Jeudi",
+        "5": "Vendredi",
+        "6": "Samedi"
+      }
+    },
+    "demo": {
+      "title": "Mode démonstration & Nettoyage",
+      "body": "Le mode démo affiche des véhicules et vidéos fictifs pour valider le showroom avant la mise en ligne.",
+      "toggleLabel": "Activer le mode démonstration",
+      "purgeHint": "Supprime définitivement tous les véhicules et contenus de démonstration (les véhicules réels sont conservés).",
+      "purgeBtn": "Supprimer les données de démonstration",
+      "purgeDialogTitle": "Confirmer la suppression des données démo",
+      "purgeDialogBody": "Cette action est irréversible et supprimera tous les véhicules et contenus de démonstration. Saisissez {{word}} pour confirmer.",
+      "purgeConfirmBtn": "Supprimer définitivement"
+    },
+    "toasts": {
+      "invited": "Invitation envoyée avec succès.",
+      "roleUpdated": "Rôle ou statut mis à jour.",
+      "actionFailed": "Impossible d'effectuer l'action.",
+      "saved": "Réglages enregistrés.",
+      "demoPurged": "{{vehicles}} véhicules démo et {{social}} contenus démo supprimés."
+    }
   }
 }

@@ -17,7 +17,8 @@ const demo = () => import('./demo/source')
 
 /** Active hero banner within its date window (RLS already limits anon to active banners). */
 export async function fetchHeroBanner(): Promise<HeroBanner | null> {
-  if (usesDemoData || !supabase) return null // the seed has no banner: hero falls back to a featured vehicle
+  if (usesDemoData) return (await demo()).fetchHeroBanner()
+  if (!supabase) return null
   const now = new Date().toISOString()
   const { data, error } = await supabase
     .from('banners')
@@ -49,7 +50,8 @@ export async function fetchSocialContent(): Promise<SocialItem[]> {
 
 /** Published (and therefore consented) testimonials only. The seed has none → section hidden. */
 export async function fetchTestimonials(): Promise<Testimonial[]> {
-  if (usesDemoData || !supabase) return []
+  if (usesDemoData) return (await demo()).fetchTestimonials()
+  if (!supabase) return []
   const { data, error } = await supabase
     .from('testimonials')
     .select('id, author_name, city, rating, body_fr, body_ar, vehicle_id')

@@ -123,6 +123,57 @@ export async function devListVehicles(): Promise<AdminVehicleSummaryRow[]> {
   return s.vehicles.map((v) => toSummary(s, v))
 }
 
+export async function devSetVehicleFeatured(id: string, isFeatured: boolean): Promise<void> {
+  const s = getState()
+  const v = s.vehicles.find((x) => x.id === id)
+  if (!v) return
+  v.is_featured = isFeatured
+  v.updated_at = new Date().toISOString()
+}
+
+export async function devPurgeDemoVehicles(): Promise<number> {
+  const s = getState()
+  const before = s.vehicles.length
+  const demoIds = new Set(s.vehicles.filter((v) => v.is_demo).map((v) => v.id))
+  s.vehicles = s.vehicles.filter((v) => !v.is_demo)
+  s.images = s.images.filter((i) => !demoIds.has(i.vehicle_id))
+  s.videos = s.videos.filter((vd) => !demoIds.has(vd.vehicle_id))
+  return before - s.vehicles.length
+}
+
+export async function devListPublicCatalogueVehicles(demoMode: boolean) {
+  const s = getState()
+  const DAY = 86_400_000
+  const now = Date.now()
+  return s.vehicles
+    .filter((v) => {
+      if (v.is_demo && !demoMode) return false
+      if (v.status === 'available' || v.status === 'reserved') return true
+      return v.status === 'sold' && !!v.sold_at && now - new Date(v.sold_at).getTime() <= 30 * DAY
+    })
+    .map((v) => {
+      const b = s.brands.find((x) => x.id === v.brand_id)!
+      const m = s.models.find((x) => x.id === v.model_id) ?? null
+      const imgs = s.images.filter((i) => i.vehicle_id === v.id).sort((a, b) => a.sort_order - b.sort_order)
+      const cover = imgs.find((i) => i.is_cover) ?? imgs[0]
+      const second = imgs.find((i) => i !== cover)
+      return {
+        ...v,
+        status: v.status as 'available' | 'reserved' | 'sold',
+        slug: v.slug ?? v.reference.toLowerCase(),
+        price_dzd: v.price_type === 'on_request' ? null : v.price_dzd,
+        brand_name: b.name,
+        brand_slug: b.slug,
+        brand_origin: b.origin,
+        model_name: m?.name ?? null,
+        model_slug: m?.slug ?? null,
+        cover_path: cover?.storage_path ?? null,
+        second_image_path: second?.storage_path ?? null,
+        image_count: imgs.length,
+      }
+    })
+}
+
 export async function devGetVehicle(id: string): Promise<AdminVehicleDetail | null> {
   const s = getState()
   const v = s.vehicles.find((x) => x.id === id)

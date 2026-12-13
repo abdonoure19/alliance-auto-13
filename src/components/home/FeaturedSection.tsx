@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 
 import { Reveal } from '@/components/shared/Reveal'
 import { useLocalePath } from '@/hooks/useLang'
+import { useSiteSettings } from '@/hooks/useSiteSettings'
 import { featuredVehicles } from '@/lib/catalogue/home'
 import type { CatalogueVehicle } from '@/lib/data/types'
 
@@ -12,7 +13,8 @@ import { SectionHeader } from './SectionHeader'
 export function FeaturedSection({ vehicles }: { vehicles: CatalogueVehicle[] }) {
   const { t } = useTranslation('pages')
   const lp = useLocalePath()
-  const featured = featuredVehicles(vehicles).slice(0, 6)
+  const { settings } = useSiteSettings()
+  const featured = featuredVehicles(vehicles, settings.homepage.featured_order).slice(0, 6)
   if (!featured.length) return null
   const [lead, ...rest] = featured
 

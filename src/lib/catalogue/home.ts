@@ -13,8 +13,18 @@ export const byNewest = (a: CatalogueVehicle, b: CatalogueVehicle) => publishedT
 export const isRecent = (v: CatalogueVehicle, now = Date.now()) =>
   !!v.published_at && now - publishedTime(v) <= 7 * DAY
 
-export function featuredVehicles(vehicles: CatalogueVehicle[]) {
-  return inStock(vehicles).filter((v) => v.is_featured).sort(byNewest)
+export function featuredVehicles(vehicles: CatalogueVehicle[], featuredOrder?: string[]) {
+  const rank = new Map((featuredOrder ?? []).map((id, idx) => [id, idx]))
+  return inStock(vehicles)
+    .filter((v) => v.is_featured)
+    .sort((a, b) => {
+      const ra = rank.get(a.id)
+      const rb = rank.get(b.id)
+      if (ra != null && rb != null) return ra - rb
+      if (ra != null) return -1
+      if (rb != null) return 1
+      return byNewest(a, b)
+    })
 }
 
 export interface BrandStock {

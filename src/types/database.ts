@@ -87,6 +87,7 @@ export type HomepageSettings = {
   hero_subtitle_ar?: string
   why_points?: WhyPoint[]
   faq?: FaqItem[]
+  featured_order?: string[]
 }
 /** Editable section of a structured page (legal, privacy, about values…) */
 export type PageSection = { title_fr: string; title_ar?: string; body_fr: string; body_ar?: string }
@@ -239,6 +240,7 @@ export type LeadRow = Timestamps & {
   lost_reason: LostReason | null
   assigned_to: string | null
   follow_up_at: string | null
+  first_contacted_at: string | null
   final_price_dzd: number | null
   converted_at: string | null
 }
@@ -499,6 +501,7 @@ export type AdminLeadSummaryRow = {
   assigned_to: string | null
   assigned_name: string | null
   follow_up_at: string | null
+  first_contacted_at: string | null
   final_price_dzd: number | null
   converted_at: string | null
   created_at: string
@@ -656,6 +659,14 @@ export type Database = {
       }
       admin_lead_timeline: {
         Args: { p_lead_id: string }
+        Returns: Json
+      }
+      admin_purge_demo_data: {
+        Args: Record<string, never>
+        Returns: Json
+      }
+      admin_analytics_report: {
+        Args: { p_start?: string; p_end?: string }
         Returns: Json
       }
     }

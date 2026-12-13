@@ -27,7 +27,7 @@ export function HomeHero({ snapshot }: { snapshot: CatalogueSnapshot | undefined
   const { data: banner, isPending: bannerPending } = useHeroBanner()
   const desktop = useMediaQuery('(min-width: 64rem)')
 
-  const featured = snapshot ? featuredVehicles(snapshot.vehicles) : []
+  const featured = snapshot ? featuredVehicles(snapshot.vehicles, settings.homepage.featured_order) : []
   const fallback = featured[0] ?? (snapshot ? inStock(snapshot.vehicles)[0] : undefined)
   const src = banner
     ? imageSources(banner.image_path, { bucket: 'site-media', sizes: '100vw' })
