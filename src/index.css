@@ -1,0 +1,393 @@
+/*
+ * ALLIANCE AUTO 13 — design tokens
+ * Source of truth: ./stitch-export/ (tailwind-config shared by all 8 screens
+ * + alliance_auto_13_design_system.md). Do not add colours, radii or shadows
+ * outside this file. See CLAUDE.md §3.
+ */
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+/* Latin fonts (always). Arabic font is loaded on demand only for /ar (src/lib/fonts.ts). */
+@import '@fontsource-variable/inter/index.css';
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/archivo/wdth-italic.css';
+
+@custom-variant dark (&:is(.dark *));
+@custom-variant rtl (&:where([dir='rtl'], [dir='rtl'] *));
+
+@theme {
+  /* ---------- Colours (Stitch) — the default Tailwind palette is removed on purpose ---------- */
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-black: #000000;
+  --color-white: #ffffff;
+
+  --color-navy-950: #070d1a;
+  --color-navy-900: #0b1630;
+  --color-navy-800: #12224a;
+  --color-blue-600: #1f6feb;
+  --color-blue-500: #3a8dff;
+  --color-blue-300: #8cc2ff;
+  --color-silver-300: #c9ced6;
+  --color-graphite-700: #2b2f36;
+  --color-graphite-500: #5b626e;
+  --color-graphite-100: #eceef1;
+  --color-success: #1e9e62;
+  --color-warning: #d98e04;
+  --color-danger: #d64545;
+  --color-whatsapp: #25d366;
+
+  /* Stitch light / dark roles (kept with Stitch's names so exported markup ports 1:1) */
+  --color-light-primary: #1f6feb;
+  --color-light-on-primary: #ffffff;
+  --color-light-secondary: #0b1630;
+  --color-light-on-secondary: #ffffff;
+  --color-light-surface: #ffffff;
+  --color-light-surface-container: #eceef1;
+  --color-light-on-surface: #0b1630;
+  --color-light-on-surface-variant: #5b626e;
+  --color-light-outline: #c9ced6;
+  --color-dark-primary: #3a8dff;
+  --color-dark-on-primary: #070d1a;
+  --color-dark-secondary: #12224a;
+  --color-dark-on-secondary: #ffffff;
+  --color-dark-surface: #070d1a;
+  --color-dark-surface-container: #0b1630;
+  --color-dark-on-surface: #ffffff;
+  --color-dark-on-surface-variant: #c9ced6;
+  --color-dark-outline: #12224a;
+
+  /* ---------- Fonts ---------- */
+  --font-display: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
+  --font-headline: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
+  --font-body: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --font-price: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --font-label: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --font-arabic: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --font-sans: var(--font-body);
+
+  /* ---------- Type scale (Stitch) ---------- */
+  --text-display-lg: 72px;
+  --text-display-lg--line-height: 72px;
+  --text-display-lg--letter-spacing: -1.5px;
+  --text-display-lg--font-weight: 800;
+  --text-display-lg-mobile: 32px;
+  --text-display-lg-mobile--line-height: 34px;
+  --text-display-lg-mobile--letter-spacing: -0.5px;
+  --text-display-lg-mobile--font-weight: 800;
+  --text-headline-lg: 44px;
+  --text-headline-lg--line-height: 52px;
+  --text-headline-lg--letter-spacing: -0.5px;
+  --text-headline-lg--font-weight: 700;
+  --text-headline-lg-mobile: 30px;
+  --text-headline-lg-mobile--line-height: 36px;
+  --text-headline-lg-mobile--letter-spacing: -0.25px;
+  --text-headline-lg-mobile--font-weight: 700;
+  --text-headline-md: 32px;
+  --text-headline-md--line-height: 38px;
+  --text-headline-md--letter-spacing: -0.25px;
+  --text-headline-md--font-weight: 700;
+  --text-headline-sm: 22px;
+  --text-headline-sm--line-height: 28px;
+  --text-headline-sm--font-weight: 600;
+  --text-headline-sm-mobile: 18px;
+  --text-headline-sm-mobile--line-height: 24px;
+  --text-headline-sm-mobile--font-weight: 600;
+  --text-price-lg: 28px;
+  --text-price-lg--line-height: 34px;
+  --text-price-lg--font-weight: 600;
+  --text-price-md: 22px;
+  --text-price-md--line-height: 28px;
+  --text-price-md--font-weight: 600;
+  --text-body-lg: 17px;
+  --text-body-lg--line-height: 26px;
+  --text-body-lg--font-weight: 400;
+  --text-body-md: 16px;
+  --text-body-md--line-height: 24px;
+  --text-body-md--font-weight: 400;
+  --text-label-md: 13px;
+  --text-label-md--line-height: 18px;
+  --text-label-md--letter-spacing: 0.5px;
+  --text-label-md--font-weight: 500;
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--letter-spacing: 1px;
+  --text-label-sm--font-weight: 500;
+  --text-arabic-display: 32px;
+  --text-arabic-display--line-height: 42px;
+  --text-arabic-display--font-weight: 700;
+  --text-arabic-heading: 24px;
+  --text-arabic-heading--line-height: 34px;
+  --text-arabic-heading--font-weight: 600;
+  --text-arabic-body: 16px;
+  --text-arabic-body--line-height: 27px;
+  --text-arabic-body--font-weight: 400;
+
+  /* ---------- Spacing: 4px base. Numeric utilities (w-11, h-12…) keep the 4px step;
+     named Stitch steps are added on top (p-base, gap-sm, py-4xl…).
+     ⚠ In Tailwind v4 these names shadow the container sizes: `max-w-sm` = 8px, `max-w-xl` = 32px.
+     For widths use `max-w-(--container-xl)`, `max-w-prose` or `max-w-[36rem]` — never `max-w-{xs..7xl}`. ---------- */
+  --spacing: 4px;
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-base: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --spacing-2xl: 48px;
+  --spacing-3xl: 64px;
+  --spacing-4xl: 96px;
+  --spacing-5xl: 128px;
+
+  /* ---------- Radius: 4 / 8 / 12 / full — nothing larger ---------- */
+  --radius-*: initial;
+  --radius-sm: 4px;
+  --radius: 8px;
+  --radius-md: 12px;
+  --radius-lg: 12px;
+  --radius-xl: 12px;
+  --radius-full: 9999px;
+
+  /* ---------- Elevation: two shadows only (+ the contact-bar shadow from Stitch) ---------- */
+  --shadow-soft: 0 1px 2px rgba(7, 13, 26, 0.06), 0 4px 16px rgba(7, 13, 26, 0.06);
+  --shadow-lifted: 0 12px 40px rgba(7, 13, 26, 0.18);
+  --shadow-bar: 0 -4px 16px rgba(7, 13, 26, 0.08);
+
+  /* ---------- Motion ---------- */
+  --ease-tap: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-sheet: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-reveal: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* ---------- Layout ---------- */
+  --container-page: 1280px;
+}
+
+/* shadcn/ui semantic roles, mapped onto the Stitch palette */
+:root {
+  --background: var(--color-white);
+  --foreground: var(--color-navy-900);
+  --card: var(--color-white);
+  --card-foreground: var(--color-navy-900);
+  --popover: var(--color-white);
+  --popover-foreground: var(--color-navy-900);
+  --primary: var(--color-blue-600);
+  --primary-foreground: var(--color-white);
+  --secondary: var(--color-navy-900);
+  --secondary-foreground: var(--color-white);
+  --muted: var(--color-graphite-100);
+  --muted-foreground: var(--color-graphite-500);
+  --accent: var(--color-graphite-100);
+  --accent-foreground: var(--color-navy-900);
+  --destructive: var(--color-danger);
+  --border: var(--color-graphite-100);
+  --input: var(--color-silver-300);
+  --ring: var(--color-blue-600);
+  --chart-1: var(--color-blue-600);
+  --chart-2: var(--color-blue-300);
+  --chart-3: var(--color-graphite-500);
+  --sidebar: var(--color-navy-900);
+  --sidebar-foreground: var(--color-white);
+  --sidebar-primary: var(--color-blue-600);
+  --sidebar-primary-foreground: var(--color-white);
+  --sidebar-accent: var(--color-navy-800);
+  --sidebar-accent-foreground: var(--color-white);
+  --sidebar-border: rgb(201 206 214 / 0.2);
+  --sidebar-ring: var(--color-blue-500);
+}
+
+/* Admin dark mode (follows the iPhone setting) — Stitch "dark" roles */
+.dark {
+  --background: var(--color-navy-950);
+  --foreground: var(--color-white);
+  --card: var(--color-navy-900);
+  --card-foreground: var(--color-white);
+  --popover: var(--color-navy-900);
+  --popover-foreground: var(--color-white);
+  --primary: var(--color-blue-500);
+  --primary-foreground: var(--color-navy-950);
+  --secondary: var(--color-navy-800);
+  --secondary-foreground: var(--color-white);
+  --muted: var(--color-navy-900);
+  --muted-foreground: var(--color-silver-300);
+  --accent: var(--color-navy-800);
+  --accent-foreground: var(--color-white);
+  --border: var(--color-navy-800);
+  --input: var(--color-navy-800);
+  --ring: var(--color-blue-500);
+  --chart-1: var(--color-blue-500);
+  --chart-2: var(--color-blue-300);
+  --chart-3: var(--color-silver-300);
+  --sidebar: var(--color-navy-950);
+  --sidebar-accent: var(--color-navy-800);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+/* ---------- Custom utilities ---------- */
+
+/* Motion durations (Stitch: tap 150 / sheet 250 / reveal 600) */
+@utility duration-tap {
+  transition-duration: 150ms;
+}
+@utility duration-sheet {
+  transition-duration: 250ms;
+}
+@utility duration-reveal {
+  transition-duration: 600ms;
+}
+
+/* Page container: 1280 max, 20 / 32 / 48 px side padding */
+@utility container-page {
+  width: 100%;
+  max-width: var(--container-page);
+  margin-inline: auto;
+  padding-inline: 20px;
+  @media (width >= 48rem) {
+    padding-inline: 32px;
+  }
+  @media (width >= 64rem) {
+    padding-inline: 48px;
+  }
+}
+
+/* Signature 8° diagonal cut on the bottom inline-end corner (mirrors in RTL) */
+@utility cut-8deg {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 36px), calc(100% - 48px) 100%, 0 100%);
+  &:where([dir='rtl'], [dir='rtl'] *) {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 48px 100%, 0 calc(100% - 36px));
+  }
+}
+@utility cut-8deg-sm {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 20px), calc(100% - 28px) 100%, 0 100%);
+  &:where([dir='rtl'], [dir='rtl'] *) {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 28px 100%, 0 calc(100% - 20px));
+  }
+}
+
+/* Hero display slant echoing the logo — Latin only, never in Arabic */
+@utility hero-slant {
+  transform: skewX(-8deg);
+  &:where(:lang(ar), :lang(ar) *) {
+    transform: none;
+    font-style: normal;
+  }
+}
+
+/* iPhone safe areas */
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Dark-card metallic hairline (silver-300 @ 30%) */
+@utility hairline {
+  border: 1px solid rgb(201 206 214 / 0.3);
+}
+
+/* ---------- Base ---------- */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-foreground font-body text-body-md antialiased;
+    font-feature-settings: 'cv11';
+  }
+  /* Inputs at 16px minimum so iOS Safari never zooms */
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+  /* Prices and specs: tabular figures */
+  .font-price {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Arabic: IBM Plex Sans Arabic everywhere, line-height 1.7, no uppercase, no oblique */
+  :root:lang(ar) {
+    --font-display: var(--font-arabic);
+    --font-headline: var(--font-arabic);
+    --font-body: var(--font-arabic);
+    --font-price: var(--font-arabic);
+    --font-label: var(--font-arabic);
+  }
+  :lang(ar) body {
+    line-height: 1.7;
+  }
+
+  /* prefers-reduced-motion: every transition becomes a simple fade */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-property: opacity !important;
+    }
+  }
+}
+
+/*
+ * Arabic overrides — deliberately UNLAYERED so they beat Tailwind utilities
+ * (.uppercase, .italic, tracking) that Stitch markup puts on Latin labels.
+ * A block with lang="fr" inside /ar (untranslated text) keeps Latin styling.
+ */
+:lang(ar) .uppercase {
+  text-transform: none;
+}
+:lang(ar) .italic {
+  font-style: normal;
+}
+:lang(ar) [class*='tracking-'],
+:lang(ar) [class*='text-label-'] {
+  letter-spacing: 0;
+}
+
+/*
+ * Numbers inside RTL text: wrap prices, km, references and phone numbers in
+ * <bdi> or an element with class `num` so "7 850 000" never reorders to "000 850 7".
+ */
+.num {
+  unicode-bidi: isolate;
+  direction: ltr;
+  font-variant-numeric: tabular-nums;
+}

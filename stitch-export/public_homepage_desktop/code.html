@@ -1,0 +1,655 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ALLIANCE AUTO 13 — Showroom Digital</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'navy-950': '#070D1A',
+        'navy-900': '#0B1630',
+        'navy-800': '#12224A',
+        'blue-600': '#1F6FEB',
+        'blue-500': '#3A8DFF',
+        'blue-300': '#8CC2FF',
+        'silver-300': '#C9CED6',
+        'graphite-700': '#2B2F36',
+        'graphite-500': '#5B626E',
+        'graphite-100': '#ECEEF1',
+        'white': '#FFFFFF',
+        'success': '#1E9E62',
+        'warning': '#D98E04',
+        'danger': '#D64545',
+        'whatsapp': '#25D366',
+        'light-primary': '#1F6FEB',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#0B1630',
+        'light-on-secondary': '#FFFFFF',
+        'light-surface': '#FFFFFF',
+        'light-surface-container': '#ECEEF1',
+        'light-on-surface': '#0B1630',
+        'light-on-surface-variant': '#5B626E',
+        'light-outline': '#C9CED6',
+        'dark-primary': '#3A8DFF',
+        'dark-on-primary': '#070D1A',
+        'dark-secondary': '#12224A',
+        'dark-on-secondary': '#FFFFFF',
+        'dark-surface': '#070D1A',
+        'dark-surface-container': '#0B1630',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-variant': '#C9CED6',
+        'dark-outline': '#12224A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'base': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        '3xl': '64px',
+        '4xl': '96px',
+        '5xl': '128px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'price': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'arabic': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['72px', { lineHeight: '72px', letterSpacing: '-1.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['22px', { lineHeight: '28px', fontWeight: '600' }],
+        'headline-sm-mobile': ['18px', { lineHeight: '24px', fontWeight: '600' }],
+        'price-lg': ['28px', { lineHeight: '34px', fontWeight: '600' }],
+        'price-md': ['22px', { lineHeight: '28px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '26px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '1px', fontWeight: '500' }],
+        'arabic-display': ['32px', { lineHeight: '42px', fontWeight: '700' }],
+        'arabic-heading': ['24px', { lineHeight: '34px', fontWeight: '600' }],
+        'arabic-body': ['16px', { lineHeight: '27px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'tap': '150ms',
+        'sheet': '250ms',
+        'reveal': '600ms',
+      },
+      transitionDelay: {
+        'tap': '0ms',
+        'sheet': '0ms',
+        'reveal': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'sheet': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'reveal': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,600;0,700;1,800&amp;family=Inter:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .cut-8deg { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 36px), calc(100% - 48px) 100%, 0 100%); }
+    .hero-slant { transform: skewX(-8deg); }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <!-- Desktop Header (72px) -->
+  <header class="sticky top-0 z-40 h-[72px] bg-navy-950 border-b border-silver-300/20 text-white">
+    <div class="max-w-[1280px] mx-auto h-full px-2xl flex items-center justify-between gap-lg">
+      <a href="#top" class="flex items-center gap-md shrink-0">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrC9Y2TedYJjAETErCmDZyxCKo_3VjYIXSaliIBGe00RweZKRULvPfU0ozqMwU39gQE7rLvR6uKJTBwrGOoeZabE5EEZ9D5lX1IbuSPE_j6NAFAfQRl14JbTgSIoUrkTuUHUq75L8hPhzgT77x0vj1x5ROwz3sxrV_6VG8C-6vbDrnK0nJ7fNISHKb-UlDQydhM3UeqCiXKp0eHwBaz2RbYe5wsoA8GQF0VzcjukCFMit5zkSD0Nf5eiPmY" alt="ALLIANCE AUTO 13" class="w-11 h-11 rounded-full object-cover border border-silver-300/40">
+        <span class="font-display text-headline-sm-mobile italic tracking-tight text-white" data-design-text-token="headline-sm-mobile">ALLIANCE AUTO 13</span>
+      </a>
+
+      <nav class="flex items-center gap-xl" aria-label="Navigation principale">
+        <a href="#vehicules" class="inline-flex items-center gap-xs font-label text-label-md text-white hover:text-blue-300 transition-colors duration-tap">
+          <span data-design-text-token="label-md">Véhicules</span>
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">expand_more</span>
+        </a>
+        <a href="#marques" class="font-label text-label-md text-silver-300 hover:text-white transition-colors duration-tap" data-design-text-token="label-md">Marques</a>
+        <a href="#pourquoi" class="font-label text-label-md text-silver-300 hover:text-white transition-colors duration-tap" data-design-text-token="label-md">À propos</a>
+        <a href="#contact" class="font-label text-label-md text-silver-300 hover:text-white transition-colors duration-tap" data-design-text-token="label-md">Contact</a>
+      </nav>
+
+      <div class="flex items-center gap-md shrink-0">
+        <button type="button" class="h-11 px-md rounded-sm border border-silver-300/30 text-white font-label text-label-md hover:bg-navy-800 transition-colors duration-tap" aria-label="Changer de langue">
+          <span data-design-text-token="label-md">FR / ع</span>
+        </button>
+        <a href="#whatsapp" class="inline-flex items-center justify-center gap-sm h-11 px-lg rounded-sm bg-whatsapp text-navy-950 font-label text-label-md font-semibold hover:opacity-90 active:scale-[0.98] transition-transform duration-tap">
+          <span class="material-symbols-outlined text-body-lg" aria-hidden="true">chat</span>
+          <span data-design-text-token="label-md">WhatsApp</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- 1. Hero Section -->
+    <section class="relative bg-navy-950 text-white overflow-hidden">
+      <div class="relative min-h-[600px] max-w-[1280px] mx-auto px-2xl flex items-center">
+        <!-- Background Vehicle Photography -->
+        <div class="absolute inset-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDxZ7DlKgvRomMdC9myTcwaAQvdR9UAfvylWog7L3cEIuvWNGg-ezqw7xK7BE4HnC_HRSkyqroKRunSrTjsU_eCfOrlkee4my2sGpDqEKHo6M1r_G3FEKT3zeKZ_c4-wnJ_8mdFofTE7VdLjKUI2FW5nogU6w3LKhBLJvxoReJQF6ZMb_X3XJBHT3fDB1s4XfQW_k_fPFdvl5R20OzF7cKuy2X3rdpW6jfM6z5C4PkNwfanM_WEX9ieGxY" alt="Showroom ALLIANCE AUTO 13" class="w-full h-full object-cover object-center">
+          <div class="absolute inset-0 bg-gradient-to-r from-navy-950 via-navy-950/85 to-transparent"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-navy-950 via-transparent to-transparent"></div>
+        </div>
+
+        <!-- Hero Content -->
+        <div class="relative z-10 max-w-2xl py-4xl flex flex-col gap-lg">
+          <p class="font-label text-label-md uppercase text-blue-300 tabular-nums" data-design-text-token="label-md">
+            42 véhicules disponibles · neufs et occasion
+          </p>
+          <h1 class="font-display text-display-lg italic text-white hero-slant text-balance" data-design-text-token="display-lg">
+            Votre prochaine voiture est déjà chez nous.
+          </h1>
+          <p class="font-body text-body-lg text-silver-300 max-w-prose text-pretty" data-design-text-token="body-lg">
+            Chaque véhicule est inspecté, photographié dans notre showroom et disponible immédiatement sur rendez-vous.
+          </p>
+          <div class="flex flex-wrap items-center gap-base pt-sm">
+            <a href="#catalogue" class="inline-flex items-center justify-center gap-sm h-11 px-lg rounded-sm bg-blue-600 text-white font-label text-label-md hover:bg-blue-500 active:scale-[0.98] transition-transform duration-tap">
+              <span data-design-text-token="label-md">Voir les véhicules</span>
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">arrow_forward</span>
+            </a>
+            <a href="#whatsapp" class="inline-flex items-center justify-center gap-sm h-11 px-lg rounded-sm bg-whatsapp text-navy-950 font-label text-label-md font-semibold hover:opacity-90 active:scale-[0.98] transition-transform duration-tap">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">chat</span>
+              <span data-design-text-token="label-md">WhatsApp</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Overlapping Quick-Search Panel (-32px) -->
+    <section class="relative z-20 -mt-xl max-w-[1280px] mx-auto px-2xl">
+      <div class="bg-white rounded p-lg border border-graphite-100 shadow-[0_12px_40px_rgba(7,13,26,0.18)]">
+        <div class="grid grid-cols-12 gap-base items-end">
+          <div class="col-span-3 flex flex-col gap-xs">
+            <span class="font-label text-label-sm uppercase text-graphite-500" data-design-text-token="label-sm">État</span>
+            <div class="grid grid-cols-3 p-xs bg-graphite-100 rounded-sm h-12 items-center">
+              <button type="button" class="h-10 rounded-sm bg-navy-900 text-white font-label text-label-md" data-design-text-token="label-md">Tous</button>
+              <button type="button" class="h-10 rounded-sm text-graphite-700 font-label text-label-md hover:text-navy-900" data-design-text-token="label-md">Neuf</button>
+              <button type="button" class="h-10 rounded-sm text-graphite-700 font-label text-label-md hover:text-navy-900" data-design-text-token="label-md">Occasion</button>
+            </div>
+          </div>
+
+          <label class="col-span-2 flex flex-col gap-xs">
+            <span class="font-label text-label-sm uppercase text-graphite-500" data-design-text-token="label-sm">Marque</span>
+            <select class="h-12 px-md rounded-sm border border-silver-300 bg-white text-body-md text-navy-900 focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
+              <option>Toutes (12)</option>
+              <option>Toyota (6)</option>
+              <option>Mercedes-Benz (4)</option>
+              <option>BMW (4)</option>
+              <option>Audi (3)</option>
+              <option>Peugeot (5)</option>
+            </select>
+          </label>
+
+          <label class="col-span-2 flex flex-col gap-xs">
+            <span class="font-label text-label-sm uppercase text-graphite-500" data-design-text-token="label-sm">Modèle</span>
+            <select class="h-12 px-md rounded-sm border border-silver-300 bg-white text-body-md text-navy-900 focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
+              <option>Tous les modèles</option>
+              <option>Corolla</option>
+              <option>GLC 220d</option>
+              <option>Série 3</option>
+            </select>
+          </label>
+
+          <label class="col-span-2 flex flex-col gap-xs">
+            <span class="font-label text-label-sm uppercase text-graphite-500" data-design-text-token="label-sm">Budget max</span>
+            <select class="h-12 px-md rounded-sm border border-silver-300 bg-white text-body-md text-navy-900 focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
+              <option>Tous budgets</option>
+              <option>300 millions (3 M DA)</option>
+              <option>600 millions (6 M DA)</option>
+              <option>900 millions (9 M DA)</option>
+            </select>
+          </label>
+
+          <div class="col-span-3">
+            <button type="button" class="w-full h-12 px-lg rounded-sm bg-blue-600 text-white font-label text-label-md hover:bg-blue-500 active:scale-[0.98] transition-transform duration-tap inline-flex items-center justify-center gap-sm tabular-nums">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">search</span>
+              <span data-design-text-token="label-md">Voir 18 véhicules</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Featured Vehicles (Asymmetric 1 Large 16:10 + 2 Small) -->
+    <section id="vehicules" class="max-w-[1280px] mx-auto px-2xl py-4xl">
+      <div class="grid grid-cols-12 gap-lg items-end mb-xl">
+        <div class="col-span-8 col-start-2">
+          <p class="font-label text-label-sm uppercase text-blue-600 mb-xs" data-design-text-token="label-sm">Sélection du showroom</p>
+          <h2 class="font-headline text-headline-lg text-navy-900" data-design-text-token="headline-lg">Véhicules en vedette</h2>
+        </div>
+        <div class="col-span-3 text-end">
+          <a href="#catalogue" class="inline-flex items-center gap-xs font-label text-label-md text-blue-600 hover:text-blue-500">
+            <span data-design-text-token="label-md">Tout le catalogue</span>
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-12 gap-lg items-stretch">
+        <!-- Large Featured Card (16:10 + 8deg cut) -->
+        <a href="#vehicle-detail" class="col-span-7 group bg-white rounded border border-graphite-100 overflow-hidden shadow-[0_1px_2px_rgba(7,13,26,0.06),0_4px_16px_rgba(7,13,26,0.06)] hover:shadow-[0_12px_40px_rgba(7,13,26,0.18)] transition-shadow duration-tap flex flex-col">
+          <div class="relative aspect-[16/10] bg-graphite-100 overflow-hidden cut-8deg">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrATnXN_-W5Q-I2mmu5KbBR0Nb-n7li1j6sR277mDM9dzznYJUtDVhMenmBsn8k4c1C9KaPd6XudxUe9bvfpeqB_5fk6e9B3ZM4zdF04iOmE7ZD96myuCk2KWw9wrqnFB-wYRrCPFvwupKbcunOnrbGspa_MJm_-7lbj4ebZQv9tw74czhJk_VAR5Rl-3WMWo_fYHMsp4BHxWDCK3TVPxIbS438YPTi63n2pM5kDcCJD6VXPBt8xrA-5m9k" alt="Mercedes-Benz GLC 220d" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-reveal ease-reveal">
+            <span class="absolute top-base inset-inline-start-base px-sm py-xs rounded-sm bg-blue-600 text-white font-label text-label-sm uppercase" data-design-text-token="label-sm">Neuf</span>
+            <span class="absolute top-base inset-inline-end-base w-10 h-10 rounded-full bg-white text-navy-900 inline-flex items-center justify-center shadow-sm">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">favorite_border</span>
+            </span>
+          </div>
+          <div class="p-lg flex-1 flex flex-col justify-between gap-base">
+            <div class="flex items-start justify-between gap-base">
+              <div>
+                <p class="font-label text-label-sm uppercase text-graphite-500" data-design-text-token="label-sm">Mercedes-Benz · Réf. AA13-0038</p>
+                <h3 class="font-headline text-headline-md text-navy-900" data-design-text-token="headline-md">GLC 220d 4MATIC AMG Line</h3>
+              </div>
+              <div class="text-end shrink-0">
+                <p class="font-price text-price-lg text-navy-900 tabular-nums" data-design-text-token="price-lg">11 450 000 DA</p>
+                <p class="font-label text-label-md text-graphite-500 tabular-nums" data-design-text-token="label-md">1 145 millions</p>
+              </div>
+            </div>
+            <p class="font-body text-body-md text-graphite-500 tabular-nums pt-md border-t border-graphite-100" data-design-text-token="body-md">
+              2025 · Neuf · Diesel · Automatique 9G-Tronic · 197 ch
+            </p>
+          </div>
+        </a>
+
+        <!-- Two Stacked Smaller Featured Cards -->
+        <div class="col-span-5 grid grid-rows-2 gap-lg">
+          <a href="#vehicle-detail" class="group bg-white rounded border border-graphite-100 overflow-hidden shadow-[0_1px_2px_rgba(7,13,26,0.06),0_4px_16px_rgba(7,13,26,0.06)] hover:shadow-[0_12px_40px_rgba(7,13,26,0.18)] transition-shadow duration-tap grid grid-cols-12 items-stretch">
+            <div class="col-span-5 relative bg-graphite-100 overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDf3BUAyCc7MXbyjF1C6rpSpLw8MIpdx_qwQ8YoVG1lLBtMfOXr_pkluTGSfujWEuauM1hbrxUUuVuhVPWtcdstw9SLNID31uqlo9k9iLbqcxhGsf4tvKhJY_5NZQ6F0iLHxQ9T1eGWNzvPTPqbpkbX2QriZR7JaWb6TRdGP86BPGXcs4t23yCsXsESKNY48Nr3cEy2Z5zcQslEcfdLwcSYHsUevO0oJoenCg2tx63_avW4YcdE" alt="BMW 320d M Sport" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-reveal ease-reveal">
+              <span class="absolute top-sm inset-inline-start-sm px-sm py-xs rounded-sm bg-navy-900 text-white font-label text-label-sm uppercase" data-design-text-token="label-sm">Occasion</span>
+            </div>
+            <div class="col-span-7 p-base flex flex-col justify-between gap-sm">
+              <div>
+                <p class="font-label text-label-sm uppercase text-graphite-500" data-design-text-token="label-sm">BMW</p>
+                <h3 class="font-headline text-headline-sm text-navy-900" data-design-text-token="headline-sm">320d M Sport</h3>
+              </div>
+              <div>
+                <p class="font-price text-price-md text-navy-900 tabular-nums" data-design-text-token="price-md">7 850 000 DA</p>
+                <p class="font-label text-label-md text-graphite-500 tabular-nums" data-design-text-token="label-md">785 millions</p>
+              </div>
+              <p class="font-label text-label-md text-graphite-500 tabular-nums" data-design-text-token="label-md">2022 · 34 000 km · Diesel</p>
+            </div>
+          </a>
+
+          <a href="#vehicle-detail" class="group bg-white rounded border border-graphite-100 overflow-hidden shadow-[0_1px_2px_rgba(7,13,26,0.06),0_4px_16px_rgba(7,13,26,0.06)] hover:shadow-[0_12px_40px_rgba(7,13,26,0.18)] transition-shadow duration-tap grid grid-cols-12 items-stretch">
+            <div class="col-span-5 relative bg-graphite-100 overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrB_xk8juwkutRNkOw4yqqrW6lWco5offFIe9n_t6FEtNZrKuQ3W0JZPxA-0onJ2EzriRyped8xlJjhMRswacwepS8PMDmmEAnkqXcEuLqMPEhWKLlU1N4lDflZub6u3_SKaz2HzZvpAvqdofFWEp7td8g0wjGAEgeo54ZLes55DvvKGD5-iUnN9TFSoQ3244CMXK3p87DbX-JzRE6XqlJfuS-Ge8BMiyFmKF6cSM7CLYtWtUw" alt="Audi Q5 S-Line" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-reveal ease-reveal">
+              <span class="absolute top-sm inset-inline-start-sm px-sm py-xs rounded-sm bg-warning text-navy-950 font-label text-label-sm uppercase font-semibold" data-design-text-token="label-sm">Réservé</span>
+            </div>
+            <div class="col-span-7 p-base flex flex-col justify-between gap-sm">
+              <div>
+                <p class="font-label text-label-sm uppercase text-graphite-500" data-design-text-token="label-sm">Audi</p>
+                <h3 class="font-headline text-headline-sm text-navy-900" data-design-text-token="headline-sm">Q5 40 TDI S-Line</h3>
+              </div>
+              <div>
+                <p class="font-price text-price-md text-navy-900 tabular-nums" data-design-text-token="price-md">9 200 000 DA</p>
+                <p class="font-label text-label-md text-graphite-500 tabular-nums" data-design-text-token="label-md">920 millions</p>
+              </div>
+              <p class="font-label text-label-md text-graphite-500 tabular-nums" data-design-text-token="label-md">2023 · 18 500 km · Diesel</p>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Latest Arrivals + 5. New / Used Tabs -->
+    <section class="bg-graphite-100 py-4xl">
+      <div class="max-w-[1280px] mx-auto px-2xl">
+        <div class="flex flex-wrap items-end justify-between gap-lg mb-xl">
+          <div>
+            <p class="font-label text-label-sm uppercase text-navy-900 mb-xs" data-design-text-token="label-sm">Nouveautés en stock</p>
+            <h2 class="font-headline text-headline-lg text-navy-900" data-design-text-token="headline-lg">Dernières arrivées</h2>
+          </div>
+          <div class="inline-flex p-xs bg-white rounded-sm border border-silver-300">
+            <button type="button" class="h-10 px-lg rounded-sm bg-navy-900 text-white font-label text-label-md" data-design-text-token="label-md">Tous (42)</button>
+            <button type="button" class="h-10 px-lg rounded-sm text-graphite-700 font-label text-label-md hover:text-navy-900" data-design-text-token="label-md">Neufs (15)</button>
+            <button type="button" class="h-10 px-lg rounded-sm text-graphite-700 font-label text-label-md hover:text-navy-900" data-design-text-token="label-md">Occasion (27)</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-lg items-stretch">
+          <!-- Card 1 -->
+          <a href="#vehicle" class="group bg-white rounded border border-graphite-100 overflow-hidden shadow-[0_1px_2px_rgba(7,13,26,0.06),0_4px_16px_rgba(7,13,26,0.06)] hover:shadow-[0_12px_40px_rgba(7,13,26,0.18)] transition-shadow duration-tap flex flex-col">
+            <div class="relative aspect-[4/3] bg-graphite-100 overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBRi96n3JZpXgeV7xpv1sXd29mG-mXNwltXS_4-GLJhVykvPzZqk-nvkHc4KcX1du-c-vnzHt0Rtk_PjstLQi15vW1VFQFgcAH_5rOBH9CeSMeG_ADnH-WNBkiinGoNXGY_61FORmHmAWsLLSrWlz9K_WIqkYwnK4sGqInnpYFLo8SA2dFTkV63uZfznvNRotZdE2zvio68pL0BfsZ6GSAb2hbOSrAVRL3wcofxxLa-Ypx6WS1ZnvAdhH8LzA" alt="Toyota Corolla 2021" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-reveal">
+              <span class="absolute top-md inset-inline-start-md px-sm py-xs rounded-sm bg-navy-900 text-white font-label text-label-sm uppercase" data-design-text-token="label-sm">Occasion</span>
+              <span class="absolute top-md inset-inline-end-md w-9 h-9 rounded-full bg-white text-navy-900 inline-flex items-center justify-center shadow-sm">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">favorite_border</span>
+              </span>
+            </div>
+            <div class="p-base flex-1 flex flex-col justify-between gap-sm">
+              <div>
+                <p class="font-label text-label-sm uppercase text-graphite-500" data-design-text-token="label-sm">Toyota</p>
+                <h3 class="font-headline text-headline-sm text-navy-900" data-design-text-token="headline-sm">Corolla Dynamic 1.8</h3>
+              </div>
+              <div class="flex items-baseline justify-between gap-sm">
+                <div>
+                  <p class="font-price text-price-md text-navy-900 tabular-nums" data-design-text-token="price-md">3 850 000 DA</p>
+                  <p class="font-label text-label-md text-graphite-500 tabular-nums" data-design-text-token="label-md">385 millions</p>
+                </div>
+                <span class="px-sm py-xs rounded-sm border border-silver-300 text-graphite-700 font-label text-label-sm" data-design-text-token="label-sm">Négociable</span>
+              </div>
+              <p class="font-label text-label-md text-graphite-500 tabular-nums pt-sm border-t border-graphite-100" data-design-text-token="label-md">2021 · 48 000 km · Hybride · Auto</p>
+            </div>
+          </a>
+
+          <!-- Card 2 -->
+          <a href="#vehicle" class="group bg-white rounded border border-graphite-100 overflow-hidden shadow-[0_1px_2px_rgba(7,13,26,0.06),0_4px_16px_rgba(7,13,26,0.06)] hover:shadow-[0_12px_40px_rgba(7,13,26,0.18)] transition-shadow duration-tap flex flex-col">
+            <div class="relative aspect-[4/3] bg-graphite-100 overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrC9buT4W-wJ0B0EsEJ2v0szLqOkvqSm4MMtnSNZdlLcg0virJFXvXSVb4dqvRY3N4p5HlmJ-x1P5_V4_Ai5ajard7vRbh8Z45FH7_Pm0KGY--FZsBaqRB7gb3PfyedJexANcXde9-jdEr3VfXKOKJzc0by0TJ9Syqw7ZslsS5v6tIqkOa8a9Z0pRvd7SclxeQw0HkdZ-2Eomewz4zMY1mCONeb_xBiEesEPP0_9b7HLjfXqQKbjgSl7VA" alt="Peugeot 3008 GT Line" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-reveal">
+              <span class="absolute top-md inset-inline-start-md px-sm py-xs rounded-sm bg-blue-600 text-white font-label text-label-sm uppercase" data-design-text-token="label-sm">Neuf</span>
+              <span class="absolute top-md inset-inline-end-md w-9 h-9 rounded-full bg-white text-navy-900 inline-flex items-center justify-center shadow-sm">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">favorite_border</span>
+              </span>
+            </div>
+            <div class="p-base flex-1 flex flex-col justify-between gap-sm">
+              <div>
+                <p class="font-label text-label-sm uppercase text-graphite-500" data-design-text-token="label-sm">Peugeot</p>
+                <h3 class="font-headline text-headline-sm text-navy-900" data-design-text-token="headline-sm">3008 GT Line 1.6</h3>
+              </div>
+              <div class="flex items-baseline justify-between gap-sm">
+                <div>
+                  <p class="font-price text-price-md text-navy-900 tabular-nums" data-design-text-token="price-md">5 600 000 DA</p>
+                  <p class="font-label text-label-md text-graphite-500 tabular-nums" data-design-text-token="label-md">560 millions</p>
+                </div>
+              </div>
+              <p class="font-label text-label-md text-graphite-500 tabular-nums pt-sm border-t border-graphite-100" data-design-text-token="label-md">2025 · Neuf · Essence · Auto</p>
+            </div>
+          </a>
+
+          <!-- Card 3 -->
+          <a href="#vehicle" class="group bg-white rounded border border-graphite-100 overflow-hidden shadow-[0_1px_2px_rgba(7,13,26,0.06),0_4px_16px_rgba(7,13,26,0.06)] hover:shadow-[0_12px_40px_rgba(7,13,26,0.18)] transition-shadow duration-tap flex flex-col">
+            <div class="relative aspect-[4/3] bg-graphite-100 overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrC6JjUSGBzpurWQZ1MWncF_cQpscu4iGGzOBo2WB_91ocqgwEfFq4CuRWLVjL33vT-QI0NZST7YFDe5GS2sxzH3CEDJ9FqYZHB9sMXfZ3J3k2whj18B7OrNHzHsL-HSbz4GcLFGxwXbwVYNW94N7QMVsS0v3ybNaAFkVLXatyLbFys7bmfw3TYGpiDupjnRSytjxc7KcqIYH6EPmLuAJX167nnzWlDEOAOpSB1osegfWeAbGrDXnEJip1LE" alt="Hyundai Tucson 2022" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-reveal">
+              <span class="absolute top-md inset-inline-start-md px-sm py-xs rounded-sm bg-navy-900 text-white font-label text-label-sm uppercase" data-design-text-token="label-sm">Occasion</span>
+              <span class="absolute top-md inset-inline-end-md w-9 h-9 rounded-full bg-white text-navy-900 inline-flex items-center justify-center shadow-sm">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">favorite_border</span>
+              </span>
+            </div>
+            <div class="p-base flex-1 flex flex-col justify-between gap-sm">
+              <div>
+                <p class="font-label text-label-sm uppercase text-graphite-500" data-design-text-token="label-sm">Hyundai</p>
+                <h3 class="font-headline text-headline-sm text-navy-900" data-design-text-token="headline-sm">Tucson Creative 1.6 CRDi</h3>
+              </div>
+              <div class="flex items-baseline justify-between gap-sm">
+                <div>
+                  <p class="font-price text-price-md text-navy-900 tabular-nums" data-design-text-token="price-md">5 150 000 DA</p>
+                  <p class="font-label text-label-md text-graphite-500 tabular-nums" data-design-text-token="label-md">515 millions</p>
+                </div>
+                <span class="px-sm py-xs rounded-sm border border-silver-300 text-graphite-700 font-label text-label-sm" data-design-text-token="label-sm">Négociable</span>
+              </div>
+              <p class="font-label text-label-md text-graphite-500 tabular-nums pt-sm border-t border-graphite-100" data-design-text-token="label-md">2022 · 41 200 km · Diesel · Auto</p>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Browse by Brand & 7. Budget / Body Chips -->
+    <section id="marques" class="max-w-[1280px] mx-auto px-2xl py-4xl">
+      <div class="flex items-end justify-between gap-lg mb-xl">
+        <div>
+          <p class="font-label text-label-sm uppercase text-blue-600 mb-xs" data-design-text-token="label-sm">Inventaire par constructeur</p>
+          <h2 class="font-headline text-headline-lg text-navy-900" data-design-text-token="headline-lg">Parcourir par marque</h2>
+        </div>
+        <a href="#marques" class="font-label text-label-md text-blue-600 hover:text-blue-500" data-design-text-token="label-md">Toutes les marques</a>
+      </div>
+
+      <div class="grid grid-cols-8 gap-md mb-2xl">
+        <a href="#brand" class="p-base rounded border border-graphite-100 bg-white hover:border-blue-600 transition-colors duration-tap flex flex-col items-center justify-center gap-xs text-center">
+          <span class="font-headline text-headline-sm-mobile text-navy-900" data-design-text-token="headline-sm-mobile">Toyota</span>
+          <span class="font-label text-label-sm text-graphite-500 tabular-nums" data-design-text-token="label-sm">6 véhicules</span>
+        </a>
+        <a href="#brand" class="p-base rounded border border-graphite-100 bg-white hover:border-blue-600 transition-colors duration-tap flex flex-col items-center justify-center gap-xs text-center">
+          <span class="font-headline text-headline-sm-mobile text-navy-900" data-design-text-token="headline-sm-mobile">Mercedes</span>
+          <span class="font-label text-label-sm text-graphite-500 tabular-nums" data-design-text-token="label-sm">4 véhicules</span>
+        </a>
+        <a href="#brand" class="p-base rounded border border-graphite-100 bg-white hover:border-blue-600 transition-colors duration-tap flex flex-col items-center justify-center gap-xs text-center">
+          <span class="font-headline text-headline-sm-mobile text-navy-900" data-design-text-token="headline-sm-mobile">BMW</span>
+          <span class="font-label text-label-sm text-graphite-500 tabular-nums" data-design-text-token="label-sm">4 véhicules</span>
+        </a>
+        <a href="#brand" class="p-base rounded border border-graphite-100 bg-white hover:border-blue-600 transition-colors duration-tap flex flex-col items-center justify-center gap-xs text-center">
+          <span class="font-headline text-headline-sm-mobile text-navy-900" data-design-text-token="headline-sm-mobile">Audi</span>
+          <span class="font-label text-label-sm text-graphite-500 tabular-nums" data-design-text-token="label-sm">3 véhicules</span>
+        </a>
+        <a href="#brand" class="p-base rounded border border-graphite-100 bg-white hover:border-blue-600 transition-colors duration-tap flex flex-col items-center justify-center gap-xs text-center">
+          <span class="font-headline text-headline-sm-mobile text-navy-900" data-design-text-token="headline-sm-mobile">Peugeot</span>
+          <span class="font-label text-label-sm text-graphite-500 tabular-nums" data-design-text-token="label-sm">5 véhicules</span>
+        </a>
+        <a href="#brand" class="p-base rounded border border-graphite-100 bg-white hover:border-blue-600 transition-colors duration-tap flex flex-col items-center justify-center gap-xs text-center">
+          <span class="font-headline text-headline-sm-mobile text-navy-900" data-design-text-token="headline-sm-mobile">Hyundai</span>
+          <span class="font-label text-label-sm text-graphite-500 tabular-nums" data-design-text-token="label-sm">6 véhicules</span>
+        </a>
+        <a href="#brand" class="p-base rounded border border-graphite-100 bg-white hover:border-blue-600 transition-colors duration-tap flex flex-col items-center justify-center gap-xs text-center">
+          <span class="font-headline text-headline-sm-mobile text-navy-900" data-design-text-token="headline-sm-mobile">Kia</span>
+          <span class="font-label text-label-sm text-graphite-500 tabular-nums" data-design-text-token="label-sm">4 véhicules</span>
+        </a>
+        <a href="#brand" class="p-base rounded border border-graphite-100 bg-white hover:border-blue-600 transition-colors duration-tap flex flex-col items-center justify-center gap-xs text-center">
+          <span class="font-headline text-headline-sm-mobile text-navy-900" data-design-text-token="headline-sm-mobile">Renault</span>
+          <span class="font-label text-label-sm text-graphite-500 tabular-nums" data-design-text-token="label-sm">5 véhicules</span>
+        </a>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-sm">
+        <span class="font-label text-label-md text-graphite-500 me-sm" data-design-text-token="label-md">Accès rapide :</span>
+        <a href="#chip" class="h-10 px-base rounded-sm bg-graphite-100 text-navy-900 font-label text-label-md inline-flex items-center hover:bg-blue-600 hover:text-white transition-colors duration-tap" data-design-text-token="label-md">Moins de 300 millions</a>
+        <a href="#chip" class="h-10 px-base rounded-sm bg-graphite-100 text-navy-900 font-label text-label-md inline-flex items-center hover:bg-blue-600 hover:text-white transition-colors duration-tap" data-design-text-token="label-md">300 à 600 millions</a>
+        <a href="#chip" class="h-10 px-base rounded-sm bg-graphite-100 text-navy-900 font-label text-label-md inline-flex items-center hover:bg-blue-600 hover:text-white transition-colors duration-tap" data-design-text-token="label-md">SUV</a>
+        <a href="#chip" class="h-10 px-base rounded-sm bg-graphite-100 text-navy-900 font-label text-label-md inline-flex items-center hover:bg-blue-600 hover:text-white transition-colors duration-tap" data-design-text-token="label-md">Citadine</a>
+        <a href="#chip" class="h-10 px-base rounded-sm bg-graphite-100 text-navy-900 font-label text-label-md inline-flex items-center hover:bg-blue-600 hover:text-white transition-colors duration-tap" data-design-text-token="label-md">Automatique</a>
+      </div>
+    </section>
+
+    <!-- 8. Why ALLIANCE AUTO 13 (Dark Navy Band, 4 Numbered Points, No Icons-in-Circles) -->
+    <section id="pourquoi" class="bg-navy-900 text-white py-4xl">
+      <div class="max-w-[1280px] mx-auto px-2xl">
+        <div class="max-w-xl mb-2xl">
+          <p class="font-label text-label-sm uppercase text-blue-300 mb-xs" data-design-text-token="label-sm">Notre engagement</p>
+          <h2 class="font-headline text-headline-lg text-white" data-design-text-token="headline-lg">Pourquoi ALLIANCE AUTO 13</h2>
+        </div>
+
+        <div class="grid grid-cols-4 gap-lg">
+          <article class="p-lg rounded bg-navy-800 border border-silver-300/30 flex flex-col gap-md">
+            <span class="font-display text-headline-md italic text-blue-500 tabular-nums" data-design-text-token="headline-md">01</span>
+            <h3 class="font-headline text-headline-sm text-white" data-design-text-token="headline-sm">Stock vérifié</h3>
+            <p class="font-body text-body-md text-silver-300" data-design-text-token="body-md">Aucune annonce tiers. Chaque véhicule appartient à notre showroom et passe un contrôle mécanique complet.</p>
+          </article>
+
+          <article class="p-lg rounded bg-navy-800 border border-silver-300/30 flex flex-col gap-md">
+            <span class="font-display text-headline-md italic text-blue-500 tabular-nums" data-design-text-token="headline-md">02</span>
+            <h3 class="font-headline text-headline-sm text-white" data-design-text-token="headline-sm">Prix transparent</h3>
+            <p class="font-body text-body-md text-silver-300" data-design-text-token="body-md">Prix affiché en DA et en millions, avec mention claire des véhicules négociables ou à prix ferme.</p>
+          </article>
+
+          <article class="p-lg rounded bg-navy-800 border border-silver-300/30 flex flex-col gap-md">
+            <span class="font-display text-headline-md italic text-blue-500 tabular-nums" data-design-text-token="headline-md">03</span>
+            <h3 class="font-headline text-headline-sm text-white" data-design-text-token="headline-sm">Réponse rapide WhatsApp</h3>
+            <p class="font-body text-body-md text-silver-300" data-design-text-token="body-md">Un conseiller vous répond dans la journée avec le dossier complet et les disponibilités du véhicule.</p>
+          </article>
+
+          <article class="p-lg rounded bg-navy-800 border border-silver-300/30 flex flex-col gap-md">
+            <span class="font-display text-headline-md italic text-blue-500 tabular-nums" data-design-text-token="headline-md">04</span>
+            <h3 class="font-headline text-headline-sm text-white" data-design-text-token="headline-sm">Essai sur demande</h3>
+            <p class="font-body text-body-md text-silver-300" data-design-text-token="body-md">Réservez votre créneau d&#39;essai routier directement depuis la fiche du véhicule en deux clics.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. TikTok Video Section (Vertical 9:16) -->
+    <section class="max-w-[1280px] mx-auto px-2xl py-4xl">
+      <div class="flex items-end justify-between gap-lg mb-xl">
+        <div>
+          <p class="font-label text-label-sm uppercase text-blue-600 mb-xs" data-design-text-token="label-sm">En direct du showroom</p>
+          <h2 class="font-headline text-headline-lg text-navy-900" data-design-text-token="headline-lg">Vidéos TikTok</h2>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-lg">
+        <article class="group relative aspect-[9/16] max-h-[520px] w-full rounded overflow-hidden bg-navy-950">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBiNr8yW6szv6_SEVQgQMOw3S5Ya0s7AodEyIESMC6z1BJAEUdCkL3fOehu9NyC3CuVyam_Tt4gxyO-UWw3XVBVA88_FRhO1YzEc8yg_IeEQMSM5-HRc4eLVwu62zzIfJhkMGAWbj3p_ts3zcU9L0cIKKrlIhE7xQIx9Fn0ITEqhbROzD4vtjtCGa6HXuassoE3u1njx6nodDGWROG8hrtoITftXVmvBOsRKB3TWL8_iBOvXnlR29gm" alt="Présentation Mercedes-Benz GLC" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-reveal">
+          <div class="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/50 to-transparent"></div>
+          <span class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-14 h-14 rounded-full bg-white/90 text-navy-950 inline-flex items-center justify-center shadow-lg">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">play_arrow</span>
+          </span>
+          <div class="absolute bottom-0 inset-x-0 bg-navy-950/90 p-lg flex flex-col gap-sm">
+            <p class="font-headline text-headline-sm-mobile text-white" data-design-text-token="headline-sm-mobile">Arrivage Mercedes GLC 220d AMG</p>
+            <a href="#vehicle" class="inline-flex items-center justify-center h-11 px-base rounded-sm bg-blue-600 text-white font-label text-label-md w-fit" data-design-text-token="label-md">Voir ce véhicule</a>
+          </div>
+        </article>
+
+        <article class="group relative aspect-[9/16] max-h-[520px] w-full rounded overflow-hidden bg-navy-950">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDdoUk1QCNngbkWPR_Ccw6A8zwmGuMaUVXR3Kb7MNVPoA7jvrNLo3pU3Z25UcVkJdm6IeAbAq0iCAERd1sjE64pYkMGoIPQchDkFI4Q08FtiYCbPpx7lRltSs3wTZDoCqsAxY--4rL5H29OwfBk8zjuSgu5DQfQinQ3XfFrC6sUg19Utbp7BgGxAL4YwMicKy5wau7b6u_NHcPoNxmlcxzsPcaaBdeex6ZEz2zFe3DlJsDJByrP4mG8" alt="Tour rapide BMW 320d" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-reveal">
+          <div class="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/50 to-transparent"></div>
+          <span class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-14 h-14 rounded-full bg-white/90 text-navy-950 inline-flex items-center justify-center shadow-lg">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">play_arrow</span>
+          </span>
+          <div class="absolute bottom-0 inset-x-0 bg-navy-950/90 p-lg flex flex-col gap-sm">
+            <p class="font-headline text-headline-sm-mobile text-white" data-design-text-token="headline-sm-mobile">Inspection complète BMW 320d</p>
+            <a href="#vehicle" class="inline-flex items-center justify-center h-11 px-base rounded-sm bg-blue-600 text-white font-label text-label-md w-fit" data-design-text-token="label-md">Voir ce véhicule</a>
+          </div>
+        </article>
+
+        <article class="group relative aspect-[9/16] max-h-[520px] w-full rounded overflow-hidden bg-navy-950">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCsebdQzfX-EElVjQxSgkh3MtwxUJzOVnopafQLqtpkqh16wYA4-biakcDxU0MAwYQbgkj2ln8FlJgRSWzDcWOpX2n1HafhjG0LPAz82Yjgyo7QGv0fD-3jeK82qUfUSMusnrNxx37gu_VV8OyZUGtPi6hz8OJha6vWqGQeqnFb6A75LnmCD_j95T3VK8jZt2n2aUsKdzZhl8ABMRXyBzawyuYH-EQ3kCPXf9LYqDD28FFWeeLyLzH_" alt="Intérieur Toyota Corolla" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-reveal">
+          <div class="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/50 to-transparent"></div>
+          <span class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-14 h-14 rounded-full bg-white/90 text-navy-950 inline-flex items-center justify-center shadow-lg">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">play_arrow</span>
+          </span>
+          <div class="absolute bottom-0 inset-x-0 bg-navy-950/90 p-lg flex flex-col gap-sm">
+            <p class="font-headline text-headline-sm-mobile text-white" data-design-text-token="headline-sm-mobile">Cockpit Toyota Corolla Hybride</p>
+            <a href="#vehicle" class="inline-flex items-center justify-center h-11 px-base rounded-sm bg-blue-600 text-white font-label text-label-md w-fit" data-design-text-token="label-md">Voir ce véhicule</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 10. Testimonials & 11. Contact Section -->
+    <section id="contact" class="bg-graphite-100 py-4xl">
+      <div class="max-w-[1280px] mx-auto px-2xl grid grid-cols-12 gap-xl items-start">
+        <div class="col-span-5 flex flex-col gap-lg">
+          <div>
+            <p class="font-label text-label-sm uppercase text-navy-900 mb-xs" data-design-text-token="label-sm">Showroom &amp; Rendez-vous</p>
+            <h2 class="font-headline text-headline-lg text-navy-900" data-design-text-token="headline-lg">Nous contacter</h2>
+          </div>
+
+          <div class="bg-white rounded p-lg border border-silver-300/40 flex flex-col gap-md">
+            <div class="flex items-start gap-md">
+              <span class="material-symbols-outlined text-blue-600" aria-hidden="true">location_on</span>
+              <div>
+                <p class="font-label text-label-md text-navy-900" data-design-text-token="label-md">Adresse du showroom</p>
+                <p class="font-body text-body-md text-graphite-500" data-design-text-token="body-md">Adresse à configurer dans Réglages</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-md">
+              <span class="material-symbols-outlined text-blue-600" aria-hidden="true">schedule</span>
+              <div>
+                <p class="font-label text-label-md text-navy-900" data-design-text-token="label-md">Horaires d&#39;ouverture</p>
+                <p class="font-body text-body-md text-graphite-500" data-design-text-token="body-md">Horaires à configurer</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-sm pt-sm">
+              <a href="#whatsapp" class="inline-flex items-center justify-center gap-sm h-11 px-lg rounded-sm bg-whatsapp text-navy-950 font-label text-label-md font-semibold" data-design-text-token="label-md">WhatsApp</a>
+              <a href="#call" class="inline-flex items-center justify-center gap-sm h-11 px-lg rounded-sm border border-navy-900 text-navy-900 font-label text-label-md" data-design-text-token="label-md">Appeler</a>
+            </div>
+          </div>
+
+          <!-- Testimonials Placeholder State -->
+          <div class="bg-white rounded p-lg border border-silver-300/40">
+            <p class="font-label text-label-sm uppercase text-graphite-500 mb-xs" data-design-text-token="label-sm">Avis clients</p>
+            <p class="font-body text-body-md text-graphite-500" data-design-text-token="body-md">Les témoignages approuvés dans l&#39;administration s&#39;affichent automatiquement ici.</p>
+          </div>
+        </div>
+
+        <div class="col-span-7 bg-white rounded p-xl border border-silver-300/40 shadow-[0_1px_2px_rgba(7,13,26,0.06),0_4px_16px_rgba(7,13,26,0.06)]">
+          <h3 class="font-headline text-headline-md text-navy-900 mb-lg" data-design-text-token="headline-md">Envoyer une demande</h3>
+          <form class="grid grid-cols-2 gap-base">
+            <label class="flex flex-col gap-xs">
+              <span class="font-label text-label-md text-navy-900" data-design-text-token="label-md">Nom complet</span>
+              <input type="text" placeholder="Votre nom" class="h-12 px-base rounded-sm border border-silver-300 text-body-md">
+            </label>
+            <label class="flex flex-col gap-xs">
+              <span class="font-label text-label-md text-navy-900" data-design-text-token="label-md">Téléphone (+213)</span>
+              <input type="tel" placeholder="05 / 06 / 07 ..." class="h-12 px-base rounded-sm border border-silver-300 text-body-md">
+            </label>
+            <label class="col-span-2 flex flex-col gap-xs">
+              <span class="font-label text-label-md text-navy-900" data-design-text-token="label-md">Message</span>
+              <textarea rows="3" placeholder="Précisez le véhicule ou votre recherche..." class="p-base rounded-sm border border-silver-300 text-body-md"></textarea>
+            </label>
+            <div class="col-span-2">
+              <button type="button" class="h-11 px-xl rounded-sm bg-blue-600 text-white font-label text-label-md hover:bg-blue-500" data-design-text-token="label-md">Envoyer la demande</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-navy-900 text-white border-t border-silver-300/20">
+    <div class="max-w-[1280px] mx-auto px-2xl py-2xl grid grid-cols-12 gap-xl">
+      <div class="col-span-4 flex flex-col gap-md">
+        <div class="flex items-center gap-md">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrC9Y2TedYJjAETErCmDZyxCKo_3VjYIXSaliIBGe00RweZKRULvPfU0ozqMwU39gQE7rLvR6uKJTBwrGOoeZabE5EEZ9D5lX1IbuSPE_j6NAFAfQRl14JbTgSIoUrkTuUHUq75L8hPhzgT77x0vj1x5ROwz3sxrV_6VG8C-6vbDrnK0nJ7fNISHKb-UlDQydhM3UeqCiXKp0eHwBaz2RbYe5wsoA8GQF0VzcjukCFMit5zkSD0Nf5eiPmY" alt="ALLIANCE AUTO 13" class="w-10 h-10 rounded-full object-cover border border-silver-300/40">
+          <span class="font-display text-headline-sm-mobile italic text-white" data-design-text-token="headline-sm-mobile">ALLIANCE AUTO 13</span>
+        </div>
+        <p class="font-body text-body-md text-silver-300" data-design-text-token="body-md">Votre showroom digital automobile — véhicules neufs et d&#39;occasion vérifiés.</p>
+      </div>
+      <div class="col-span-3 flex flex-col gap-sm">
+        <p class="font-label text-label-sm uppercase text-blue-300" data-design-text-token="label-sm">Navigation</p>
+        <a href="#vehicules" class="font-body text-body-md text-silver-300 hover:text-white" data-design-text-token="body-md">Catalogue</a>
+        <a href="#marques" class="font-body text-body-md text-silver-300 hover:text-white" data-design-text-token="body-md">Marques</a>
+        <a href="#pourquoi" class="font-body text-body-md text-silver-300 hover:text-white" data-design-text-token="body-md">À propos</a>
+      </div>
+      <div class="col-span-3 flex flex-col gap-sm">
+        <p class="font-label text-label-sm uppercase text-blue-300" data-design-text-token="label-sm">Informations</p>
+        <a href="#faq" class="font-body text-body-md text-silver-300 hover:text-white" data-design-text-token="body-md">FAQ</a>
+        <a href="#legal" class="font-body text-body-md text-silver-300 hover:text-white" data-design-text-token="body-md">Mentions légales</a>
+        <a href="#privacy" class="font-body text-body-md text-silver-300 hover:text-white" data-design-text-token="body-md">Confidentialité</a>
+      </div>
+      <div class="col-span-2 flex flex-col gap-sm items-end">
+        <button type="button" class="h-10 px-md rounded-sm border border-silver-300/30 text-white font-label text-label-md" data-design-text-token="label-md">FR / ع</button>
+      </div>
+    </div>
+    <div class="border-t border-silver-300/20">
+      <div class="max-w-[1280px] mx-auto px-2xl py-base flex items-center justify-between text-silver-300 font-label text-label-sm">
+        <span data-design-text-token="label-sm">© 2026 ALLIANCE AUTO 13</span>
+        <span data-design-text-token="label-sm">Prix indicatifs, sous réserve de disponibilité</span>
+      </div>
+    </div>
+  </footer>
+
+
+
+</body></html>

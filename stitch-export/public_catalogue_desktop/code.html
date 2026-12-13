@@ -1,0 +1,380 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catalogue — ALLIANCE AUTO 13</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'navy-950': '#070D1A',
+        'navy-900': '#0B1630',
+        'navy-800': '#12224A',
+        'blue-600': '#1F6FEB',
+        'blue-500': '#3A8DFF',
+        'blue-300': '#8CC2FF',
+        'silver-300': '#C9CED6',
+        'graphite-700': '#2B2F36',
+        'graphite-500': '#5B626E',
+        'graphite-100': '#ECEEF1',
+        'white': '#FFFFFF',
+        'success': '#1E9E62',
+        'warning': '#D98E04',
+        'danger': '#D64545',
+        'whatsapp': '#25D366',
+        'light-primary': '#1F6FEB',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#0B1630',
+        'light-on-secondary': '#FFFFFF',
+        'light-surface': '#FFFFFF',
+        'light-surface-container': '#ECEEF1',
+        'light-on-surface': '#0B1630',
+        'light-on-surface-variant': '#5B626E',
+        'light-outline': '#C9CED6',
+        'dark-primary': '#3A8DFF',
+        'dark-on-primary': '#070D1A',
+        'dark-secondary': '#12224A',
+        'dark-on-secondary': '#FFFFFF',
+        'dark-surface': '#070D1A',
+        'dark-surface-container': '#0B1630',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-variant': '#C9CED6',
+        'dark-outline': '#12224A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'base': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        '3xl': '64px',
+        '4xl': '96px',
+        '5xl': '128px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'price': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'arabic': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['72px', { lineHeight: '72px', letterSpacing: '-1.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['22px', { lineHeight: '28px', fontWeight: '600' }],
+        'headline-sm-mobile': ['18px', { lineHeight: '24px', fontWeight: '600' }],
+        'price-lg': ['28px', { lineHeight: '34px', fontWeight: '600' }],
+        'price-md': ['22px', { lineHeight: '28px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '26px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '1px', fontWeight: '500' }],
+        'arabic-display': ['32px', { lineHeight: '42px', fontWeight: '700' }],
+        'arabic-heading': ['24px', { lineHeight: '34px', fontWeight: '600' }],
+        'arabic-body': ['16px', { lineHeight: '27px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'tap': '150ms',
+        'sheet': '250ms',
+        'reveal': '600ms',
+      },
+      transitionDelay: {
+        'tap': '0ms',
+        'sheet': '0ms',
+        'reveal': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'sheet': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'reveal': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,600;0,700;1,800&amp;family=Inter:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-graphite-100 text-light-on-surface font-body antialiased">
+
+  <!-- Desktop Header (72px) -->
+  <header class="sticky top-0 z-40 h-[72px] bg-navy-900 border-b border-silver-300/20 text-white">
+    <div class="max-w-[1280px] mx-auto h-full px-2xl flex items-center justify-between gap-lg">
+      <a href="#home" class="flex items-center gap-md shrink-0">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrC9Y2TedYJjAETErCmDZyxCKo_3VjYIXSaliIBGe00RweZKRULvPfU0ozqMwU39gQE7rLvR6uKJTBwrGOoeZabE5EEZ9D5lX1IbuSPE_j6NAFAfQRl14JbTgSIoUrkTuUHUq75L8hPhzgT77x0vj1x5ROwz3sxrV_6VG8C-6vbDrnK0nJ7fNISHKb-UlDQydhM3UeqCiXKp0eHwBaz2RbYe5wsoA8GQF0VzcjukCFMit5zkSD0Nf5eiPmY" alt="ALLIANCE AUTO 13" class="w-11 h-11 rounded-full object-cover border border-silver-300/40">
+        <span class="font-display text-headline-sm-mobile italic tracking-tight text-white" data-design-text-token="headline-sm-mobile">ALLIANCE AUTO 13</span>
+      </a>
+      <nav class="flex items-center gap-xl" aria-label="Navigation principale">
+        <a href="#vehicules" class="inline-flex items-center gap-xs font-label text-label-md text-blue-300 transition-colors duration-tap">
+          <span data-design-text-token="label-md">Véhicules</span>
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">expand_more</span>
+        </a>
+        <a href="#marques" class="font-label text-label-md text-silver-300 hover:text-white" data-design-text-token="label-md">Marques</a>
+        <a href="#apropos" class="font-label text-label-md text-silver-300 hover:text-white" data-design-text-token="label-md">À propos</a>
+        <a href="#contact" class="font-label text-label-md text-silver-300 hover:text-white" data-design-text-token="label-md">Contact</a>
+      </nav>
+      <div class="flex items-center gap-md shrink-0">
+        <button type="button" class="h-11 px-md rounded-sm border border-silver-300/30 text-white font-label text-label-md" data-design-text-token="label-md">FR / ع</button>
+        <a href="#whatsapp" class="inline-flex items-center justify-center gap-sm h-11 px-lg rounded-sm bg-whatsapp text-navy-950 font-label text-label-md font-semibold">
+          <span class="material-symbols-outlined text-body-lg" aria-hidden="true">chat</span>
+          <span data-design-text-token="label-md">WhatsApp</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1280px] mx-auto px-2xl py-2xl">
+    <!-- Page Title + Search -->
+    <div class="flex items-end justify-between gap-lg mb-xl">
+      <div>
+        <p class="font-label text-label-sm uppercase text-navy-900 mb-xs" data-design-text-token="label-sm">Inventaire vérifié</p>
+        <h1 class="font-headline text-headline-lg text-navy-900" data-design-text-token="headline-lg">Catalogue des véhicules</h1>
+      </div>
+      <div class="w-96 relative flex items-center">
+        <span class="material-symbols-outlined absolute inset-inline-start-md text-graphite-500" aria-hidden="true">search</span>
+        <input type="search" placeholder="Modèle, marque ou réf. AA13..." class="w-full h-12 ps-11 pe-base rounded-sm border border-silver-300 bg-white text-body-md text-navy-900">
+      </div>
+    </div>
+
+    <div class="grid grid-cols-12 gap-xl items-start">
+      <!-- Left Filter Sidebar (280px = col-span-3) -->
+      <aside class="col-span-3 bg-white rounded p-lg border border-silver-300/40 shadow-[0_1px_2px_rgba(7,13,26,0.06),0_4px_16px_rgba(7,13,26,0.06)] flex flex-col gap-lg">
+        <div class="flex items-center justify-between border-b border-graphite-100 pb-md">
+          <h2 class="font-headline text-headline-sm-mobile text-navy-900" data-design-text-token="headline-sm-mobile">Filtres</h2>
+          <button type="button" class="font-label text-label-sm text-blue-600 hover:underline" data-design-text-token="label-sm">Réinitialiser</button>
+        </div>
+
+        <!-- Condition -->
+        <div class="flex flex-col gap-sm">
+          <span class="font-label text-label-md text-navy-900 font-semibold" data-design-text-token="label-md">État</span>
+          <div class="grid grid-cols-3 p-xs bg-graphite-100 rounded-sm">
+            <button type="button" class="h-9 rounded-sm bg-navy-900 text-white font-label text-label-sm" data-design-text-token="label-sm">Tous</button>
+            <button type="button" class="h-9 rounded-sm text-graphite-700 font-label text-label-sm" data-design-text-token="label-sm">Neuf</button>
+            <button type="button" class="h-9 rounded-sm text-graphite-700 font-label text-label-sm" data-design-text-token="label-sm">Occasion</button>
+          </div>
+        </div>
+
+        <!-- Brand -->
+        <div class="flex flex-col gap-sm">
+          <span class="font-label text-label-md text-navy-900 font-semibold" data-design-text-token="label-md">Marque</span>
+          <label class="flex items-center justify-between text-body-md text-graphite-700">
+            <span class="inline-flex items-center gap-sm"><input type="checkbox" checked class="rounded-sm text-blue-600"> Toyota</span>
+            <span class="font-label text-label-sm text-graphite-500 tabular-nums">6</span>
+          </label>
+          <label class="flex items-center justify-between text-body-md text-graphite-700">
+            <span class="inline-flex items-center gap-sm"><input type="checkbox" class="rounded-sm text-blue-600"> Mercedes-Benz</span>
+            <span class="font-label text-label-sm text-graphite-500 tabular-nums">4</span>
+          </label>
+          <label class="flex items-center justify-between text-body-md text-graphite-700">
+            <span class="inline-flex items-center gap-sm"><input type="checkbox" class="rounded-sm text-blue-600"> BMW</span>
+            <span class="font-label text-label-sm text-graphite-500 tabular-nums">4</span>
+          </label>
+          <label class="flex items-center justify-between text-body-md text-graphite-700">
+            <span class="inline-flex items-center gap-sm"><input type="checkbox" class="rounded-sm text-blue-600"> Audi</span>
+            <span class="font-label text-label-sm text-graphite-500 tabular-nums">3</span>
+          </label>
+          <label class="flex items-center justify-between text-body-md text-graphite-700">
+            <span class="inline-flex items-center gap-sm"><input type="checkbox" class="rounded-sm text-blue-600"> Peugeot</span>
+            <span class="font-label text-label-sm text-graphite-500 tabular-nums">5</span>
+          </label>
+        </div>
+
+        <!-- Price Range in DA + Millions -->
+        <div class="flex flex-col gap-sm">
+          <span class="font-label text-label-md text-navy-900 font-semibold" data-design-text-token="label-md">Budget (DA)</span>
+          <div class="grid grid-cols-2 gap-sm">
+            <input type="text" value="2 000 000" aria-label="Prix minimum" class="h-11 px-sm rounded-sm border border-silver-300 text-label-md tabular-nums">
+            <input type="text" value="9 500 000" aria-label="Prix maximum" class="h-11 px-sm rounded-sm border border-silver-300 text-label-md tabular-nums">
+          </div>
+          <span class="font-label text-label-sm text-graphite-500 tabular-nums" data-design-text-token="label-sm">200 à 950 millions</span>
+        </div>
+
+        <!-- Fuel -->
+        <div class="flex flex-col gap-sm">
+          <span class="font-label text-label-md text-navy-900 font-semibold" data-design-text-token="label-md">Énergie</span>
+          <div class="flex flex-wrap gap-xs">
+            <button type="button" class="px-sm py-xs rounded-sm bg-blue-600 text-white font-label text-label-sm" data-design-text-token="label-sm">Diesel</button>
+            <button type="button" class="px-sm py-xs rounded-sm bg-graphite-100 text-graphite-700 font-label text-label-sm" data-design-text-token="label-sm">Essence</button>
+            <button type="button" class="px-sm py-xs rounded-sm bg-graphite-100 text-graphite-700 font-label text-label-sm" data-design-text-token="label-sm">Hybride</button>
+          </div>
+        </div>
+
+        <!-- Gearbox -->
+        <div class="flex flex-col gap-sm">
+          <span class="font-label text-label-md text-navy-900 font-semibold" data-design-text-token="label-md">Boîte de vitesses</span>
+          <div class="grid grid-cols-2 gap-xs">
+            <button type="button" class="h-10 rounded-sm bg-navy-900 text-white font-label text-label-sm" data-design-text-token="label-sm">Automatique</button>
+            <button type="button" class="h-10 rounded-sm bg-graphite-100 text-graphite-700 font-label text-label-sm" data-design-text-token="label-sm">Manuelle</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Results Area (col-span-9) -->
+      <section class="col-span-9 flex flex-col gap-lg">
+        <!-- Top Bar: Result Count + Active Filter Chips + Sort -->
+        <div class="bg-white rounded p-base border border-silver-300/40 flex flex-wrap items-center justify-between gap-base">
+          <div class="flex flex-wrap items-center gap-sm">
+            <span class="font-label text-label-md text-navy-900 font-semibold tabular-nums" data-design-text-token="label-md">18 véhicules</span>
+            <span class="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-graphite-100 text-navy-900 font-label text-label-sm" data-design-text-token="label-sm">
+              Toyota <span class="material-symbols-outlined text-label-md" aria-hidden="true">close</span>
+            </span>
+            <span class="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-graphite-100 text-navy-900 font-label text-label-sm" data-design-text-token="label-sm">
+              Automatique <span class="material-symbols-outlined text-label-md" aria-hidden="true">close</span>
+            </span>
+          </div>
+
+          <label class="flex items-center gap-sm">
+            <span class="font-label text-label-sm text-graphite-500" data-design-text-token="label-sm">Trier :</span>
+            <select class="h-10 px-md rounded-sm border border-silver-300 bg-white font-label text-label-md text-navy-900">
+              <option>Plus récents</option>
+              <option>Prix croissant</option>
+              <option>Prix décroissant</option>
+              <option>Kilométrage</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- 3-Column Vehicle Grid -->
+        <div class="grid grid-cols-3 gap-lg items-stretch">
+          <a href="#vehicle" class="group bg-white rounded border border-graphite-100 overflow-hidden shadow-[0_1px_2px_rgba(7,13,26,0.06),0_4px_16px_rgba(7,13,26,0.06)] flex flex-col">
+            <div class="relative aspect-[4/3] bg-graphite-100 overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBRi96n3JZpXgeV7xpv1sXd29mG-mXNwltXS_4-GLJhVykvPzZqk-nvkHc4KcX1du-c-vnzHt0Rtk_PjstLQi15vW1VFQFgcAH_5rOBH9CeSMeG_ADnH-WNBkiinGoNXGY_61FORmHmAWsLLSrWlz9K_WIqkYwnK4sGqInnpYFLo8SA2dFTkV63uZfznvNRotZdE2zvio68pL0BfsZ6GSAb2hbOSrAVRL3wcofxxLa-Ypx6WS1ZnvAdhH8LzA" alt="Toyota Corolla 2021" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-reveal">
+              <span class="absolute top-md inset-inline-start-md px-sm py-xs rounded-sm bg-navy-900 text-white font-label text-label-sm uppercase" data-design-text-token="label-sm">Occasion</span>
+            </div>
+            <div class="p-base flex-1 flex flex-col justify-between gap-sm">
+              <div>
+                <p class="font-label text-label-sm uppercase text-graphite-500" data-design-text-token="label-sm">Toyota</p>
+                <h3 class="font-headline text-headline-sm-mobile text-navy-900" data-design-text-token="headline-sm-mobile">Corolla Dynamic 1.8</h3>
+              </div>
+              <div>
+                <p class="font-price text-price-md text-navy-900 tabular-nums" data-design-text-token="price-md">3 850 000 DA</p>
+                <p class="font-label text-label-sm text-graphite-500 tabular-nums" data-design-text-token="label-sm">385 millions</p>
+              </div>
+              <p class="font-label text-label-sm text-graphite-500 tabular-nums pt-sm border-t border-graphite-100" data-design-text-token="label-sm">2021 · 48 000 km · Hybride · Auto</p>
+            </div>
+          </a>
+
+          <a href="#vehicle" class="group bg-white rounded border border-graphite-100 overflow-hidden shadow-[0_1px_2px_rgba(7,13,26,0.06),0_4px_16px_rgba(7,13,26,0.06)] flex flex-col">
+            <div class="relative aspect-[4/3] bg-graphite-100 overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrATnXN_-W5Q-I2mmu5KbBR0Nb-n7li1j6sR277mDM9dzznYJUtDVhMenmBsn8k4c1C9KaPd6XudxUe9bvfpeqB_5fk6e9B3ZM4zdF04iOmE7ZD96myuCk2KWw9wrqnFB-wYRrCPFvwupKbcunOnrbGspa_MJm_-7lbj4ebZQv9tw74czhJk_VAR5Rl-3WMWo_fYHMsp4BHxWDCK3TVPxIbS438YPTi63n2pM5kDcCJD6VXPBt8xrA-5m9k" alt="Mercedes GLC 220d" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-reveal">
+              <span class="absolute top-md inset-inline-start-md px-sm py-xs rounded-sm bg-blue-600 text-white font-label text-label-sm uppercase" data-design-text-token="label-sm">Neuf</span>
+            </div>
+            <div class="p-base flex-1 flex flex-col justify-between gap-sm">
+              <div>
+                <p class="font-label text-label-sm uppercase text-graphite-500" data-design-text-token="label-sm">Mercedes-Benz</p>
+                <h3 class="font-headline text-headline-sm-mobile text-navy-900" data-design-text-token="headline-sm-mobile">GLC 220d AMG Line</h3>
+              </div>
+              <div>
+                <p class="font-price text-price-md text-navy-900 tabular-nums" data-design-text-token="price-md">11 450 000 DA</p>
+                <p class="font-label text-label-sm text-graphite-500 tabular-nums" data-design-text-token="label-sm">1 145 millions</p>
+              </div>
+              <p class="font-label text-label-sm text-graphite-500 tabular-nums pt-sm border-t border-graphite-100" data-design-text-token="label-sm">2025 · Neuf · Diesel · Auto</p>
+            </div>
+          </a>
+
+          <a href="#vehicle" class="group bg-white rounded border border-graphite-100 overflow-hidden shadow-[0_1px_2px_rgba(7,13,26,0.06),0_4px_16px_rgba(7,13,26,0.06)] flex flex-col">
+            <div class="relative aspect-[4/3] bg-graphite-100 overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDf3BUAyCc7MXbyjF1C6rpSpLw8MIpdx_qwQ8YoVG1lLBtMfOXr_pkluTGSfujWEuauM1hbrxUUuVuhVPWtcdstw9SLNID31uqlo9k9iLbqcxhGsf4tvKhJY_5NZQ6F0iLHxQ9T1eGWNzvPTPqbpkbX2QriZR7JaWb6TRdGP86BPGXcs4t23yCsXsESKNY48Nr3cEy2Z5zcQslEcfdLwcSYHsUevO0oJoenCg2tx63_avW4YcdE" alt="BMW 320d M Sport" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-reveal">
+              <span class="absolute top-md inset-inline-start-md px-sm py-xs rounded-sm bg-navy-900 text-white font-label text-label-sm uppercase" data-design-text-token="label-sm">Occasion</span>
+            </div>
+            <div class="p-base flex-1 flex flex-col justify-between gap-sm">
+              <div>
+                <p class="font-label text-label-sm uppercase text-graphite-500" data-design-text-token="label-sm">BMW</p>
+                <h3 class="font-headline text-headline-sm-mobile text-navy-900" data-design-text-token="headline-sm-mobile">320d M Sport</h3>
+              </div>
+              <div>
+                <p class="font-price text-price-md text-navy-900 tabular-nums" data-design-text-token="price-md">7 850 000 DA</p>
+                <p class="font-label text-label-sm text-graphite-500 tabular-nums" data-design-text-token="label-sm">785 millions</p>
+              </div>
+              <p class="font-label text-label-sm text-graphite-500 tabular-nums pt-sm border-t border-graphite-100" data-design-text-token="label-sm">2022 · 34 000 km · Diesel · Auto</p>
+            </div>
+          </a>
+
+          <a href="#vehicle" class="group bg-white rounded border border-graphite-100 overflow-hidden shadow-[0_1px_2px_rgba(7,13,26,0.06),0_4px_16px_rgba(7,13,26,0.06)] flex flex-col">
+            <div class="relative aspect-[4/3] bg-graphite-100 overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrB_xk8juwkutRNkOw4yqqrW6lWco5offFIe9n_t6FEtNZrKuQ3W0JZPxA-0onJ2EzriRyped8xlJjhMRswacwepS8PMDmmEAnkqXcEuLqMPEhWKLlU1N4lDflZub6u3_SKaz2HzZvpAvqdofFWEp7td8g0wjGAEgeo54ZLes55DvvKGD5-iUnN9TFSoQ3244CMXK3p87DbX-JzRE6XqlJfuS-Ge8BMiyFmKF6cSM7CLYtWtUw" alt="Audi Q5 S-Line" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-reveal">
+              <span class="absolute top-md inset-inline-start-md px-sm py-xs rounded-sm bg-warning text-navy-950 font-label text-label-sm uppercase font-semibold" data-design-text-token="label-sm">Réservé</span>
+            </div>
+            <div class="p-base flex-1 flex flex-col justify-between gap-sm">
+              <div>
+                <p class="font-label text-label-sm uppercase text-graphite-500" data-design-text-token="label-sm">Audi</p>
+                <h3 class="font-headline text-headline-sm-mobile text-navy-900" data-design-text-token="headline-sm-mobile">Q5 40 TDI S-Line</h3>
+              </div>
+              <div>
+                <p class="font-price text-price-md text-navy-900 tabular-nums" data-design-text-token="price-md">9 200 000 DA</p>
+                <p class="font-label text-label-sm text-graphite-500 tabular-nums" data-design-text-token="label-sm">920 millions</p>
+              </div>
+              <p class="font-label text-label-sm text-graphite-500 tabular-nums pt-sm border-t border-graphite-100" data-design-text-token="label-sm">2023 · 18 500 km · Diesel · Auto</p>
+            </div>
+          </a>
+
+          <a href="#vehicle" class="group bg-white rounded border border-graphite-100 overflow-hidden shadow-[0_1px_2px_rgba(7,13,26,0.06),0_4px_16px_rgba(7,13,26,0.06)] flex flex-col">
+            <div class="relative aspect-[4/3] bg-graphite-100 overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrC9buT4W-wJ0B0EsEJ2v0szLqOkvqSm4MMtnSNZdlLcg0virJFXvXSVb4dqvRY3N4p5HlmJ-x1P5_V4_Ai5ajard7vRbh8Z45FH7_Pm0KGY--FZsBaqRB7gb3PfyedJexANcXde9-jdEr3VfXKOKJzc0by0TJ9Syqw7ZslsS5v6tIqkOa8a9Z0pRvd7SclxeQw0HkdZ-2Eomewz4zMY1mCONeb_xBiEesEPP0_9b7HLjfXqQKbjgSl7VA" alt="Peugeot 3008 GT Line" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-reveal">
+              <span class="absolute top-md inset-inline-start-md px-sm py-xs rounded-sm bg-blue-600 text-white font-label text-label-sm uppercase" data-design-text-token="label-sm">Neuf</span>
+            </div>
+            <div class="p-base flex-1 flex flex-col justify-between gap-sm">
+              <div>
+                <p class="font-label text-label-sm uppercase text-graphite-500" data-design-text-token="label-sm">Peugeot</p>
+                <h3 class="font-headline text-headline-sm-mobile text-navy-900" data-design-text-token="headline-sm-mobile">3008 GT Line 1.6</h3>
+              </div>
+              <div>
+                <p class="font-price text-price-md text-navy-900 tabular-nums" data-design-text-token="price-md">5 600 000 DA</p>
+                <p class="font-label text-label-sm text-graphite-500 tabular-nums" data-design-text-token="label-sm">560 millions</p>
+              </div>
+              <p class="font-label text-label-sm text-graphite-500 tabular-nums pt-sm border-t border-graphite-100" data-design-text-token="label-sm">2025 · Neuf · Essence · Auto</p>
+            </div>
+          </a>
+
+          <a href="#vehicle" class="group bg-white rounded border border-graphite-100 overflow-hidden shadow-[0_1px_2px_rgba(7,13,26,0.06),0_4px_16px_rgba(7,13,26,0.06)] flex flex-col">
+            <div class="relative aspect-[4/3] bg-graphite-100 overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrC6JjUSGBzpurWQZ1MWncF_cQpscu4iGGzOBo2WB_91ocqgwEfFq4CuRWLVjL33vT-QI0NZST7YFDe5GS2sxzH3CEDJ9FqYZHB9sMXfZ3J3k2whj18B7OrNHzHsL-HSbz4GcLFGxwXbwVYNW94N7QMVsS0v3ybNaAFkVLXatyLbFys7bmfw3TYGpiDupjnRSytjxc7KcqIYH6EPmLuAJX167nnzWlDEOAOpSB1osegfWeAbGrDXnEJip1LE" alt="Hyundai Tucson 2022" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-reveal">
+              <span class="absolute top-md inset-inline-start-md px-sm py-xs rounded-sm bg-navy-900 text-white font-label text-label-sm uppercase" data-design-text-token="label-sm">Occasion</span>
+            </div>
+            <div class="p-base flex-1 flex flex-col justify-between gap-sm">
+              <div>
+                <p class="font-label text-label-sm uppercase text-graphite-500" data-design-text-token="label-sm">Hyundai</p>
+                <h3 class="font-headline text-headline-sm-mobile text-navy-900" data-design-text-token="headline-sm-mobile">Tucson Creative 1.6</h3>
+              </div>
+              <div>
+                <p class="font-price text-price-md text-navy-900 tabular-nums" data-design-text-token="price-md">5 150 000 DA</p>
+                <p class="font-label text-label-sm text-graphite-500 tabular-nums" data-design-text-token="label-sm">515 millions</p>
+              </div>
+              <p class="font-label text-label-sm text-graphite-500 tabular-nums pt-sm border-t border-graphite-100" data-design-text-token="label-sm">2022 · 41 200 km · Diesel · Auto</p>
+            </div>
+          </a>
+        </div>
+
+        <!-- Pagination: Afficher plus -->
+        <div class="flex justify-center pt-base">
+          <button type="button" class="h-11 px-xl rounded-sm border border-navy-900 bg-white text-navy-900 font-label text-label-md hover:bg-navy-900 hover:text-white transition-colors duration-tap" data-design-text-token="label-md">
+            Afficher plus (6 / 18)
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+
+
+</body></html>
