@@ -17,13 +17,15 @@ interface FullscreenViewerProps {
   onIndexChange: (index: number) => void
   onOpenChange: (open: boolean) => void
   title: string
+  /** Analytics hook: a video started (upload) or was opened on its platform */
+  onVideoPlay?: (platform: string) => void
 }
 
 /**
  * Full-screen photo/video viewer: native swipe (scroll-snap, works in RTL), arrow keys
  * (mirrored in RTL), Escape to close, double-tap / button to zoom 2× and pan.
  */
-export function FullscreenViewer({ media, open, index, onIndexChange, onOpenChange, title }: FullscreenViewerProps) {
+export function FullscreenViewer({ media, open, index, onIndexChange, onOpenChange, title, onVideoPlay }: FullscreenViewerProps) {
   const { t } = useTranslation(['vehicle', 'common'])
   const lang = useLang()
   const rtl = lang === 'ar'
@@ -122,7 +124,13 @@ export function FullscreenViewer({ media, open, index, onIndexChange, onOpenChan
                   className="relative flex size-full shrink-0 snap-start snap-always items-center justify-center"
                 >
                   {Math.abs(i - index) <= 1 || i === 0 ? (
-                    <Slide item={m} title={title} zoomed={zoomed && i === index} onToggleZoom={() => setZoomed((z) => !z)} />
+                    <Slide
+                      item={m}
+                      title={title}
+                      zoomed={zoomed && i === index}
+                      onToggleZoom={() => setZoomed((z) => !z)}
+                      onVideoPlay={onVideoPlay}
+                    />
                   ) : null}
                 </div>
               ))}
@@ -163,11 +171,13 @@ function Slide({
   title: vehicle,
   zoomed: isZoomed,
   onToggleZoom,
+  onVideoPlay,
 }: {
   item: MediaItem
   title: string
   zoomed: boolean
   onToggleZoom: () => void
+  onVideoPlay?: (platform: string) => void
 }) {
   const { t } = useTranslation('vehicle')
   const lang = useLang()
@@ -179,6 +189,7 @@ function Slide({
           controls
           preload="metadata"
           poster={mediaUrl(v.thumbnail_path) ?? undefined}
+          onPlay={() => onVideoPlay?.('upload')}
           src={mediaUrl(v.storage_path) ?? undefined}
           className="max-h-full max-w-full"
         />
@@ -192,6 +203,7 @@ function Slide({
           href={v.url ?? '#'}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() => onVideoPlay?.(v.kind)}
           className="inline-flex h-12 items-center gap-sm rounded-sm bg-white px-lg font-label text-label-md text-navy-900"
         >
           <Play className="size-5" aria-hidden="true" />

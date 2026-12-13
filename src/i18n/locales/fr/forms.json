@@ -3,13 +3,18 @@
   "phone": "Téléphone",
   "wilaya": "Wilaya",
   "message": "Message",
-  "consent": "J'accepte que mes données soient utilisées pour être recontacté(e).",
   "submit": "Envoyer",
   "errors": {
     "required": "Champ obligatoire",
     "phone": "Numéro algérien invalide (05, 06, 07 ou +213)",
-    "date": "Choisissez une date à partir de demain",
-    "consent": "Votre accord est nécessaire"
+    "date": "Choisissez une date dans la liste",
+    "consent": "Votre accord est nécessaire",
+    "tooLong": "Texte trop long",
+    "invalid": "Certaines informations sont invalides : vérifiez les champs signalés.",
+    "network": "Connexion impossible. Vérifiez votre réseau puis réessayez : vos informations sont conservées.",
+    "server": "Le service est momentanément indisponible. Réessayez dans un instant : vos informations sont conservées.",
+    "rateLimited": "Trop de demandes envoyées en peu de temps. Réessayez plus tard, vos informations sont conservées.",
+    "slot": "Ce créneau n’est pas disponible. Choisissez une autre date ou un autre créneau."
   },
   "dialogs": {
     "test_drive": {
@@ -39,5 +44,25 @@
   "optional": "facultatif",
   "messagePlaceholder": "Votre question",
   "notAvailableYet": "L’envoi en ligne n’est pas encore disponible. Merci de réessayer un peu plus tard.",
-  "wilayaPlaceholder": "Choisir une wilaya"
+  "wilayaPlaceholder": "Choisir une wilaya",
+  "consentWithLink": "J’accepte que mes données soient utilisées pour être recontacté(e), conformément à la <link>politique de confidentialité</link>.",
+  "phoneHint": "Mobile : 05, 06 ou 07 (ex. 0555 12 34 56)",
+  "datePlaceholder": "Choisir une date",
+  "sending": "Envoi…",
+  "simulated": "Mode simulation (développement) : aucune donnée n’a été envoyée.",
+  "success": {
+    "title": "Demande envoyée",
+    "reference": "Référence :",
+    "body": {
+      "test_drive": "Nous vous rappelons pour confirmer le rendez-vous d’essai.",
+      "purchase": "Un conseiller vous rappelle pour préparer votre achat.",
+      "info": "Un conseiller vous répond rapidement, aux horaires d’ouverture.",
+      "notify": "Nous vous prévenons dès que ce véhicule redevient disponible.",
+      "contact": "Un conseiller vous rappelle rapidement, aux horaires d’ouverture."
+    },
+    "whatsappVehicle": "Bonjour, je viens d’envoyer la demande {{reference}} concernant {{vehicle}} (réf. {{ref}}).",
+    "whatsappGeneral": "Bonjour, je viens d’envoyer la demande {{reference}} sur le site {{name}}.",
+    "continueWhatsapp": "Continuer sur WhatsApp",
+    "again": "Envoyer une autre demande"
+  }
 }

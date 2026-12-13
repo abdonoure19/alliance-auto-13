@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { useLocalePath } from '@/hooks/useLang'
 import { useSiteSettings } from '@/hooks/useSiteSettings'
+import { trackContactClick } from '@/lib/leads'
 import { telHref } from '@/lib/phone'
 import { cn } from '@/lib/utils'
 import { whatsappUrl } from '@/lib/whatsapp'
@@ -71,7 +72,7 @@ export function MobileMenu() {
         <div className="mt-auto flex flex-col gap-sm px-5 pt-lg pb-[calc(24px+env(safe-area-inset-bottom))]">
           {wa && (
             <Button asChild variant="whatsapp" className="h-14 md:h-14">
-              <a href={wa} target="_blank" rel="noopener noreferrer">
+              <a href={wa} target="_blank" rel="noopener noreferrer" onClick={() => trackContactClick('whatsapp')}>
                 <WhatsAppIcon aria-hidden="true" />
                 {t('actions.whatsapp')}
               </a>
@@ -79,7 +80,7 @@ export function MobileMenu() {
           )}
           {settings.phone && (
             <Button asChild variant="outline-dark" className="h-14 md:h-14">
-              <a href={telHref(settings.phone)}>
+              <a href={telHref(settings.phone)} onClick={() => trackContactClick('phone')}>
                 <Phone aria-hidden="true" />
                 {t('actions.call')}
               </a>

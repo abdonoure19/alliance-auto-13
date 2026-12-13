@@ -14,7 +14,7 @@ interface LeadDialogProps {
 
 /**
  * Test drive / purchase / information / "notify me" forms. Validation is complete (DZ phone,
- * date ≥ tomorrow, consent, honeypot); sending goes through `submitLead` (Edge Function, phase 4).
+ * open days, consent, honeypot) and sends to the submit-lead Edge Function.
  */
 export function LeadDialog({ type, onOpenChange, vehicleId, vehicleTitle, reference }: LeadDialogProps) {
   const { t } = useTranslation(['forms', 'vehicle', 'common'])
@@ -30,7 +30,15 @@ export function LeadDialog({ type, onOpenChange, vehicleId, vehicleTitle, refere
             <p className="rounded-sm bg-graphite-100 px-md py-sm font-label text-label-md text-navy-900">
               {vehicleTitle} · <span className="num">{reference}</span>
             </p>
-            <LeadForm key={type} type={type} vehicleId={vehicleId} onCancel={() => onOpenChange(false)} />
+            <LeadForm
+              key={type}
+              type={type}
+              vehicleId={vehicleId}
+              vehicleTitle={vehicleTitle}
+              vehicleReference={reference}
+              onCancel={() => onOpenChange(false)}
+              onDone={() => onOpenChange(false)}
+            />
           </>
         )}
       </DialogContent>

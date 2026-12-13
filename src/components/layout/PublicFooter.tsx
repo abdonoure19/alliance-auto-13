@@ -5,6 +5,7 @@ import { LanguageSwitch } from '@/components/shared/LanguageSwitch'
 import { Logo } from '@/components/shared/Logo'
 import { useLang, useLocalePath } from '@/hooks/useLang'
 import { useSiteSettings } from '@/hooks/useSiteSettings'
+import { trackContactClick } from '@/lib/leads'
 import { formatDzPhone, telHref } from '@/lib/phone'
 import { whatsappUrl } from '@/lib/whatsapp'
 import type { Socials } from '@/types/database'
@@ -63,12 +64,18 @@ export function PublicFooter() {
             <>
               <p className={titleClass}>{t('footer.contact')}</p>
               {settings.phone && (
-                <a href={telHref(settings.phone)} className={linkClass}>
+                <a href={telHref(settings.phone)} onClick={() => trackContactClick('phone')} className={linkClass}>
                   <bdi dir="ltr">{formatDzPhone(settings.phone)}</bdi>
                 </a>
               )}
               {settings.whatsapp && (
-                <a href={whatsappUrl(settings.whatsapp) ?? undefined} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                <a
+                  href={whatsappUrl(settings.whatsapp) ?? undefined}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackContactClick('whatsapp')}
+                  className={linkClass}
+                >
                   {t('actions.whatsapp')} · <bdi dir="ltr">{formatDzPhone(settings.whatsapp)}</bdi>
                 </a>
               )}

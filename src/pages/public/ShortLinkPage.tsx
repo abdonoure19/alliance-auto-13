@@ -4,7 +4,8 @@ import { Navigate, useLocation, useParams, useSearchParams } from 'react-router'
 import { useLang } from '@/hooks/useLang'
 import { useSlugByReference } from '@/hooks/useVehicles'
 import { localizePath, readStoredLang } from '@/i18n/locale'
-import { captureAttribution } from '@/lib/attribution'
+import { track } from '@/lib/analytics'
+import { captureAttribution, readAttribution } from '@/lib/attribution'
 
 import NotFoundPage from './NotFoundPage'
 
@@ -24,7 +25,10 @@ export default function ShortLinkPage() {
   const valid = REFERENCE.test(ref)
   const { data: slug, isPending } = useSlugByReference(ref, valid)
 
-  useEffect(() => captureAttribution(params, pathname), [params, pathname])
+  useEffect(() => {
+    captureAttribution(params, pathname)
+    if (readAttribution().source === 'tiktok') track('tiktok_link_open', { props: { reference: ref } })
+  }, [params, pathname, ref])
 
   if (!valid) return <NotFoundPage />
   if (isPending) return <div className="min-h-[60dvh]" aria-busy="true" />

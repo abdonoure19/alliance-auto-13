@@ -85,6 +85,12 @@ docs/  stitch-export/  assets/   (références, ne pas modifier)
 - **Démo** : `gen_demo_ts.py` émet aussi `DEMO_SOCIAL` (3), `DEMO_HOMEPAGE`, `DEMO_WILAYAS` (58).
 - **Build** : chunks vendor `react` / `supabase` / `radix` (`vite.config.ts`, `codeSplitting.groups`) ; locales non FR chargées via `import.meta.glob('./locales/{ar,en}/*.json')`. Le build doit rester sans aucun avertissement.
 
+### Conventions établies en Phase 4
+- **Edge Functions** `submit-lead` / `track-event` : `index.ts` minces (Deno) ; logique testable dans `supabase/functions/_shared/` (`submit-lead.ts`, `track-event.ts`, `schemas.ts` zod, `rules.ts` téléphone/source/horaires, `http.ts` CORS + hash HMAC, `alerts.ts` points d'extension Push Phase 9 / Telegram Phase 10). `verify_jwt = false` (config.jsonc), protection = zod + honeypot + rate limit.
+- **SQL (service_role uniquement)** : `submit_lead(jsonb)` (upsert client par téléphone, lead, rendez-vous `requested`, notifications in-app), `record_events(jsonb)`, `check_rate_limit()` sur `rate_limit_hits` (hashs salés uniquement). Secrets ajoutés : `RATE_LIMIT_SALT`, `ALLOWED_ORIGINS`, `SITE_URL`.
+- **Client** : alias `@shared/*` → `_shared` (mêmes règles côté navigateur). `lib/attribution.ts` (premier contact, source résolue), `lib/analytics.ts` (`track()`, file groupée, sendBeacon/keepalive text/plain), `lib/leads.ts` (`submitLead`, `trackContactClick` à mettre sur tout lien wa.me / tel:). Simulation dev : `lib/dev/simulateLeads.ts` (absente du build).
+- **Tests** : `npm test` (Vitest + PGlite, `supabase/tests/*.test.ts`) ; `supabase/tests/db.ts` partagé avec `npm run db:test`.
+
 ---
 
 ## 3. Design system (extrait de Stitch — implémenté dans `src/index.css`)
@@ -234,7 +240,7 @@ Chaque phase se termine par son checkpoint ; ne pas passer à la suivante sans f
 - [x] **Phase 1 — Fondations** : toutes les tables, enums, séquences, triggers, vues, RLS, buckets, seed (marques/modèles DZ, features, 58 wilayas, 12 véhicules démo `is_demo`) ; tokens, polices, i18n fr/ar + RTL, shells de layout, composants partagés. ✅ *anon ne lit que `public_vehicles` ; `/ar` est RTL.*
 - [x] **Phase 2 — Catalogue & fiche véhicule** : VehicleCard, catalogue avec filtres URL + FilterSheet mobile, fiche avec galerie, viewer plein écran, StickyContactBar, lien WhatsApp. ✅ *critères 1–4.*
 - [x] **Phase 3 — Homepage & pages publiques** : hero, quick search compteur live, vedette, arrivages, marques, vidéos (modal TikTok), témoignages, contact, À propos, FAQ, légal, 404. ✅ *tous les textes et contacts lus depuis `site_settings`.*
-- [ ] **Phase 4 — Backend leads** : `submit-lead`, `track-event`, tous les formulaires, événements, capture source/UTM. ✅ *critère 7 (sans Telegram) et 9.*
+- [x] **Phase 4 — Backend leads** : `submit-lead`, `track-event`, tous les formulaires, événements, capture source/UTM. ✅ *critère 7 (sans Telegram) et 9.*
 - [ ] **Phase 5 — Shell admin & auth** : login, invitations, rôles, bottom tab bar + sidebar, KPI + graphiques. ✅ *critère 8.*
 - [ ] **Phase 6 — Gestion véhicules** : liste, wizard 6 étapes (caméra, réordonner, cover), validation de publication, statuts, dupliquer, aperçu. ✅ *critère 5.*
 - [ ] **Phase 7 — CRM** : liste + Kanban, détail lead, notes, relances, historique client, agenda essais, Appeler/WhatsApp. ✅ *un lead New → Converted passe le véhicule en Sold.*

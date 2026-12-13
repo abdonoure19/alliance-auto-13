@@ -32,7 +32,7 @@ export function HomeContact() {
         <div className="rounded border border-silver-300/40 bg-white p-lg shadow-soft lg:col-span-7 lg:p-xl">
           <h3 className="font-headline text-headline-sm-mobile text-navy-900 lg:text-headline-md">{t('home.contact.formTitle')}</h3>
           <p className="mt-xs mb-lg text-body-md text-graphite-500">{t('home.contact.formIntro')}</p>
-          <LeadForm type="contact" />
+          <LeadForm type="contact" compact />
         </div>
       </div>
     </Reveal>

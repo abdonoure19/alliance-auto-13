@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { WhatsAppIcon } from '@/components/shared/WhatsAppIcon'
 import { Button } from '@/components/ui/button'
 import type { ContactInfo } from '@/hooks/useContactInfo'
+import { trackContactClick } from '@/lib/leads'
 import { formatDzPhone } from '@/lib/phone'
 import { cn } from '@/lib/utils'
 
@@ -74,7 +75,7 @@ export function ContactButtons({ info, className }: { info: Info; className?: st
     <div className={cn('flex flex-col gap-sm sm:flex-row sm:flex-wrap', className)}>
       {info.wa && (
         <Button asChild variant="whatsapp">
-          <a href={info.wa} target="_blank" rel="noopener noreferrer">
+          <a href={info.wa} target="_blank" rel="noopener noreferrer" onClick={() => trackContactClick('whatsapp')}>
             <WhatsAppIcon aria-hidden="true" />
             {t('actions.whatsapp')}
           </a>
@@ -82,7 +83,7 @@ export function ContactButtons({ info, className }: { info: Info; className?: st
       )}
       {info.tel && info.settings.phone && (
         <Button asChild variant="outline">
-          <a href={info.tel}>
+          <a href={info.tel} onClick={() => trackContactClick('phone')}>
             <Phone aria-hidden="true" />
             {t('actions.call')} · <bdi dir="ltr">{formatDzPhone(info.settings.phone)}</bdi>
           </a>

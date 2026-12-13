@@ -2,6 +2,7 @@ import { Heart } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { useFavorites } from '@/hooks/useFavorites'
+import { track } from '@/lib/analytics'
 import { cn } from '@/lib/utils'
 
 /**
@@ -17,7 +18,10 @@ export function FavoriteButton({ vehicleId, label, className }: { vehicleId: str
       type="button"
       aria-pressed={active}
       aria-label={`${active ? t('favoriteRemove') : t('favoriteAdd')} — ${label}`}
-      onClick={() => toggle(vehicleId)}
+      onClick={() => {
+        if (!active) track('favorite_add', { vehicleId })
+        toggle(vehicleId)
+      }}
       className={cn(
         'group/fav inline-flex size-11 items-center justify-center rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
         className,

@@ -41,7 +41,7 @@ export function ContactPanel({ vehicle: v, contact: c }: { vehicle: CatalogueVeh
         <>
           {c.wa && (
             <Button asChild variant="whatsapp" className="h-12 w-full md:h-12">
-              <a href={c.wa} target="_blank" rel="noopener noreferrer">
+              <a href={c.wa} target="_blank" rel="noopener noreferrer" onClick={c.onWhatsapp}>
                 <WhatsAppIcon aria-hidden="true" />
                 {t('contact.whatsapp')}
               </a>
@@ -49,7 +49,7 @@ export function ContactPanel({ vehicle: v, contact: c }: { vehicle: CatalogueVeh
           )}
           {c.tel && (
             <Button asChild variant="secondary" className="w-full">
-              <a href={c.tel}>
+              <a href={c.tel} onClick={c.onCall}>
                 <Phone aria-hidden="true" />
                 {t('contact.call')}
               </a>
@@ -152,7 +152,7 @@ export function StickyContactBar({ contact: c, onSeeSimilar }: { contact: Contac
             {c.wa && (
               // 60 % of the bar (Stitch); only WhatsApp gives way on narrow phones so "Appeler" stays readable
               <Button asChild variant="whatsapp" className={cn('h-12 min-w-0', c.tel ? 'shrink basis-[60%]' : 'flex-1')}>
-                <a href={c.wa} target="_blank" rel="noopener noreferrer">
+                <a href={c.wa} target="_blank" rel="noopener noreferrer" onClick={c.onWhatsapp}>
                   <WhatsAppIcon aria-hidden="true" />
                   {t('common:actions.whatsapp')}
                 </a>
@@ -160,7 +160,7 @@ export function StickyContactBar({ contact: c, onSeeSimilar }: { contact: Contac
             )}
             {c.tel && (
               <Button asChild variant="secondary" className="h-12 flex-1 px-md">
-                <a href={c.tel}>
+                <a href={c.tel} onClick={c.onCall}>
                   <Phone aria-hidden="true" />
                   {t('common:actions.call')}
                 </a>

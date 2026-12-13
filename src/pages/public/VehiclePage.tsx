@@ -35,6 +35,7 @@ import { useLang, useLocalePath } from '@/hooks/useLang'
 import { useRecentlyViewed } from '@/hooks/useRecentlyViewed'
 import { useSiteSettings } from '@/hooks/useSiteSettings'
 import { useCatalogue, useVehicleDetail } from '@/hooks/useVehicles'
+import { track } from '@/lib/analytics'
 import type { VehicleDetail } from '@/lib/data/types'
 import { similarVehicles } from '@/lib/catalogue/similar'
 import { formatPriceText } from '@/lib/price'
@@ -70,6 +71,7 @@ function VehicleView({ detail }: { detail: VehicleDetail }) {
   const title = vehicleTitle(v)
 
   useEffect(() => record(v.id), [record, v.id])
+  useEffect(() => track('vehicle_view', { vehicleId: v.id }), [v.id])
 
   const similar = useMemo(() => (catalogue ? similarVehicles(catalogue.vehicles, v) : []), [catalogue, v])
   // Snapshot of "recently viewed" taken before this visit is recorded at the top of the list.
@@ -137,7 +139,7 @@ function VehicleView({ detail }: { detail: VehicleDetail }) {
           </BreadcrumbList>
         </Breadcrumb>
 
-        <VehicleGallery media={media} title={title} badges={badges} />
+        <VehicleGallery media={media} title={title} badges={badges} vehicleId={v.id} />
 
         <div className="grid items-start gap-base px-5 lg:grid-cols-12 lg:gap-xl lg:px-0">
           <div className="flex min-w-0 flex-col gap-base lg:col-span-8 lg:gap-xl">

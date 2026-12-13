@@ -6,6 +6,7 @@ import { WhatsAppIcon } from '@/components/shared/WhatsAppIcon'
 import { useFavorites } from '@/hooks/useFavorites'
 import { useLocalePath } from '@/hooks/useLang'
 import { useSiteSettings } from '@/hooks/useSiteSettings'
+import { trackContactClick } from '@/lib/leads'
 import { cn } from '@/lib/utils'
 import { whatsappUrl } from '@/lib/whatsapp'
 
@@ -48,7 +49,13 @@ export function MobileBottomBar() {
         {t('nav.favorites')}
       </NavLink>
       {wa && (
-        <a href={wa} target="_blank" rel="noopener noreferrer" className={cn(item, 'text-whatsapp')}>
+        <a
+          href={wa}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => trackContactClick('whatsapp')}
+          className={cn(item, 'text-whatsapp')}
+        >
           <WhatsAppIcon className="size-6" aria-hidden="true" />
           {t('actions.whatsapp')}
         </a>

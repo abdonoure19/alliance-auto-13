@@ -2,6 +2,7 @@ import { Images, Play } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { track } from '@/lib/analytics'
 import { useLang } from '@/hooks/useLang'
 import { imageSources, SIZES } from '@/lib/images'
 import { cn } from '@/lib/utils'
@@ -14,16 +15,21 @@ interface VehicleGalleryProps {
   title: string
   /** Status / demo badges shown on the main photo (top, inline-start) */
   badges?: React.ReactNode
+  /** Analytics: gallery_open / video_play are attached to this vehicle */
+  vehicleId?: string
 }
 
 /**
  * Mobile: full-width swipe (scroll-snap) with an "n / total" counter.
  * Desktop: one large photo + 2×2 grid, last tile "Voir les N photos". Any tap opens the viewer.
  */
-export function VehicleGallery({ media, title, badges }: VehicleGalleryProps) {
+export function VehicleGallery({ media, title, badges, vehicleId }: VehicleGalleryProps) {
   const { t } = useTranslation('vehicle')
   const [viewer, setViewer] = useState<{ open: boolean; index: number }>({ open: false, index: 0 })
-  const openAt = (index: number) => setViewer({ open: true, index })
+  const openAt = (index: number) => {
+    track('gallery_open', { vehicleId, props: { index } })
+    setViewer({ open: true, index })
+  }
   const setIndex = useCallback((index: number) => setViewer((v) => ({ ...v, index })), [])
 
   if (media.length === 0)
@@ -64,6 +70,7 @@ export function VehicleGallery({ media, title, badges }: VehicleGalleryProps) {
         onIndexChange={setIndex}
         onOpenChange={(open) => setViewer((v) => ({ ...v, open }))}
         title={title}
+        onVideoPlay={(platform) => track('video_play', { vehicleId, props: { platform } })}
       />
     </section>
   )

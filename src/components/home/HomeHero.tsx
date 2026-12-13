@@ -11,6 +11,7 @@ import { useSiteSettings } from '@/hooks/useSiteSettings'
 import { featuredVehicles, inStock } from '@/lib/catalogue/home'
 import type { CatalogueSnapshot } from '@/lib/data/types'
 import { imageSources } from '@/lib/images'
+import { trackContactClick } from '@/lib/leads'
 import { whatsappUrl } from '@/lib/whatsapp'
 
 /**
@@ -62,7 +63,7 @@ export function HomeHero({ snapshot }: { snapshot: CatalogueSnapshot | undefined
         </Button>
         {wa && (
           <Button asChild variant="whatsapp">
-            <a href={wa} target="_blank" rel="noopener noreferrer">
+            <a href={wa} target="_blank" rel="noopener noreferrer" onClick={() => trackContactClick('whatsapp')}>
               <WhatsAppIcon aria-hidden="true" />
               {t('common:actions.whatsapp')}
             </a>

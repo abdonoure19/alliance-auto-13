@@ -11,6 +11,7 @@ import {
   type Filters,
   type LockedFilters,
 } from '@/lib/catalogue/filters'
+import { track } from '@/lib/analytics'
 import type { CatalogueSnapshot } from '@/lib/data/types'
 
 import { FilterPanel } from './FilterPanel'
@@ -43,7 +44,10 @@ export function FilterSheet({
     <Sheet
       open={open}
       onOpenChange={(o) => {
-        if (o) setDraft(filters)
+        if (o) {
+          setDraft(filters)
+          track('filter_open', { props: { active } })
+        }
         setOpen(o)
       }}
     >

@@ -23,6 +23,8 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, './src'),
+      // Business rules shared with the Edge Functions (phone, source, opening hours, zod schemas)
+      '@shared': path.resolve(import.meta.dirname, './supabase/functions/_shared'),
     },
   },
 })

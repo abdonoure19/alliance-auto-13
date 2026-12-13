@@ -38,7 +38,7 @@ export default function ContactPage() {
             {t('contactPage.formTitle')}
           </h2>
           <p className="mt-xs mb-lg text-body-md text-graphite-500">{t('contactPage.formIntro')}</p>
-          <LeadForm type="contact" withWilaya />
+          <LeadForm type="contact" />
         </section>
       </div>
     </div>

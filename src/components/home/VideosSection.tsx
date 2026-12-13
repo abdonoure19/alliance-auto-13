@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { useSocialContent } from '@/hooks/useContent'
 import { useLocalePath } from '@/hooks/useLang'
+import { track } from '@/lib/analytics'
 import type { SocialItem } from '@/lib/data/content'
 import type { CatalogueVehicle } from '@/lib/data/types'
 import { embedUrl, SOCIAL_PLATFORM_LABEL } from '@/lib/embeds'
@@ -31,7 +32,10 @@ export function VideosSection({ vehicles }: { vehicles: CatalogueVehicle[] }) {
       <SectionHeader id="videos-title" eyebrow={t('home.videos.eyebrow')} title={t('home.videos.title')} className="container-page" />
       <ul className="flex snap-x snap-mandatory scroll-px-5 gap-base overflow-x-auto px-5 pb-xs [scrollbar-width:none] md:scroll-px-8 md:px-8 lg:container-page lg:grid lg:grid-cols-3 lg:gap-lg lg:overflow-visible [&::-webkit-scrollbar]:hidden">
         {items.map((item) => (
-          <VideoCard key={item.id} item={item} vehicle={vehicleOf(item)} onOpen={() => setOpen(item)} />
+          <VideoCard key={item.id} item={item} vehicle={vehicleOf(item)} onOpen={() => {
+              track('video_play', { vehicleId: item.vehicle_id ?? undefined, props: { platform: item.platform, placement: 'home' } })
+              setOpen(item)
+            }} />
         ))}
       </ul>
       <VideoDialog item={open} vehicle={open ? vehicleOf(open) : undefined} onClose={() => setOpen(null)} />

@@ -1,65 +1,16 @@
 // Validates the Supabase migrations + seed + RLS matrix on an embedded Postgres (PGlite),
-// with minimal stubs of Supabase's auth/storage schemas and API roles. Run: npm run db:test
-import { PGlite } from '@electric-sql/pglite'
-import fs from 'node:fs'
+// with minimal stubs of Supabase's auth/storage schemas and API roles (supabase/tests/db.ts).
+// Migrations and seed run twice (idempotency). Run: npm run db:test
 import path from 'node:path'
 
+import { createTestDb } from './db.ts'
+
 const root = process.argv[2] ?? path.resolve(import.meta.dirname, '..', '..')
-const db = new PGlite()
-
-const stub = `
-create role anon nologin;
-create role authenticated nologin;
-create role service_role nologin bypassrls;
-create schema auth;
-create schema storage;
-grant usage on schema public, auth, storage to anon, authenticated, service_role;
-alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
-alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
-create table auth.users (id uuid primary key default gen_random_uuid(), email text, raw_app_meta_data jsonb default '{}', raw_user_meta_data jsonb default '{}');
-create function auth.jwt() returns jsonb language sql stable as $$
-  select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
-create function auth.uid() returns uuid language sql stable as $$
-  select nullif(auth.jwt() ->> 'sub', '')::uuid $$;
-grant execute on function auth.jwt(), auth.uid() to anon, authenticated, service_role;
-create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
-create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text);
-alter table storage.objects enable row level security;
-grant all on storage.objects to anon, authenticated, service_role;
-`
-await db.exec(stub)
-
-const migDir = path.join(root, 'supabase', 'migrations')
-const files = fs.readdirSync(migDir).filter((f) => f.endsWith('.sql')).sort()
-for (const f of files) {
-  const sql = fs.readFileSync(path.join(migDir, f), 'utf8')
-  try {
-    await db.exec(sql)
-    console.log('migration ok   ', f)
-  } catch (e) {
-    console.error('migration FAIL ', f, e.message)
-    process.exit(1)
-  }
-}
-// Idempotency: run everything a second time
-for (const f of files) {
-  try {
-    await db.exec(fs.readFileSync(path.join(migDir, f), 'utf8'))
-  } catch (e) {
-    console.error('re-run FAIL    ', f, e.message)
-    process.exit(1)
-  }
-}
-console.log('migrations re-run ok (idempotent)')
-
-const seed = fs.readFileSync(path.join(root, 'supabase', 'seed.sql'), 'utf8')
+let db
 try {
-  await db.exec(seed)
-  await db.exec(seed)
-  console.log('seed ok (x2)')
+  db = await createTestDb({ root, twice: true, log: console.log })
 } catch (e) {
-  console.error('seed FAIL', e.message)
+  console.error(e.message)
   process.exit(1)
 }
 
@@ -151,6 +102,23 @@ await as('anon', null, async () => {
   }
   const rpc = await tryQ(`select public.next_vehicle_reference()`)
   ok('anon cannot burn vehicle references via RPC', !rpc.ok, rpc.error)
+  // Phase 4: leads / events only through the Edge Functions (service role)
+  for (const call of [
+    `select public.submit_lead('{"type":"info","phone":"+213555000001"}'::jsonb)`,
+    `select public.record_events('[{"session_id":"abcdefgh","event":"page_view"}]'::jsonb)`,
+    `select public.check_rate_limit('x', 'y', 5, 60)`,
+  ]) {
+    const r = await tryQ(call)
+    ok(`anon cannot execute ${call.slice(14, 32)}`, !r.ok, r.error)
+  }
+  const rl = await tryQ(`select count(*) from public.rate_limit_hits`)
+  ok('anon cannot read rate_limit_hits', !rl.ok || Number(rl.rows[0].count) === 0, rl.error)
+})
+await as('authenticated', users.owner, async () => {
+  const r = await tryQ(`select public.submit_lead('{"type":"info","phone":"+213555000002"}'::jsonb)`)
+  ok('staff cannot bypass submit-lead via RPC', !r.ok, r.error)
+  const e = await tryQ(`insert into analytics_events (session_id, event) values ('abcdefgh','page_view')`)
+  ok('staff cannot insert analytics events', !e.ok, e.error)
 })
 
 // draft vehicle invisible

@@ -18,6 +18,7 @@ import { useLocalePath } from '@/hooks/useLang'
 import { useScrollHeader } from '@/hooks/useScrollHeader'
 import { useSiteSettings } from '@/hooks/useSiteSettings'
 import { stripLangPrefix } from '@/i18n/locale'
+import { trackContactClick } from '@/lib/leads'
 import { cn } from '@/lib/utils'
 import { whatsappUrl } from '@/lib/whatsapp'
 
@@ -124,7 +125,7 @@ export function PublicHeader() {
           <LanguageSwitch className="h-9 px-sm text-label-sm lg:h-11 lg:px-md lg:text-label-md" />
           {wa && (
             <Button asChild variant="whatsapp" className="hidden lg:inline-flex">
-              <a href={wa} target="_blank" rel="noopener noreferrer">
+              <a href={wa} target="_blank" rel="noopener noreferrer" onClick={() => trackContactClick('whatsapp')}>
                 <WhatsAppIcon aria-hidden="true" />
                 {t('actions.whatsapp')}
               </a>

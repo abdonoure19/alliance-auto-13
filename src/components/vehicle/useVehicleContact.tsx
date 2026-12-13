@@ -4,8 +4,9 @@ import { toast } from 'sonner'
 
 import { useLocalePath } from '@/hooks/useLang'
 import { useSiteSettings } from '@/hooks/useSiteSettings'
+import { track } from '@/lib/analytics'
 import type { CatalogueVehicle } from '@/lib/data/types'
-import type { LeadFormType } from '@/lib/leads'
+import { trackContactClick, type LeadFormType } from '@/lib/leads'
 import { telHref } from '@/lib/phone'
 import { shareLink } from '@/lib/share'
 import { whatsappUrl } from '@/lib/whatsapp'
@@ -32,6 +33,7 @@ export function useVehicleContact(v: CatalogueVehicle) {
   const tel = sold || !settings.phone ? null : telHref(settings.phone)
 
   const share = async () => {
+    track('share_click', { vehicleId: v.id })
     const result = await shareLink({ title, text: `${title} · ${v.reference}`, url })
     if (result === 'copied') toast.success(t('contact.linkCopied'))
     else if (result === 'failed') toast.error(t('contact.shareFailed'))
@@ -46,6 +48,8 @@ export function useVehicleContact(v: CatalogueVehicle) {
       reference={v.reference}
     />
   )
-  return { wa, tel, sold, reserved: v.status === 'reserved', share, openLead: setLead, dialog, title }
+  const onWhatsapp = () => trackContactClick('whatsapp', v.id)
+  const onCall = () => trackContactClick('phone', v.id)
+  return { wa, tel, sold, reserved: v.status === 'reserved', share, openLead: setLead, dialog, title, onWhatsapp, onCall }
 }
 

@@ -10,7 +10,9 @@ import { useCatalogueFilters } from '@/hooks/useCatalogueFilters'
 import { useScrollHeader } from '@/hooks/useScrollHeader'
 import { useSiteSettings } from '@/hooks/useSiteSettings'
 import { useCatalogue } from '@/hooks/useVehicles'
+import { type EventProps, track } from '@/lib/analytics'
 import {
+  activeFilterCount,
   clearFilters,
   filterVehicles,
   type Filters,
@@ -18,6 +20,7 @@ import {
   PAGE_SIZE,
 } from '@/lib/catalogue/filters'
 import type { CatalogueSnapshot } from '@/lib/data/types'
+import { trackContactClick } from '@/lib/leads'
 import { cn } from '@/lib/utils'
 import { whatsappUrl } from '@/lib/whatsapp'
 
@@ -50,6 +53,18 @@ export function CatalogueView({ title, eyebrow, locked = {} }: CatalogueViewProp
   const patch = (p: Partial<Filters>) => setFilters((f) => ({ ...f, ...p }))
   const removeChip = (chip: FilterChip) => patch(chip.remove)
   const clearAll = () => setFilters((f) => clearFilters(f, locked))
+
+  // search event once the filters settle (q without long digit runs: never a phone number)
+  const activeCount = activeFilterCount(filters, locked)
+  const searchSignal =
+    snapshot && (activeCount > 0 || filters.q)
+      ? JSON.stringify({ q: filters.q.replace(/\d{5,}/g, '').slice(0, 40), filters: activeCount, results: results.length, sort: filters.sort })
+      : null
+  useEffect(() => {
+    if (!searchSignal) return
+    const id = window.setTimeout(() => track('search', { props: JSON.parse(searchSignal) as EventProps }), 1500)
+    return () => window.clearTimeout(id)
+  }, [searchSignal])
 
   return (
     <div className="flex-1 bg-graphite-100">
@@ -260,7 +275,7 @@ function NoResults({
       )}
       {wa && (
         <Button asChild variant="whatsapp">
-          <a href={wa} target="_blank" rel="noopener noreferrer">
+          <a href={wa} target="_blank" rel="noopener noreferrer" onClick={() => trackContactClick('whatsapp')}>
             <WhatsAppIcon aria-hidden="true" />
             {t('emptyWhatsapp')}
           </a>

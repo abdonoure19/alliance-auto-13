@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Toaster } from '@/components/ui/sonner'
 import i18n, { applyLanguage } from '@/i18n'
 import { langFromPath, localizePath, readStoredLang, storeLang, stripLangPrefix } from '@/i18n/locale'
+import { track } from '@/lib/analytics'
 import { captureAttribution } from '@/lib/attribution'
 import { cn } from '@/lib/utils'
 
@@ -52,6 +53,9 @@ export function PublicLayout() {
       navigate(localizePath(pathname, 'ar') + search + hash, { replace: true })
     }
   }, [lang, pathname, search, hash, navigate])
+
+  // page_view on every route change (after the attribution capture above)
+  useEffect(() => track('page_view'), [pathname])
 
   useEffect(() => {
     let alive = true
