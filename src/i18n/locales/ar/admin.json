@@ -2,6 +2,7 @@
   "appName": "AA13 Admin",
   "nav": {
     "home": "الرئيسية",
+    "dashboard": "لوحة التحكم",
     "vehicles": "السيارات",
     "leads": "الطلبات",
     "content": "المحتوى",
@@ -10,11 +11,133 @@
     "settings": "الإعدادات",
     "addVehicle": "إضافة سيارة"
   },
+  "shell": {
+    "privateShowroom": "المعرض الخاص",
+    "switchLanguage": "تغيير اللغة"
+  },
+  "roles": {
+    "owner": "المالك",
+    "admin": "مدير",
+    "sales": "مبيعات",
+    "content": "محتوى"
+  },
   "login": {
     "title": "تسجيل الدخول",
+    "subtitle": "مساحة خاصة بموظفي المعرض فقط",
+    "tabPassword": "كلمة المرور",
+    "tabMagic": "رابط سحري",
     "email": "البريد الإلكتروني",
     "password": "كلمة المرور",
-    "submit": "دخول"
+    "submit": "دخول",
+    "sendMagic": "إرسال الرابط السحري",
+    "magicSentTitle": "تم إرسال الرابط",
+    "magicSentBody": "تفقد بريدك الإلكتروني لفتح جلستك.",
+    "inviteOnly": "الدخول بدعوة فقط — لا يوجد تسجيل عام.",
+    "errors": {
+      "email": "بريد إلكتروني غير صالح",
+      "password": "6 أحرف على الأقل",
+      "invalidCredentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+      "magicLinkFailed": "تعذر إرسال الرابط السحري.",
+      "unavailable": "المصادقة غير متاحة."
+    }
+  },
+  "auth": {
+    "inactiveTitle": "حساب غير مفعل",
+    "inactiveBody": "لم يتم تفعيل حسابك بعد. تواصل مع المالك.",
+    "forbiddenTitle": "وصول مقيد",
+    "forbiddenBody": "دورك لا يسمح بفتح هذا القسم."
+  },
+  "actions": {
+    "signOut": "تسجيل الخروج",
+    "backHome": "العودة إلى الرئيسية",
+    "close": "إغلاق"
+  },
+  "states": {
+    "offline": "غير متصل بالإنترنت — قد لا تكون بعض البيانات محدثة."
+  },
+  "notifications": {
+    "title": "الإشعارات",
+    "markAllRead": "تحديد الكل كمقروء",
+    "emptyTitle": "لا توجد إشعارات",
+    "emptyBody": "ستظهر الطلبات الجديدة والتذكيرات هنا."
+  },
+  "dev": {
+    "quickLogin": "محاكاة التطوير (بدون Supabase)",
+    "roleSwitch": "الدور المحاكى (تطوير)"
+  },
+  "overview": {
+    "kpisLabel": "المؤشرات الرئيسية",
+    "kpi": {
+      "totalVehicles": "إجمالي السيارات",
+      "availShort": "متوفرة",
+      "resShort": "محجوزة",
+      "available": "متوفرة",
+      "online": "معروضة",
+      "reserved": "محجوزة",
+      "pending": "قيد الانتظار",
+      "soldMonth": "مباعة هذا الشهر",
+      "declaredSales": "المبيعات المصرح بها",
+      "newLeadsToday": "طلبات جديدة اليوم",
+      "uncontacted": "لم يتم الاتصال بها",
+      "followUpToday": "للمتابعة اليوم",
+      "toProcess": "للمعالجة",
+      "convertedMonth": "محولة هذا الشهر",
+      "views7d": "مشاهدات السيارات (7 أيام)",
+      "last7days": "آخر 7 أيام",
+      "videosPublished": "فيديوهات منشورة",
+      "featured": "مميزة",
+      "testimonialsPublished": "شهادات منشورة",
+      "bannersActive": "لافتات نشطة"
+    },
+    "charts": {
+      "views30d": "مشاهدات السيارات اليومية (30 يومًا)",
+      "views12m": "مشاهدات السيارات الشهرية (12 شهرًا)",
+      "views7dSuffix": "مشاهدة خلال 7 أيام",
+      "viewsLabel": "المشاهدات",
+      "range30d": "30 يومًا",
+      "range12m": "12 شهرًا",
+      "leadsOverTime": "الطلبات عبر الزمن",
+      "leadsLabel": "الطلبات",
+      "convertedLabel": "المحولة",
+      "leadsBySource": "الطلبات حسب المصدر",
+      "stockBreakdown": "المخزون",
+      "byStatus": "حسب الحالة",
+      "byBody": "حسب الهيكل",
+      "noData": "لا توجد بيانات في هذه الفترة"
+    },
+    "top": {
+      "title": "أفضل 10 سيارات",
+      "byViews": "حسب المشاهدات",
+      "byLeads": "حسب الطلبات",
+      "vehicle": "السيارة",
+      "reference": "المرجع",
+      "views": "المشاهدات",
+      "leads": "الطلبات"
+    },
+    "activity": {
+      "title": "النشاط الأخير",
+      "empty": "لا يوجد نشاط مسجل.",
+      "newLead": "طلب جديد {{ref}}",
+      "vehicleStatus": "تم تغيير الحالة: {{vehicle}} ← {{status}}",
+      "roleChanged": "تم تغيير الدور: {{name}} ← {{role}}",
+      "generic": "{{entity}} · {{action}} {{ref}}"
+    }
+  },
+  "sources": {
+    "tiktok": "TikTok",
+    "instagram": "Instagram",
+    "facebook": "Facebook",
+    "whatsapp": "WhatsApp",
+    "google": "Google",
+    "direct": "مباشر",
+    "other": "أخرى"
+  },
+  "vehicleStatus": {
+    "draft": "مسودة",
+    "available": "متوفرة",
+    "reserved": "محجوزة",
+    "sold": "مباعة",
+    "archived": "مؤرشفة"
   },
   "placeholders": {
     "phone": "رقم غير مُعدّ بعد",

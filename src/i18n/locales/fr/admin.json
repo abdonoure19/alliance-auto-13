@@ -2,6 +2,7 @@
   "appName": "AA13 Admin",
   "nav": {
     "home": "Accueil",
+    "dashboard": "Tableau de bord",
     "vehicles": "Véhicules",
     "leads": "Demandes",
     "content": "Contenu",
@@ -10,11 +11,133 @@
     "settings": "Réglages",
     "addVehicle": "Ajouter un véhicule"
   },
+  "shell": {
+    "privateShowroom": "Showroom Privé",
+    "switchLanguage": "Changer de langue"
+  },
+  "roles": {
+    "owner": "Propriétaire",
+    "admin": "Administrateur",
+    "sales": "Commercial",
+    "content": "Contenu"
+  },
   "login": {
     "title": "Connexion",
+    "subtitle": "Espace privé réservé au personnel",
+    "tabPassword": "Mot de passe",
+    "tabMagic": "Lien magique",
     "email": "Adresse e-mail",
     "password": "Mot de passe",
-    "submit": "Se connecter"
+    "submit": "Se connecter",
+    "sendMagic": "Envoyer le lien magique",
+    "magicSentTitle": "Lien envoyé",
+    "magicSentBody": "Consultez votre boîte e-mail pour ouvrir votre session.",
+    "inviteOnly": "Accès sur invitation uniquement — aucune inscription publique.",
+    "errors": {
+      "email": "Adresse e-mail invalide",
+      "password": "6 caractères minimum",
+      "invalidCredentials": "E-mail ou mot de passe incorrect.",
+      "magicLinkFailed": "Impossible d'envoyer le lien magique.",
+      "unavailable": "Authentification indisponible."
+    }
+  },
+  "auth": {
+    "inactiveTitle": "Compte inactif",
+    "inactiveBody": "Votre accès n'est pas encore activé. Contactez le propriétaire.",
+    "forbiddenTitle": "Accès restreint",
+    "forbiddenBody": "Votre rôle ne permet pas d'ouvrir cette section."
+  },
+  "actions": {
+    "signOut": "Déconnexion",
+    "backHome": "Retour à l'accueil",
+    "close": "Fermer"
+  },
+  "states": {
+    "offline": "Hors ligne — certaines données peuvent ne pas être à jour."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "markAllRead": "Tout marquer comme lu",
+    "emptyTitle": "Aucune notification",
+    "emptyBody": "Les nouvelles demandes et rappels apparaîtront ici."
+  },
+  "dev": {
+    "quickLogin": "Simulation dev (sans Supabase)",
+    "roleSwitch": "Rôle simulé (dev)"
+  },
+  "overview": {
+    "kpisLabel": "Indicateurs clés",
+    "kpi": {
+      "totalVehicles": "Total véhicules",
+      "availShort": "disp.",
+      "resShort": "rés.",
+      "available": "Disponibles",
+      "online": "En ligne",
+      "reserved": "Réservés",
+      "pending": "En attente",
+      "soldMonth": "Vendus ce mois",
+      "declaredSales": "Ventes déclarées",
+      "newLeadsToday": "Nouvelles demandes aujourd'hui",
+      "uncontacted": "non contactées",
+      "followUpToday": "À relancer aujourd'hui",
+      "toProcess": "À traiter",
+      "convertedMonth": "Converties ce mois",
+      "views7d": "Vues véhicules (7 jours)",
+      "last7days": "7 derniers jours",
+      "videosPublished": "Vidéos publiées",
+      "featured": "en vedette",
+      "testimonialsPublished": "Témoignages publiés",
+      "bannersActive": "Bannières actives"
+    },
+    "charts": {
+      "views30d": "Vues véhicules quotidiennes (30 jours)",
+      "views12m": "Vues véhicules mensuelles (12 mois)",
+      "views7dSuffix": "vues sur 7 jours",
+      "viewsLabel": "Vues",
+      "range30d": "30 jours",
+      "range12m": "12 mois",
+      "leadsOverTime": "Demandes dans le temps",
+      "leadsLabel": "Demandes",
+      "convertedLabel": "Converties",
+      "leadsBySource": "Demandes par source",
+      "stockBreakdown": "Stock",
+      "byStatus": "Par statut",
+      "byBody": "Par carrosserie",
+      "noData": "Aucune donnée sur cette période"
+    },
+    "top": {
+      "title": "Top 10 véhicules",
+      "byViews": "Par vues",
+      "byLeads": "Par demandes",
+      "vehicle": "Véhicule",
+      "reference": "Réf.",
+      "views": "Vues",
+      "leads": "Demandes"
+    },
+    "activity": {
+      "title": "Activité récente",
+      "empty": "Aucune activité enregistrée.",
+      "newLead": "Nouvelle demande {{ref}}",
+      "vehicleStatus": "Statut modifié : {{vehicle}} → {{status}}",
+      "roleChanged": "Rôle modifié : {{name}} → {{role}}",
+      "generic": "{{entity}} · {{action}} {{ref}}"
+    }
+  },
+  "sources": {
+    "tiktok": "TikTok",
+    "instagram": "Instagram",
+    "facebook": "Facebook",
+    "whatsapp": "WhatsApp",
+    "google": "Google",
+    "direct": "Direct",
+    "other": "Autre"
+  },
+  "vehicleStatus": {
+    "draft": "Brouillon",
+    "available": "Disponible",
+    "reserved": "Réservé",
+    "sold": "Vendu",
+    "archived": "Archivé"
   },
   "placeholders": {
     "phone": "Numéro à configurer",

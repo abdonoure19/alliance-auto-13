@@ -28,7 +28,7 @@ export function LeadDialog({ type, onOpenChange, vehicleId, vehicleTitle, refere
               <DialogDescription>{t(`dialogs.${type}.description`)}</DialogDescription>
             </DialogHeader>
             <p className="rounded-sm bg-graphite-100 px-md py-sm font-label text-label-md text-navy-900">
-              {vehicleTitle} · <span className="num">{reference}</span>
+              <bdi>{vehicleTitle}</bdi> · <span className="num">{reference}</span>
             </p>
             <LeadForm
               key={type}

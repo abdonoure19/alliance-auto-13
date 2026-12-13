@@ -545,6 +545,7 @@ export type Database = {
       demo_mode: { Args: Record<string, never>; Returns: boolean }
       vehicle_is_public: { Args: { p_vehicle_id: string }; Returns: boolean }
       slugify: { Args: { value: string }; Returns: string }
+      admin_dashboard: { Args: Record<string, never>; Returns: Json }
     }
     Enums: Record<string, never>
     CompositeTypes: Record<string, never>

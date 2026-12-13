@@ -3,6 +3,7 @@ import { createBrowserRouter, type RouteObject } from 'react-router'
 
 import { AdminLayout } from '@/components/layout/AdminLayout'
 import { PublicLayout, type PublicRouteHandle } from '@/components/layout/PublicLayout'
+import { AdminAuthProvider } from '@/contexts/AdminAuthContext'
 
 // Route-based code splitting (this module only builds the route table; not a fast-refresh boundary)
 /* oxlint-disable react/only-export-components */
@@ -18,6 +19,8 @@ const AboutPage = lazy(() => import('@/pages/public/AboutPage'))
 const ContactPage = lazy(() => import('@/pages/public/ContactPage'))
 const FaqPage = lazy(() => import('@/pages/public/FaqPage'))
 const LegalPage = lazy(() => import('@/pages/public/LegalPage'))
+const AdminLoginPage = lazy(() => import('@/pages/admin/AdminLoginPage'))
+const AdminOverviewPage = lazy(() => import('@/pages/admin/AdminOverviewPage'))
 const AdminPlaceholderPage = lazy(() => import('@/pages/admin/AdminPlaceholderPage'))
 const UiGalleryPage = import.meta.env.DEV ? lazy(() => import('@/pages/dev/UiGalleryPage')) : null
 
@@ -63,20 +66,24 @@ const adminPlaceholder = (titleKey: string, phase: number) => page(AdminPlacehol
 export const router = createBrowserRouter([
   {
     path: '/admin/login',
-    element: adminPlaceholder('login.title', 5),
+    element: <AdminAuthProvider>{page(AdminLoginPage)}</AdminAuthProvider>,
   },
   {
     path: '/admin',
-    element: <AdminLayout />,
+    element: (
+      <AdminAuthProvider>
+        <AdminLayout />
+      </AdminAuthProvider>
+    ),
     children: [
-      { index: true, element: adminPlaceholder('nav.home', 5) },
+      { index: true, element: page(AdminOverviewPage) },
       { path: 'vehicules', element: adminPlaceholder('nav.vehicles', 6) },
       { path: 'vehicules/nouveau', element: adminPlaceholder('nav.addVehicle', 6) },
       { path: 'demandes', element: adminPlaceholder('nav.leads', 7) },
       { path: 'contenu', element: adminPlaceholder('nav.content', 8) },
       { path: 'statistiques', element: adminPlaceholder('nav.analytics', 8) },
       { path: 'reglages', element: adminPlaceholder('nav.settings', 8) },
-      { path: '*', element: adminPlaceholder('nav.home', 5) },
+      { path: '*', element: page(AdminOverviewPage) },
     ],
   },
   { path: '/ar', element: <PublicLayout />, children: publicRoutes() },

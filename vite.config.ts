@@ -15,6 +15,7 @@ export default defineConfig({
             { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler|react-router)[\\/]/ },
             { name: 'supabase', test: /node_modules[\\/]@supabase[\\/]/ },
             { name: 'radix', test: /node_modules[\\/](radix-ui|@radix-ui)[\\/]/ },
+            { name: 'charts', test: /node_modules[\\/](recharts|d3-|victory-vendor)[\\/]/ },
           ],
         },
       },

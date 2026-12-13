@@ -91,6 +91,11 @@ docs/  stitch-export/  assets/   (références, ne pas modifier)
 - **Client** : alias `@shared/*` → `_shared` (mêmes règles côté navigateur). `lib/attribution.ts` (premier contact, source résolue), `lib/analytics.ts` (`track()`, file groupée, sendBeacon/keepalive text/plain), `lib/leads.ts` (`submitLead`, `trackContactClick` à mettre sur tout lien wa.me / tel:). Simulation dev : `lib/dev/simulateLeads.ts` (absente du build).
 - **Tests** : `npm test` (Vitest + PGlite, `supabase/tests/*.test.ts`) ; `supabase/tests/db.ts` partagé avec `npm run db:test`.
 
+### Conventions établies en Phase 5
+- **Edge Functions Staff** : `invite-user` et `set-role` (`supabase/functions/_shared/staff.ts` + RPCs `service_role` `staff_actor_role`, `admin_register_invite`, `admin_set_role` dans `20261213000700_admin_staff.sql`). Vérifient le JWT, le rôle actif (`owner`/`admin` uniquement), bloquent toute action d'un `admin` sur un `owner` et la rétrogradation/désactivation du dernier `owner`, et journalisent dans `activity_logs`.
+- **Auth & Permissions** : `AdminAuthContext` (`src/contexts/AdminAuthContext.tsx`) + matrice `can(...)` / `canAccessAdminPath(...)` (`src/lib/admin/permissions.ts`). `/admin/login` (mot de passe + lien magique, aucune inscription publique, `noindex`), redirection automatique des routes `/admin/*` non authentifiées avec retour vers la route demandée. Simulation dev (`src/lib/admin/devAuth.ts` + `src/lib/dev/adminDemo.ts`) chargée dynamiquement uniquement si `import.meta.env.DEV && !isSupabaseConfigured`, absente de `dist/`.
+- **Shell & Vue d'ensemble Admin** : `AdminLayout` (sidebar `inline-start` desktop, bottom tab bar + FAB `+` iPhone avec `env(safe-area-inset-bottom)`, bannière hors-ligne, notifications, switch FR/AR RTL piloté par `profiles.language`, mode sombre suivant `prefers-color-scheme: dark`). Vue `/admin` (`admin_dashboard()` `security_invoker`, KPIs filtrés par rôle, graphiques `Recharts` strictement en `blue-600` / `blue-300` / `graphite-500` avec étiquettes directes, « Ventes déclarées » calculées uniquement sur `status = 'converted'` avec `final_price_dzd` via `computeDeclaredSalesDzd`).
+
 ---
 
 ## 3. Design system (extrait de Stitch — implémenté dans `src/index.css`)
@@ -241,7 +246,7 @@ Chaque phase se termine par son checkpoint ; ne pas passer à la suivante sans f
 - [x] **Phase 2 — Catalogue & fiche véhicule** : VehicleCard, catalogue avec filtres URL + FilterSheet mobile, fiche avec galerie, viewer plein écran, StickyContactBar, lien WhatsApp. ✅ *critères 1–4.*
 - [x] **Phase 3 — Homepage & pages publiques** : hero, quick search compteur live, vedette, arrivages, marques, vidéos (modal TikTok), témoignages, contact, À propos, FAQ, légal, 404. ✅ *tous les textes et contacts lus depuis `site_settings`.*
 - [x] **Phase 4 — Backend leads** : `submit-lead`, `track-event`, tous les formulaires, événements, capture source/UTM. ✅ *critère 7 (sans Telegram) et 9.*
-- [ ] **Phase 5 — Shell admin & auth** : login, invitations, rôles, bottom tab bar + sidebar, KPI + graphiques. ✅ *critère 8.*
+- [x] **Phase 5 — Shell admin & auth** : login, invitations, rôles, bottom tab bar + sidebar, KPI + graphiques. ✅ *critère 8.*
 - [ ] **Phase 6 — Gestion véhicules** : liste, wizard 6 étapes (caméra, réordonner, cover), validation de publication, statuts, dupliquer, aperçu. ✅ *critère 5.*
 - [ ] **Phase 7 — CRM** : liste + Kanban, détail lead, notes, relances, historique client, agenda essais, Appeler/WhatsApp. ✅ *un lead New → Converted passe le véhicule en Sold.*
 - [ ] **Phase 8 — Contenu, analytics, réglages** : vidéos TikTok, bannières, textes homepage, témoignages, statistiques + funnel + CSV, réglages, suppression des données démo.
