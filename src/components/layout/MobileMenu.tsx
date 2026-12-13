@@ -19,6 +19,7 @@ const LINKS = [
   ['/neufs', 'nav.new'],
   ['/occasions', 'nav.used'],
   ['/marques', 'nav.brands'],
+  ['/vendre', 'nav.sellVehicle'],
   ['/a-propos', 'nav.about'],
   ['/contact', 'nav.contact'],
 ] as const

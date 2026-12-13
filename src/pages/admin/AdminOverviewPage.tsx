@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import type { TFunction } from 'i18next'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -16,7 +17,7 @@ import { useAdminAuth } from '@/contexts/AdminAuthContext'
 import { fetchAdminDashboard, type ActivityItem } from '@/lib/data/adminDashboard'
 import { formatNumber } from '@/lib/price'
 import { cn } from '@/lib/utils'
-import type { Lang } from '@/types/database'
+import type { Lang, OwnershipFilter } from '@/types/database'
 
 const kpiCard =
   'flex flex-col gap-xs rounded border border-silver-300/40 bg-white p-base dark:border-navy-800 dark:bg-navy-900 lg:p-lg'
@@ -52,11 +53,12 @@ function formatTimeAgo(iso: string, lang: Lang): string {
 export default function AdminOverviewPage() {
   const { t } = useTranslation('admin')
   const { role, language, can } = useAdminAuth()
+  const [ownershipFilter, setOwnershipFilter] = useState<OwnershipFilter>('all')
 
   const query = useQuery({
-    queryKey: ['admin', 'dashboard', role ?? 'none'],
+    queryKey: ['admin', 'dashboard', role ?? 'none', ownershipFilter],
     enabled: Boolean(role),
-    queryFn: () => fetchAdminDashboard(role!),
+    queryFn: () => fetchAdminDashboard(role!, ownershipFilter),
     staleTime: 30_000,
   })
 
@@ -86,9 +88,30 @@ export default function AdminOverviewPage() {
   const showLeads = can('leads:read')
   const showViews = can('analytics:full') || can('analytics:content')
   const showContentOnly = role === 'content'
+  const showCommissions = showFull && ownershipFilter !== 'own_stock'
 
   return (
     <div className="flex flex-col gap-lg lg:gap-xl">
+      {(showVehicles || showLeads) && (
+        <div className="flex flex-wrap items-center gap-xs" role="group" aria-label={t('vehicles.mandate.originTitle')}>
+          {(['all', 'own_stock', 'consignment'] as OwnershipFilter[]).map((orig) => (
+            <button
+              key={orig}
+              type="button"
+              onClick={() => setOwnershipFilter(orig)}
+              className={cn(
+                'h-11 rounded-sm border px-md font-label text-label-md transition-colors duration-tap',
+                ownershipFilter === orig
+                  ? 'border-blue-600 bg-blue-600 text-white'
+                  : 'border-silver-300/60 bg-white text-navy-900 dark:border-navy-800 dark:bg-navy-900 dark:text-white',
+              )}
+            >
+              {t(`analytics.originFilter.${orig}`)}
+            </button>
+          ))}
+        </div>
+      )}
+
       {/* KPI Tiles (role-filtered) */}
       <section aria-label={t('overview.kpisLabel')} className="grid grid-cols-2 gap-sm lg:grid-cols-4 lg:gap-base">
         {showVehicles && (
@@ -176,6 +199,19 @@ export default function AdminOverviewPage() {
               <span className="num">{formatNumber(d.kpi.vehicle_views_7d)}</span>
             </p>
             <span className="font-label text-label-sm text-graphite-500 dark:text-silver-300">{t('overview.kpi.last7days')}</span>
+          </article>
+        )}
+
+        {showCommissions && (
+          <article className={kpiCard}>
+            <span className="font-label text-label-sm text-graphite-500 dark:text-silver-300">
+              {t('overview.kpi.consignmentCommissions')}
+            </span>
+            <PriceDisplay priceDzd={d.kpi.consignment_commissions_dzd_month ?? 0} priceType="fixed" size="md" />
+            <span className="font-label text-label-sm text-graphite-500 tabular-nums dark:text-silver-300">
+              <bdi className="num">{formatNumber(d.kpi.consignment_commissions_settled_dzd_month ?? 0)}</bdi> {t('overview.kpi.settledShort')} ·{' '}
+              <bdi className="num">{formatNumber(d.kpi.consignment_commissions_pending_dzd_month ?? 0)}</bdi> {t('overview.kpi.pendingShort')}
+            </span>
           </article>
         )}
 

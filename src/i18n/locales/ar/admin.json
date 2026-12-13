@@ -79,6 +79,9 @@
       "pending": "قيد الانتظار",
       "soldMonth": "مباعة هذا الشهر",
       "declaredSales": "المبيعات المصرح بها",
+      "consignmentCommissions": "عمولات الإيداع للبيع",
+      "settledShort": "محصّلة",
+      "pendingShort": "قيد التسوية",
       "newLeadsToday": "طلبات جديدة اليوم",
       "uncontacted": "لم يتم الاتصال بها",
       "followUpToday": "للمتابعة اليوم",
@@ -163,11 +166,57 @@
       "editPriceStatus": "السعر / الحالة",
       "reserve": "حجز",
       "markSold": "تم البيع",
+      "settleMandate": "تسوية الوكالة",
       "duplicate": "نسخ",
       "unpublish": "إلغاء النشر",
       "preview": "معاينة",
       "archive": "أرشفة",
       "more": "المزيد من الإجراءات"
+    },
+    "originFilter": {
+      "all": "كل المصادر",
+      "own_stock": "مخزون المعرض",
+      "active_mandates": "وكالات نشطة",
+      "unsettled_commissions": "عمولات قيد التسوية"
+    },
+    "mandate": {
+      "badge": "وكالة بيع",
+      "toSettleBadge": "للتسوية",
+      "expiredBadge": "وكالة منتهية",
+      "settledBadge": "تمت التسوية",
+      "originTitle": "مصدر السيارة",
+      "ownStock": "مخزون المعرض",
+      "consignment": "سيارة عميل (وكالة بيع)",
+      "sellerTitle": "المالك البائع",
+      "sellerSelect": "اختر مالكًا مسجلًا",
+      "sellerNewToggle": "مالك جديد",
+      "sellerExistingToggle": "اختيار حالي",
+      "sellerName": "اسم المالك",
+      "sellerPhone": "هاتف المالك (‎+213)",
+      "sellerAddBtn": "حفظ المالك",
+      "sellerRequired": "اختر أو سجل المالك البائع.",
+      "expiresLabel": "تاريخ انتهاء الوكالة",
+      "preset30d": "30 يومًا",
+      "preset60d": "60 يومًا",
+      "preset90d": "90 يومًا",
+      "netPriceLabel": "السعر الصافي المطلوب للمالك (دج)",
+      "commissionMode": "نظام العمولة",
+      "commissionTypes": {
+        "percentage": "نسبة مئوية (%)",
+        "fixed": "مبلغ ثابت (دج)",
+        "margin": "الهامش فوق السعر الصافي"
+      },
+      "commissionValuePct": "نسبة العمولة (%)",
+      "commissionValueFixed": "العمولة الثابتة (دج)",
+      "commissionValueMargin": "الهامش المستهدف (دج)",
+      "marketingFeeLabel": "مصاريف التصوير / الإعلان (دج)",
+      "summaryTitle": "محاكاة فورية للوكالة",
+      "summaryNet": "صافي المالك",
+      "summaryCommission": "العمولة المقدرة لـ ALLIANCE AUTO 13",
+      "summaryFee": "مصاريف التصوير / الإعلان",
+      "summarySuggested": "السعر العام المقترح",
+      "applySuggested": "تطبيق على السعر العام",
+      "floorPriceLabel": "السعر الأدنى للوكالة"
     },
     "bulk": {
       "selectAll": "تحديد الكل",
@@ -284,7 +333,10 @@
       "mileage": "أدخل المسافة المقطوعة (إلزامية للمستعملة)",
       "fuel": "اختر نوع الوقود",
       "transmission": "اختر علبة السرعة",
-      "price": "أدخل السعر بالدينار (أو اختر السعر عند الطلب)"
+      "price": "أدخل السعر بالدينار (أو اختر السعر عند الطلب)",
+      "seller": "اختر أو أضف المالك البائع للوكالة",
+      "sellerNetPrice": "أدخل السعر الصافي المطلوب للمالك (> 0 دج)",
+      "commissionType": "اختر نظام عمولة الوكالة"
     },
     "dialogs": {
       "soldTitle": "تحديد كمباعة",
@@ -292,6 +344,14 @@
       "noLinkedLead": "بدون ربط طلب",
       "finalPrice": "سعر البيع النهائي بالدينار (اختياري)",
       "confirmSold": "تأكيد البيع",
+      "consignmentCommissionEarned": "العمولة المقدرة المحققة",
+      "consignmentSellerPayout": "الصافي المستحق للمالك",
+      "settleTitle": "تسوية وكالة الإيداع للبيع",
+      "settleSalePrice": "سعر البيع النهائي",
+      "settleNetSeller": "صافي المالك",
+      "settleFee": "مصاريف التصوير / الإعلان",
+      "settleCommissionInput": "العمولة النهائية المحصّلة (دج)",
+      "settleConfirm": "تأكيد التسوية",
       "salesEditTitle": "تعديل السعر والحالة",
       "archiveTitle": "أرشفة {{count}} سيارة؟",
       "archiveBody": "تُزال السيارات المؤرشفة من الموقع العام فورًا."
@@ -303,6 +363,7 @@
     },
     "toasts": {
       "statusUpdated": "تم تحديث الحالة.",
+      "settled": "تمت تسوية الوكالة وتسجيل الدفع.",
       "duplicated": "تم نسخ السيارة كمسودة.",
       "modelAdded": "تمت إضافة الطراز.",
       "published": "تم نشر السيارة على الموقع.",
@@ -339,7 +400,8 @@
       "contact": "تواصل",
       "notify": "تنبيه التوفر",
       "whatsapp_click": "نقرة واتساب",
-      "phone_click": "نقرة اتصال"
+      "phone_click": "نقرة اتصال",
+      "consignment_intake": "إيداع للبيع"
     },
     "lostReasons": {
       "price": "السعر مرتفع",
@@ -369,6 +431,8 @@
       "allStatuses": "كل الحالات",
       "source": "المصدر",
       "allSources": "كل المصادر",
+      "type": "النوع",
+      "allTypes": "كل الأنواع",
       "vehicle": "السيارة",
       "allVehicles": "كل السيارات",
       "assignedTo": "المكلف",
@@ -406,7 +470,16 @@
       "controlsTitle": "المتابعة التجارية",
       "followUpLabel": "تاريخ المتابعة",
       "historyTitle": "سجل العميل",
-      "historyEmpty": "لا توجد طلبات أخرى لهذا العميل."
+      "historyEmpty": "لا توجد طلبات أخرى لهذا العميل.",
+      "intakeTitle": "السيارة المقترحة للإيداع للبيع",
+      "intakeBrandModel": "السيارة",
+      "intakeYear": "سنة الصنع",
+      "intakeMileage": "المسافة المقطوعة",
+      "intakeFuel": "الوقود",
+      "intakeTransmission": "علبة السرعة",
+      "intakeDesiredPrice": "السعر الصافي المطلوب",
+      "convertIntakeBtn": "إنشاء بطاقة السيارة (مسودة)",
+      "intakeConverted": "تم إنشاء المسودة: {{ref}}"
     },
     "timeline": {
       "staff": "الفريق",
@@ -570,7 +643,13 @@
       "leadsTotal": "الطلبات المستلمة",
       "testDrives": "طلبات تجارب القيادة",
       "avgResponse": "متوسط وقت الرد الأول",
-      "convertedLeads": "الطلبات المحوّلة"
+      "convertedLeads": "الطلبات المحوّلة",
+      "consignmentCommissions": "عمولات الإيداع للبيع"
+    },
+    "originFilter": {
+      "all": "كل المصادر",
+      "own_stock": "مخزون المعرض",
+      "consignment": "إيداع للبيع"
     },
     "funnel": {
       "title": "مسار التحويل",
@@ -585,7 +664,9 @@
     },
     "table": {
       "contacts": "التواصلات",
-      "rate": "النسبة"
+      "rate": "النسبة",
+      "origin": "المصدر",
+      "commission": "العمولة"
     }
   },
   "settings": {

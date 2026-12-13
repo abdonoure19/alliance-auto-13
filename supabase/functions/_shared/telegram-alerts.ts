@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { hoursConfigured, type OpeningHours } from './rules.ts'
-import { algiersTimeContext, formatNum, type TelegramApiClient, type TelegramInlineButton } from './telegram-api.ts'
+import { algiersTimeContext, formatDzdBot, formatNum, type TelegramApiClient, type TelegramInlineButton } from './telegram-api.ts'
 import { renderPeriodSummary, type TelegramActor, type TelegramBotDb, type TelegramBotRole } from './telegram-tools.ts'
 
 export interface NewLeadAlertInput {
@@ -96,24 +96,38 @@ export async function dispatchNewLeadTelegramAlerts(
   const recipients = (await listActiveTelegramRecipients(db)).filter((r) => wantsTelegramEvent(r.prefs, 'new_lead'))
   if (recipients.length === 0) return { sent: 0 }
 
-  // Fetch customer/vehicle info cleanly if caller (like submit-lead) only had leadId
+  // Fetch customer/vehicle/intake info cleanly if caller (like submit-lead) only had leadId
   let customerName = alert.customerName ?? null
   let customerPhone = alert.customerPhone ?? null
   let vehicleLabel = alert.vehicleLabel ?? null
   const vehicleRef = alert.vehicleReference ?? null
+  let intakeDesiredDzd: number | null = null
 
-  if (!customerPhone || (!vehicleLabel && vehicleRef)) {
+  if (!customerPhone || (!vehicleLabel && (vehicleRef || alert.type === 'consignment_intake'))) {
     const { data: leadRow } = await db
       .from('leads')
-      .select('customers(full_name, phone), vehicles(reference, year, brands(name), models(name))')
+      .select('intake_vehicle, customers(full_name, phone), vehicles(reference, year, brands(name), models(name))')
       .eq('id', alert.leadId)
       .maybeSingle()
     if (leadRow) {
       const c = leadRow.customers as { full_name?: string | null; phone?: string | null } | null
       const v = leadRow.vehicles as { year?: number | null; brands?: { name?: string } | null; models?: { name?: string } | null } | null
+      const intake = leadRow.intake_vehicle as {
+        brand_name?: string | null
+        model_name?: string | null
+        year?: number | null
+        desired_net_price_dzd?: number | null
+      } | null
       customerName = customerName ?? c?.full_name ?? null
       customerPhone = customerPhone ?? c?.phone ?? null
-      if (v) vehicleLabel = `${v.brands?.name ?? ''} ${v.models?.name ?? ''} ${v.year ?? ''}`.trim()
+      if (v) {
+        vehicleLabel = `${v.brands?.name ?? ''} ${v.models?.name ?? ''} ${v.year ?? ''}`.trim()
+      } else if (intake) {
+        vehicleLabel = [intake.brand_name, intake.model_name, intake.year].filter(Boolean).join(' ').trim() || null
+        if (typeof intake.desired_net_price_dzd === 'number') {
+          intakeDesiredDzd = intake.desired_net_price_dzd
+        }
+      }
     }
   }
 
@@ -121,10 +135,18 @@ export async function dispatchNewLeadTelegramAlerts(
   await Promise.allSettled(
     recipients.map(async (r) => {
       const isAr = r.language === 'ar'
+      const isConsignment = alert.type === 'consignment_intake'
+      const prefix = isConsignment ? (isAr ? '[إيداع للبيع] ' : '[Dépôt-vente] ') : ''
       const vPart = vehicleLabel || vehicleRef ? `${vehicleLabel ?? ''} ${vehicleRef ? `(${vehicleRef})` : ''}`.trim() : '-'
+      const priceLine =
+        isConsignment && intakeDesiredDzd != null
+          ? isAr
+            ? `\n• السعر الصافي المطلوب: ${formatDzdBot(intakeDesiredDzd, 'fixed', 'ar')}`
+            : `\n• Prix net souhaité : ${formatDzdBot(intakeDesiredDzd, 'fixed', 'fr')}`
+          : ''
       const text = isAr
-        ? `🔔 طلب جديد (${alert.reference})\n• النوع: ${alert.type} (${alert.source})\n• السيارة: ${vPart}\n• العميل: ${customerName ?? '-'} · ${customerPhone ?? '-'}`
-        : `🔔 Nouvelle demande (${alert.reference})\n• Type : ${alert.type} (${alert.source})\n• Véhicule : ${vPart}\n• Client : ${customerName ?? '-'} · ${customerPhone ?? '-'}`
+        ? `🔔 ${prefix}طلب جديد (${alert.reference})\n• النوع: ${isConsignment ? '[إيداع للبيع]' : alert.type} (${alert.source})\n• السيارة: ${vPart}${priceLine}\n• العميل: ${customerName ?? '-'} · ${customerPhone ?? '-'}`
+        : `🔔 ${prefix}Nouvelle demande (${alert.reference})\n• Type : ${isConsignment ? '[Dépôt-vente]' : alert.type} (${alert.source})\n• Véhicule : ${vPart}${priceLine}\n• Client : ${customerName ?? '-'} · ${customerPhone ?? '-'}`
       await api.sendMessage(r.chatId, text, buildLeadActionButtons(alert.leadId, customerPhone, siteUrl, r.language))
       sent++
     }),
@@ -173,6 +195,7 @@ export async function runScheduledSummary(
           resv,
           sold,
           totalLeads: stats.total,
+          consignmentIntake: stats.consignment_intake ?? 0,
           uncontacted: stats.uncontacted,
           due: stats.follow_up_due,
           salesDzd: stats.declared_sales_dzd,
@@ -227,7 +250,7 @@ export async function runFollowUpReminders(
 
   const { data: candidates } = await db
     .from('leads')
-    .select('id, reference, status, assigned_to, follow_up_at, created_at, last_reminder_at, customers(full_name, phone)')
+    .select('id, reference, type, status, assigned_to, follow_up_at, created_at, last_reminder_at, customers(full_name, phone)')
     .not('status', 'in', '(converted,lost)')
     .order('created_at', { ascending: true })
     .limit(40)
@@ -260,11 +283,13 @@ export async function runFollowUpReminders(
     const ageHours = Math.max(2, Math.floor((now.getTime() - new Date(String(lead.created_at)).getTime()) / 3600_000))
 
     let delivered = false
+    const isConsignment = lead.type === 'consignment_intake'
     for (const r of targets) {
+      const tag = isConsignment ? (r.language === 'ar' ? '[إيداع للبيع] ' : '[Dépôt-vente] ') : ''
       const text =
         r.language === 'ar'
-          ? `⏰ تذكير متابعة (${lead.reference})\n• العميل: ${c?.full_name ?? '-'} · ${c?.phone ?? '-'}\n• السبب: ${isStale ? `طلب جديد بدون تواصل منذ ${formatNum(ageHours)} ساعات` : 'موعد متابعة مستحق'}`
-          : `⏰ Rappel relance (${lead.reference})\n• Client : ${c?.full_name ?? '-'} · ${c?.phone ?? '-'}\n• Motif : ${isStale ? `demande nouvelle depuis ${formatNum(ageHours)}h` : 'relance arrivée à échéance'}`
+          ? `⏰ ${tag}تذكير متابعة (${lead.reference})\n• العميل: ${c?.full_name ?? '-'} · ${c?.phone ?? '-'}\n• السبب: ${isStale ? `طلب جديد بدون تواصل منذ ${formatNum(ageHours)} ساعات` : 'موعد متابعة مستحق'}`
+          : `⏰ ${tag}Rappel relance (${lead.reference})\n• Client : ${c?.full_name ?? '-'} · ${c?.phone ?? '-'}\n• Motif : ${isStale ? `demande nouvelle depuis ${formatNum(ageHours)}h` : 'relance arrivée à échéance'}`
       try {
         await api.sendMessage(r.chatId, text, buildLeadActionButtons(String(lead.id), c?.phone, siteUrl, r.language))
         delivered = true

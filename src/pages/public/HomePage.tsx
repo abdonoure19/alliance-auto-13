@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 
 import { BrandsSection } from '@/components/home/BrandsSection'
 import { ConditionTabsSection } from '@/components/home/ConditionTabsSection'
+import { ConsignmentTeaser } from '@/components/home/ConsignmentTeaser'
 import { FeaturedSection } from '@/components/home/FeaturedSection'
 import { HomeContact } from '@/components/home/HomeContact'
 import { HomeHero } from '@/components/home/HomeHero'
@@ -60,6 +61,7 @@ export default function HomePage() {
       <WhySection />
       <VideosSection vehicles={snapshot?.vehicles ?? []} />
       <TestimonialsSection />
+      <ConsignmentTeaser />
       <HomeContact />
     </>
   )

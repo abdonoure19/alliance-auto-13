@@ -27,7 +27,16 @@ function mapLeadRow(row: Record<string, unknown>): BotLeadItem {
     brands?: { name?: string } | null
     models?: { name?: string } | null
   } | null
-  const vLabel = v ? `${v.brands?.name ?? ''} ${v.models?.name ?? ''} ${v.year ?? ''}`.trim() : null
+  const intake = row.intake_vehicle as {
+    brand_name?: string | null
+    model_name?: string | null
+    year?: number | null
+  } | null
+  const vLabel = v
+    ? `${v.brands?.name ?? ''} ${v.models?.name ?? ''} ${v.year ?? ''}`.trim()
+    : intake
+      ? [intake.brand_name, intake.model_name, intake.year].filter(Boolean).join(' ').trim()
+      : null
   const rawNotes = Array.isArray(row.lead_notes) ? (row.lead_notes as Record<string, unknown>[]) : undefined
   return {
     id: String(row.id),
@@ -182,7 +191,7 @@ export function createSupabaseTelegramDb(db: SupabaseClient): TelegramBotDb {
     async leadStats(actor, startIso) {
       let q = db
         .from('leads')
-        .select('id, status, source, assigned_to, follow_up_at, final_price_dzd, created_at')
+        .select('id, type, status, source, assigned_to, follow_up_at, final_price_dzd, created_at')
         .gte('created_at', startIso)
       if (actor.role === 'sales') {
         q = q.or(`assigned_to.eq.${actor.userId},assigned_to.is.null`)
@@ -198,13 +207,18 @@ export function createSupabaseTelegramDb(db: SupabaseClient): TelegramBotDb {
       const byStatus: Record<string, number> = {}
       const bySource: Record<string, number> = {}
       let declaredSales = 0
+      let consignmentIntake = 0
 
       for (const r of periodRows ?? []) {
         const st = String(r.status)
         const src = String(r.source)
+        const tp = String(r.type ?? 'info')
         byStatus[st] = (byStatus[st] ?? 0) + 1
         bySource[src] = (bySource[src] ?? 0) + 1
-        if (st === 'converted' && typeof r.final_price_dzd === 'number') {
+        if (tp === 'consignment_intake') {
+          consignmentIntake += 1
+        }
+        if (st === 'converted' && tp !== 'consignment_intake' && typeof r.final_price_dzd === 'number') {
           if (actor.role !== 'sales' || r.assigned_to === actor.userId) {
             declaredSales += r.final_price_dzd
           }
@@ -219,6 +233,7 @@ export function createSupabaseTelegramDb(db: SupabaseClient): TelegramBotDb {
         total: (periodRows ?? []).length,
         by_status: byStatus,
         by_source: bySource,
+        consignment_intake: consignmentIntake,
         uncontacted,
         follow_up_due: followUpDue,
         declared_sales_dzd: declaredSales,
@@ -229,7 +244,7 @@ export function createSupabaseTelegramDb(db: SupabaseClient): TelegramBotDb {
       let q = db
         .from('leads')
         .select(
-          'id, reference, vehicle_id, type, source, status, lost_reason, assigned_to, follow_up_at, final_price_dzd, created_at, customers(full_name, phone), vehicles(reference, year, brands(name), models(name))',
+          'id, reference, vehicle_id, type, source, status, lost_reason, assigned_to, follow_up_at, final_price_dzd, intake_vehicle, created_at, customers(full_name, phone), vehicles(reference, year, brands(name), models(name))',
         )
         .order('created_at', { ascending: false })
         .limit(40)
@@ -267,7 +282,7 @@ export function createSupabaseTelegramDb(db: SupabaseClient): TelegramBotDb {
       let q = db
         .from('leads')
         .select(
-          'id, reference, vehicle_id, type, source, status, lost_reason, assigned_to, follow_up_at, final_price_dzd, created_at, customers(full_name, phone), vehicles(reference, year, brands(name), models(name)), lead_notes(body, via, created_at)',
+          'id, reference, vehicle_id, type, source, status, lost_reason, assigned_to, follow_up_at, final_price_dzd, intake_vehicle, created_at, customers(full_name, phone), vehicles(reference, year, brands(name), models(name)), lead_notes(body, via, created_at)',
         )
       q = isUuid ? q.eq('id', trimmed) : q.eq('reference', trimmed.toUpperCase())
       if (actor.role === 'sales') {

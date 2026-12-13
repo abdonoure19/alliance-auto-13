@@ -4,7 +4,10 @@ import type {
   AdminVehicleSummaryRow,
   BodyType,
   BrandOrigin,
+  CommissionType,
   InspectionPoint,
+  MandateStatus,
+  OwnershipType,
   PriceType,
   VehicleRow,
   VehicleStatus,
@@ -20,10 +23,20 @@ export interface AdminVehicleDetail {
   brandOrigin: BrandOrigin
   modelName: string | null
   modelSlug: string | null
+  sellerName?: string | null
+  sellerPhone?: string | null
+  floorPriceDzd?: number | null
   images: VehicleImage[]
   videos: VehicleVideo[]
   featureIds: string[]
   features: FeatureLite[]
+}
+
+export interface SellerCustomerOption {
+  id: string
+  full_name: string | null
+  phone: string | null
+  wilaya_code?: string | null
 }
 
 export interface AdminVehicleFormOptions {
@@ -60,6 +73,14 @@ export interface AdminVehicleInput {
   description_ar?: string | null
   inspection_points?: InspectionPoint[]
   featureIds?: string[]
+  ownership_type?: OwnershipType
+  seller_customer_id?: string | null
+  mandate_status?: MandateStatus | null
+  mandate_expires_at?: string | null
+  seller_net_price_dzd?: number | null
+  commission_type?: CommissionType | null
+  commission_value?: number | null
+  marketing_fee_dzd?: number
 }
 
 export interface LeadPickItem {
@@ -85,24 +106,76 @@ export async function fetchAdminVehicles(): Promise<AdminVehicleSummaryRow[]> {
   if (useDevStore) return (await devStore()).devListVehicles()
   if (!supabase) return []
   const { data, error } = await supabase
-    .from('admin_vehicles_summary')
-    .select('*')
+    .from('admin_vehicles_staff_view')
+    .select(
+      'id, reference, slug, brand_id, brand_name, model_id, model_name, version, year, condition, mileage_km, fuel, transmission, body_type, price_dzd, price_type, status, is_featured, is_demo, published_at, sold_at, archived_at, created_at, updated_at, cover_path, image_count, views_count, leads_count, ownership_type, mandate_status, mandate_expires_at, floor_price_dzd, seller_customer_id, seller_name, seller_phone, seller_net_price_dzd, commission_type, commission_value, marketing_fee_dzd, commission_earned_dzd, seller_settled_at',
+    )
     .order('created_at', { ascending: false })
   if (error) throw error
-  return data ?? []
+  return (data ?? []) as AdminVehicleSummaryRow[]
 }
 
 export async function fetchAdminVehicle(id: string): Promise<AdminVehicleDetail | null> {
   if (useDevStore) return (await devStore()).devGetVehicle(id)
   if (!supabase) return null
 
-  const { data: vehicle, error } = await supabase.from('vehicles').select('*').eq('id', id).maybeSingle()
+  const { data: staffRow, error } = await supabase
+    .from('admin_vehicles_staff_view')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle()
   if (error) throw error
-  if (!vehicle) return null
+  if (!staffRow) return null
 
-  const [brandRes, modelRes, imgRes, vidRes, featLinksRes, featuresRes] = await Promise.all([
-    supabase.from('brands').select('name, slug, origin').eq('id', vehicle.brand_id).single(),
-    vehicle.model_id ? supabase.from('models').select('name, slug').eq('id', vehicle.model_id).maybeSingle() : Promise.resolve({ data: null, error: null }),
+  const vehicle: VehicleRow = {
+    id: staffRow.id,
+    reference: staffRow.reference,
+    slug: staffRow.slug,
+    brand_id: staffRow.brand_id,
+    model_id: staffRow.model_id,
+    version: staffRow.version,
+    year: staffRow.year,
+    condition: staffRow.condition,
+    mileage_km: staffRow.mileage_km,
+    fuel: staffRow.fuel,
+    transmission: staffRow.transmission,
+    body_type: staffRow.body_type,
+    power_hp: staffRow.power_hp,
+    engine: staffRow.engine,
+    color_ext: staffRow.color_ext,
+    color_int: staffRow.color_int,
+    doors: staffRow.doors,
+    seats: staffRow.seats,
+    origin: staffRow.origin,
+    first_hand: staffRow.first_hand,
+    wilaya_code: staffRow.wilaya_code,
+    price_dzd: staffRow.price_dzd,
+    price_type: staffRow.price_type,
+    status: staffRow.status,
+    is_featured: staffRow.is_featured,
+    description_fr: staffRow.description_fr,
+    description_ar: staffRow.description_ar,
+    inspection_points: staffRow.inspection_points ?? [],
+    ownership_type: staffRow.ownership_type ?? 'own_stock',
+    seller_customer_id: staffRow.seller_customer_id ?? null,
+    mandate_status: staffRow.mandate_status ?? null,
+    mandate_expires_at: staffRow.mandate_expires_at ?? null,
+    seller_net_price_dzd: staffRow.seller_net_price_dzd ?? null,
+    commission_type: staffRow.commission_type ?? null,
+    commission_value: staffRow.commission_value ?? null,
+    marketing_fee_dzd: staffRow.marketing_fee_dzd ?? 0,
+    commission_earned_dzd: staffRow.commission_earned_dzd ?? null,
+    seller_settled_at: staffRow.seller_settled_at ?? null,
+    published_at: staffRow.published_at,
+    sold_at: staffRow.sold_at,
+    archived_at: staffRow.archived_at,
+    created_by: staffRow.created_by,
+    is_demo: staffRow.is_demo,
+    created_at: staffRow.created_at,
+    updated_at: staffRow.updated_at,
+  }
+
+  const [imgRes, vidRes, featLinksRes, featuresRes] = await Promise.all([
     supabase
       .from('vehicle_images')
       .select('id, storage_path, width, height, sort_order, is_cover, alt_fr, alt_ar')
@@ -117,8 +190,6 @@ export async function fetchAdminVehicle(id: string): Promise<AdminVehicleDetail 
     supabase.from('features').select('id, key, category, label_fr, label_ar, sort_order').order('sort_order'),
   ])
 
-  if (brandRes.error) throw brandRes.error
-  if (modelRes.error) throw modelRes.error
   if (imgRes.error) throw imgRes.error
   if (vidRes.error) throw vidRes.error
   if (featLinksRes.error) throw featLinksRes.error
@@ -129,11 +200,14 @@ export async function fetchAdminVehicle(id: string): Promise<AdminVehicleDetail 
 
   return {
     vehicle,
-    brandName: brandRes.data.name,
-    brandSlug: brandRes.data.slug,
-    brandOrigin: brandRes.data.origin,
-    modelName: modelRes.data?.name ?? null,
-    modelSlug: modelRes.data?.slug ?? null,
+    brandName: staffRow.brand_name,
+    brandSlug: staffRow.brand_slug,
+    brandOrigin: staffRow.brand_origin,
+    modelName: staffRow.model_name ?? null,
+    modelSlug: staffRow.model_slug ?? null,
+    sellerName: staffRow.seller_name ?? null,
+    sellerPhone: staffRow.seller_phone ?? null,
+    floorPriceDzd: staffRow.floor_price_dzd ?? null,
     images: imgRes.data ?? [],
     videos: vidRes.data ?? [],
     featureIds,
@@ -280,6 +354,16 @@ function buildOfflineDraftStub(id: string | null, input: AdminVehicleInput): Veh
     description_fr: input.description_fr ?? null,
     description_ar: input.description_ar ?? null,
     inspection_points: input.inspection_points ?? [],
+    ownership_type: input.ownership_type ?? 'own_stock',
+    seller_customer_id: input.seller_customer_id ?? null,
+    mandate_status: input.ownership_type === 'consignment' ? (input.mandate_status ?? 'active') : null,
+    mandate_expires_at: input.mandate_expires_at ?? null,
+    seller_net_price_dzd: input.seller_net_price_dzd ?? null,
+    commission_type: input.commission_type ?? null,
+    commission_value: input.commission_value ?? null,
+    marketing_fee_dzd: input.marketing_fee_dzd ?? 0,
+    commission_earned_dzd: null,
+    seller_settled_at: null,
     published_at: null,
     sold_at: null,
     archived_at: null,
@@ -349,7 +433,7 @@ export async function updateVehiclePriceAndStatus(
 
 export async function markVehicleSold(vehicleId: string, leadId?: string | null, finalPriceDzd?: number | null): Promise<void> {
   if (useDevStore) {
-    await (await devStore()).devChangeStatus([vehicleId], 'sold')
+    await (await devStore()).devMarkVehicleSold(vehicleId, leadId ?? null, finalPriceDzd ?? null)
     return
   }
   if (!supabase) throw new Error('supabase_unavailable')
@@ -359,6 +443,48 @@ export async function markVehicleSold(vehicleId: string, leadId?: string | null,
     p_final_price_dzd: finalPriceDzd ?? null,
   })
   if (error) throw error
+}
+
+export async function settleConsignment(vehicleId: string, finalCommissionDzd?: number | null): Promise<void> {
+  if (useDevStore) {
+    await (await devStore()).devSettleConsignment(vehicleId, finalCommissionDzd ?? null)
+    return
+  }
+  if (!supabase) throw new Error('supabase_unavailable')
+  const { error } = await supabase.rpc('admin_settle_consignment', {
+    p_vehicle_id: vehicleId,
+    p_final_commission_dzd: finalCommissionDzd ?? null,
+  })
+  if (error) throw error
+}
+
+export async function fetchSellerCustomers(): Promise<SellerCustomerOption[]> {
+  if (useDevStore) return (await devStore()).devListSellerCustomers()
+  if (!supabase) return []
+  const { data, error } = await supabase
+    .from('customers')
+    .select('id, full_name, phone, wilaya_code')
+    .is('anonymized_at', null)
+    .order('full_name', { ascending: true })
+    .limit(100)
+  if (error) throw error
+  return data ?? []
+}
+
+export async function upsertSellerCustomer(input: {
+  full_name: string
+  phone: string
+  wilaya_code?: string | null
+}): Promise<SellerCustomerOption> {
+  if (useDevStore) return (await devStore()).devUpsertSellerCustomer(input)
+  if (!supabase) throw new Error('supabase_unavailable')
+  const { data, error } = await supabase.rpc('admin_upsert_seller_customer', {
+    p_full_name: input.full_name,
+    p_phone: input.phone,
+    p_wilaya_code: input.wilaya_code ?? null,
+  })
+  if (error) throw error
+  return data as unknown as SellerCustomerOption
 }
 
 export async function duplicateVehicle(vehicleId: string): Promise<string> {

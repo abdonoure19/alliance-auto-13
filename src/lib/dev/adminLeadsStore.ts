@@ -14,7 +14,7 @@ import type {
   StaffRole,
 } from '@/types/database'
 
-import { devChangeStatus, devListVehicles } from './adminVehiclesStore'
+import { devChangeStatus, devGetFormOptions, devListVehicles, devSaveVehicleDraft, devUpsertSellerCustomer } from './adminVehiclesStore'
 
 const SALES_1_ID = '00000000-0000-4000-8000-000000000003'
 const SALES_2_ID = '00000000-0000-4000-8000-000000000099'
@@ -74,6 +74,8 @@ async function ensureSeeded(): Promise<CrmState> {
   const lead4 = '00000000-0000-4000-8000-000000002004'
   const lead5 = '00000000-0000-4000-8000-000000002005'
   const lead6 = '00000000-0000-4000-8000-000000002006'
+  const lead7 = '00000000-0000-4000-8000-000000002007'
+  const cust6 = '00000000-0000-4000-8000-000000001006'
 
   state.leads = [
     {
@@ -279,6 +281,52 @@ async function ensureSeeded(): Promise<CrmState> {
       created_at: isoHoursFromNow(-96),
       updated_at: isoHoursFromNow(-80),
       notes_count: 0,
+    },
+    {
+      id: lead7,
+      reference: 'D-000047',
+      customer_id: cust6,
+      customer_name: 'Walid Benmansour',
+      customer_phone: '+213554778899',
+      customer_wilaya: '13',
+      vehicle_id: null,
+      vehicle_reference: null,
+      vehicle_slug: null,
+      vehicle_brand: null,
+      vehicle_model: null,
+      vehicle_year: null,
+      vehicle_status: null,
+      vehicle_price_dzd: null,
+      vehicle_price_type: null,
+      vehicle_cover_path: null,
+      type: 'consignment_intake',
+      source: 'tiktok',
+      utm: { utm_source: 'tiktok', utm_campaign: 'depot-vente' },
+      message: 'Véhicule très propre, entretien maison, disponible pour shooting.',
+      language: 'fr',
+      status: 'new',
+      lost_reason: null,
+      assigned_to: null,
+      assigned_name: null,
+      follow_up_at: null,
+      final_price_dzd: null,
+      first_contacted_at: null,
+      converted_at: null,
+      created_at: isoHoursFromNow(-2),
+      updated_at: isoHoursFromNow(-2),
+      notes_count: 0,
+      intake_vehicle: {
+        brand_name: 'Volkswagen',
+        model_name: 'Golf',
+        version: '8 GTD',
+        year: 2022,
+        mileage_km: 38000,
+        fuel: 'diesel',
+        transmission: 'automatique',
+        desired_net_price_dzd: 6_400_000,
+        condition: 'used',
+        notes: 'Véhicule très propre, entretien maison, disponible pour shooting.',
+      },
     },
   ]
 
@@ -602,4 +650,122 @@ export async function devUpdateAppointmentStatus(
       lead.status = 'test_drive_scheduled'
     }
   }
+}
+
+export async function devConvertIntakeToVehicle(
+  role: StaffRole,
+  userId: string,
+  leadId: string,
+): Promise<{ vehicle_id: string; reference: string }> {
+  if (role !== 'owner' && role !== 'admin') throw new Error('forbidden')
+  const s = await ensureSeeded()
+  const lead = s.leads.find((l) => l.id === leadId)
+  if (!lead) throw new Error('not_found')
+  if (lead.type !== 'consignment_intake') throw new Error('invalid_lead_type')
+  if (lead.vehicle_id) throw new Error('already_converted')
+
+  const opts = await devGetFormOptions()
+  const iv = lead.intake_vehicle ?? {}
+  const brand =
+    opts.brands.find((b) => b.id === iv.brand_id) ??
+    opts.brands.find((b) => b.name.toLowerCase() === (iv.brand_name ?? '').toLowerCase()) ??
+    opts.brands[0]
+  const model =
+    opts.models.find((m) => m.id === iv.model_id && m.brand_id === brand.id) ??
+    opts.models.find((m) => m.brand_id === brand.id && m.name.toLowerCase() === (iv.model_name ?? '').toLowerCase()) ??
+    null
+
+  let sellerId: string | null = null
+  if (lead.customer_name && lead.customer_phone) {
+    const seller = await devUpsertSellerCustomer({
+      full_name: lead.customer_name,
+      phone: lead.customer_phone,
+      wilaya_code: lead.customer_wilaya,
+    })
+    sellerId = seller.id
+  }
+
+  const created = await devSaveVehicleDraft(null, {
+    brand_id: brand.id,
+    model_id: model?.id ?? null,
+    version: model ? (iv.version ?? null) : [iv.model_name, iv.version].filter(Boolean).join(' ') || null,
+    year: iv.year ?? null,
+    condition: iv.condition ?? 'used',
+    mileage_km: iv.mileage_km ?? null,
+    fuel: iv.fuel ?? null,
+    transmission: iv.transmission ?? null,
+    body_type: model?.body_type ?? null,
+    wilaya_code: lead.customer_wilaya ?? null,
+    status: 'draft',
+    ownership_type: 'consignment',
+    mandate_status: 'active',
+    seller_customer_id: sellerId,
+    seller_net_price_dzd: iv.desired_net_price_dzd ?? null,
+    commission_type: 'percentage',
+    description_fr: lead.language === 'fr' ? (iv.notes ?? lead.message ?? null) : null,
+  })
+
+  const now = new Date().toISOString()
+  lead.vehicle_id = created.id
+  lead.vehicle_reference = created.reference
+  lead.vehicle_slug = created.slug
+  lead.vehicle_brand = brand.name
+  lead.vehicle_model = model?.name ?? null
+  lead.vehicle_year = created.year
+  lead.vehicle_status = created.status
+  lead.status = 'converted'
+  lead.converted_at = now
+  lead.assigned_to = lead.assigned_to ?? userId
+  lead.updated_at = now
+
+  return { vehicle_id: created.id, reference: created.reference }
+}
+
+export async function devAddIntakeLead(input: {
+  reference: string
+  full_name: string
+  phone: string
+  wilaya_code?: string
+  message?: string
+  language: 'fr' | 'ar'
+  source: AdminLeadSummaryRow['source']
+  intake_vehicle: NonNullable<AdminLeadSummaryRow['intake_vehicle']>
+}): Promise<void> {
+  const s = await ensureSeeded()
+  const now = new Date().toISOString()
+  s.leads.unshift({
+    id: crypto.randomUUID(),
+    reference: input.reference,
+    customer_id: crypto.randomUUID(),
+    customer_name: input.full_name,
+    customer_phone: input.phone,
+    customer_wilaya: input.wilaya_code ?? null,
+    vehicle_id: null,
+    vehicle_reference: null,
+    vehicle_slug: null,
+    vehicle_brand: null,
+    vehicle_model: null,
+    vehicle_year: null,
+    vehicle_status: null,
+    vehicle_price_dzd: null,
+    vehicle_price_type: null,
+    vehicle_cover_path: null,
+    type: 'consignment_intake',
+    source: input.source,
+    utm: {},
+    message: input.message ?? null,
+    language: input.language,
+    status: 'new',
+    lost_reason: null,
+    assigned_to: null,
+    assigned_name: null,
+    follow_up_at: null,
+    final_price_dzd: null,
+    first_contacted_at: null,
+    converted_at: null,
+    created_at: now,
+    updated_at: now,
+    notes_count: 0,
+    intake_vehicle: input.intake_vehicle,
+  })
 }

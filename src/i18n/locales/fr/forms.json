@@ -58,7 +58,8 @@
       "purchase": "Un conseiller vous rappelle pour préparer votre achat.",
       "info": "Un conseiller vous répond rapidement, aux horaires d’ouverture.",
       "notify": "Nous vous prévenons dès que ce véhicule redevient disponible.",
-      "contact": "Un conseiller vous rappelle rapidement, aux horaires d’ouverture."
+      "contact": "Un conseiller vous rappelle rapidement, aux horaires d’ouverture.",
+      "consignment_intake": "Votre proposition de dépôt-vente est enregistrée. Un conseiller vous rappelle pour l’inspection au showroom."
     },
     "whatsappVehicle": "Bonjour, je viens d’envoyer la demande {{reference}} concernant {{vehicle}} (réf. {{ref}}).",
     "whatsappGeneral": "Bonjour, je viens d’envoyer la demande {{reference}} sur le site {{name}}.",

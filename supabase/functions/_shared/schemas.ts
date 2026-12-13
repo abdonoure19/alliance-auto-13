@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { normalizeDzMobile } from './rules.ts'
 
 /** Lead types accepted by submit-lead. `reserved_alert` is an alias of `notify`. */
-export const FORM_LEAD_TYPES = ['info', 'test_drive', 'purchase', 'contact', 'notify'] as const
+export const FORM_LEAD_TYPES = ['info', 'test_drive', 'purchase', 'contact', 'notify', 'consignment_intake'] as const
 export const CLICK_LEAD_TYPES = ['whatsapp_click', 'phone_click'] as const
 const TYPE_ALIASES: Record<string, string> = { reserved_alert: 'notify', availability_alert: 'notify' }
 
@@ -52,6 +52,25 @@ const context = {
 
 const wilayaCode = z.string().regex(/^(0[1-9]|[1-4]\d|5[0-8])$/, 'wilaya')
 
+export const intakeVehicleSchema = z
+  .object({
+    brand_id: z.preprocess((v) => (v === '' || v === null ? undefined : v), z.guid().optional()),
+    brand_name: short(80).min(1),
+    model_id: z.preprocess((v) => (v === '' || v === null ? undefined : v), z.guid().optional()),
+    model_name: short(80).min(1),
+    version: optionalText(80),
+    year: z.coerce.number().int().min(1950).max(2100),
+    mileage_km: z.coerce.number().int().min(0).max(2_000_000),
+    fuel: z.enum(['essence', 'diesel', 'gpl', 'hybride', 'electrique']),
+    transmission: z.enum(['manuelle', 'automatique']),
+    desired_net_price_dzd: z.coerce.number().int().min(1).max(500_000_000),
+    condition: z.enum(['new', 'used']).optional(),
+    notes: optionalText(1000),
+  })
+  .strip()
+
+export type IntakeVehiclePayload = z.infer<typeof intakeVehicleSchema>
+
 export const formLeadSchema = z
   .object({
     ...context,
@@ -76,11 +95,16 @@ export const formLeadSchema = z
       .enum(['morning', 'afternoon', '09:00-12:00', '13:00-17:00'])
       .transform((s) => (s === '09:00-12:00' ? 'morning' : s === '13:00-17:00' ? 'afternoon' : s))
       .optional(),
+    intake_vehicle: intakeVehicleSchema.optional(),
   })
   .superRefine((v, ctx) => {
-    if (v.type !== 'test_drive') return
-    if (!v.preferred_date) ctx.addIssue({ code: 'custom', path: ['preferred_date'], message: 'required' })
-    if (!v.preferred_slot) ctx.addIssue({ code: 'custom', path: ['preferred_slot'], message: 'required' })
+    if (v.type === 'test_drive') {
+      if (!v.preferred_date) ctx.addIssue({ code: 'custom', path: ['preferred_date'], message: 'required' })
+      if (!v.preferred_slot) ctx.addIssue({ code: 'custom', path: ['preferred_slot'], message: 'required' })
+    }
+    if (v.type === 'consignment_intake' && !v.intake_vehicle) {
+      ctx.addIssue({ code: 'custom', path: ['intake_vehicle'], message: 'required' })
+    }
   })
 
 /** WhatsApp / phone clicks: light lead, no name or phone required. */

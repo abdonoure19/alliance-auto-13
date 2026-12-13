@@ -16,6 +16,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 
 import { SearchableSelect } from '@/components/admin/SearchableSelect'
+import { WizardConsignmentFields } from '@/components/admin/WizardConsignmentFields'
 import {
   type PendingPhoto,
   type UploadingPhoto,
@@ -53,9 +54,11 @@ import {
 } from '@/lib/vehicle/publishValidation'
 import type {
   BodyType,
+  CommissionType,
   FeatureCategory,
   Fuel,
   InspectionPoint,
+  OwnershipType,
   PriceType,
   Transmission,
   VehicleCondition,
@@ -103,6 +106,13 @@ interface WizardFormState {
   wilaya_code: string
   price_type: PriceType
   price_dzd: string
+  ownership_type: OwnershipType
+  seller_customer_id: string
+  mandate_expires_at: string
+  seller_net_price_dzd: string
+  commission_type: CommissionType
+  commission_value: string
+  marketing_fee_dzd: string
   featureIds: string[]
   inspection_points: InspectionPoint[]
   description_fr: string
@@ -131,6 +141,13 @@ const DEFAULT_FORM: WizardFormState = {
   wilaya_code: '',
   price_type: 'negotiable',
   price_dzd: '',
+  ownership_type: 'own_stock',
+  seller_customer_id: '',
+  mandate_expires_at: '',
+  seller_net_price_dzd: '',
+  commission_type: 'percentage',
+  commission_value: '4',
+  marketing_fee_dzd: '0',
   featureIds: [],
   inspection_points: [],
   description_fr: '',
@@ -222,6 +239,13 @@ export default function AdminVehicleWizardPage() {
       wilaya_code: v.wilaya_code ?? '',
       price_type: v.price_type,
       price_dzd: v.price_dzd != null ? String(v.price_dzd) : '',
+      ownership_type: v.ownership_type ?? 'own_stock',
+      seller_customer_id: v.seller_customer_id ?? '',
+      mandate_expires_at: v.mandate_expires_at ? v.mandate_expires_at.slice(0, 10) : '',
+      seller_net_price_dzd: v.seller_net_price_dzd != null ? String(v.seller_net_price_dzd) : '',
+      commission_type: v.commission_type ?? 'percentage',
+      commission_value: v.commission_value != null ? String(v.commission_value) : '4',
+      marketing_fee_dzd: v.marketing_fee_dzd != null ? String(v.marketing_fee_dzd) : '0',
       featureIds: d.featureIds,
       inspection_points: d.vehicle.inspection_points ?? [],
       description_fr: v.description_fr ?? '',
@@ -289,6 +313,20 @@ export default function AdminVehicleWizardPage() {
     wilaya_code: form.wilaya_code || null,
     price_type: form.price_type,
     price_dzd: form.price_type === 'on_request' ? null : toNumOrNull(form.price_dzd),
+    ownership_type: form.ownership_type,
+    seller_customer_id: form.ownership_type === 'consignment' ? (form.seller_customer_id || null) : null,
+    mandate_status: form.ownership_type === 'consignment' ? 'active' : null,
+    mandate_expires_at:
+      form.ownership_type === 'consignment' && form.mandate_expires_at
+        ? `${form.mandate_expires_at}T23:59:59Z`
+        : null,
+    seller_net_price_dzd: form.ownership_type === 'consignment' ? toNumOrNull(form.seller_net_price_dzd) : null,
+    commission_type: form.ownership_type === 'consignment' ? form.commission_type : null,
+    commission_value:
+      form.ownership_type === 'consignment' && form.commission_value.trim() !== ''
+        ? Number(form.commission_value.replace(',', '.'))
+        : null,
+    marketing_fee_dzd: form.ownership_type === 'consignment' ? (toNumOrNull(form.marketing_fee_dzd) ?? 0) : 0,
     status: statusOverride ?? currentStatus,
     is_featured: form.is_featured,
     description_fr: form.description_fr.trim() || null,
@@ -487,6 +525,10 @@ export default function AdminVehicleWizardPage() {
       transmission: form.transmission,
       price_type: form.price_type,
       price_dzd: toNumOrNull(form.price_dzd),
+      ownership_type: form.ownership_type,
+      seller_customer_id: form.seller_customer_id || null,
+      seller_net_price_dzd: toNumOrNull(form.seller_net_price_dzd),
+      commission_type: form.commission_type,
     })
 
     if (!check.valid) {
@@ -1047,6 +1089,28 @@ export default function AdminVehicleWizardPage() {
         {step === 4 && (
           <div className="flex flex-col gap-base">
             <h2 className="font-headline text-headline-sm text-navy-900 dark:text-white">{stepLabels[4]}</h2>
+
+            <WizardConsignmentFields
+              values={{
+                ownership_type: form.ownership_type,
+                seller_customer_id: form.seller_customer_id,
+                mandate_expires_at: form.mandate_expires_at,
+                seller_net_price_dzd: form.seller_net_price_dzd,
+                commission_type: form.commission_type,
+                commission_value: form.commission_value,
+                marketing_fee_dzd: form.marketing_fee_dzd,
+              }}
+              publicPriceDzd={parsedPrice}
+              lang={language}
+              onChange={(patch) => setForm((prev) => ({ ...prev, ...patch }))}
+              onApplySuggestedPrice={(suggested) =>
+                setForm((prev) => ({
+                  ...prev,
+                  price_type: prev.price_type === 'on_request' ? 'negotiable' : prev.price_type,
+                  price_dzd: String(suggested),
+                }))
+              }
+            />
 
             <div className="grid grid-cols-1 gap-sm sm:grid-cols-3">
               {(['fixed', 'negotiable', 'on_request'] as PriceType[]).map((pt) => (

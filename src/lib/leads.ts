@@ -1,9 +1,9 @@
 import { postBeacon, sessionId, track } from '@/lib/analytics'
 import { readAttribution } from '@/lib/attribution'
 import { isSupabaseConfigured } from '@/lib/supabase'
-import type { Lang } from '@/types/database'
+import type { IntakeVehicleInfo, Lang } from '@/types/database'
 
-export type LeadFormType = 'test_drive' | 'purchase' | 'info' | 'notify' | 'contact'
+export type LeadFormType = 'test_drive' | 'purchase' | 'info' | 'notify' | 'contact' | 'consignment_intake'
 
 /** Form payload sent to the `submit-lead` Edge Function. Nothing is ever inserted from the browser. */
 export interface LeadPayload {
@@ -16,6 +16,7 @@ export interface LeadPayload {
   preferred_date?: string
   preferred_slot?: 'morning' | 'afternoon'
   wilaya_code?: string
+  intake_vehicle?: IntakeVehicleInfo
   consent: true
   language: Lang
   /** Honeypot: must stay empty */

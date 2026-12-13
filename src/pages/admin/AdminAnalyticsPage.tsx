@@ -13,6 +13,7 @@ import { buildAnalyticsCsv, fetchAdminAnalyticsReport } from '@/lib/adminAnalyti
 import { downloadCsv } from '@/lib/csvExport'
 import { formatNumber } from '@/lib/price'
 import { cn } from '@/lib/utils'
+import type { OwnershipFilter } from '@/types/database'
 
 const CHART_COLORS = ['#1F6FEB', '#8CC2FF', '#5B626E'] as const
 const cardClass = 'flex flex-col gap-base rounded border border-silver-300/40 bg-white p-base dark:border-navy-800 dark:bg-navy-900 lg:p-lg'
@@ -46,19 +47,21 @@ export default function AdminAnalyticsPage() {
   const { role, can } = useAdminAuth()
 
   const [preset, setPreset] = useState<PresetRange>('30d')
+  const [ownershipFilter, setOwnershipFilter] = useState<OwnershipFilter>('all')
   const [customStart, setCustomStart] = useState(() => new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10))
   const [customEnd, setCustomEnd] = useState(() => new Date().toISOString().slice(0, 10))
 
   const bounds = useMemo(() => computeBounds(preset, customStart, customEnd), [preset, customStart, customEnd])
 
   const query = useQuery({
-    queryKey: ['admin', 'analytics', role ?? 'none', bounds.start, bounds.end],
+    queryKey: ['admin', 'analytics', role ?? 'none', bounds.start, bounds.end, ownershipFilter],
     enabled: Boolean(role),
-    queryFn: () => fetchAdminAnalyticsReport(role!, bounds.start, bounds.end),
+    queryFn: () => fetchAdminAnalyticsReport(role!, bounds.start, bounds.end, ownershipFilter),
   })
 
   const showTraffic = can('analytics:full') || can('analytics:content')
   const showCrm = can('analytics:full') || can('analytics:own')
+  const showCommissions = can('analytics:full') && ownershipFilter !== 'own_stock'
 
   if (query.isLoading) {
     return (
@@ -148,6 +151,24 @@ export default function AdminAnalyticsPage() {
           </Button>
         </div>
 
+        <div className="flex flex-wrap gap-xs" role="group" aria-label={t('vehicles.mandate.originTitle')}>
+          {(['all', 'own_stock', 'consignment'] as OwnershipFilter[]).map((orig) => (
+            <button
+              key={orig}
+              type="button"
+              onClick={() => setOwnershipFilter(orig)}
+              className={cn(
+                'h-11 rounded-sm border px-md font-label text-label-sm transition-colors duration-tap',
+                ownershipFilter === orig
+                  ? 'border-navy-900 bg-navy-900 text-white dark:border-blue-500 dark:bg-blue-600'
+                  : 'border-silver-300/60 bg-white text-graphite-700 dark:border-navy-800 dark:bg-navy-950 dark:text-silver-300',
+              )}
+            >
+              {t(`analytics.originFilter.${orig}`)}
+            </button>
+          ))}
+        </div>
+
         {preset === 'custom' && (
           <div className="grid grid-cols-1 gap-xs sm:grid-cols-2 lg:max-w-[440px]">
             <input
@@ -234,6 +255,21 @@ export default function AdminAnalyticsPage() {
                 <span className="num">{formatNumber(r.kpis.leads_converted)}</span> {t('analytics.kpi.convertedLeads')}
               </span>
             </article>
+
+            {showCommissions && (
+              <article className={kpiClass}>
+                <span className="font-label text-label-sm text-graphite-500 dark:text-silver-300">
+                  {t('analytics.kpi.consignmentCommissions')}
+                </span>
+                <PriceDisplay priceDzd={r.kpis.consignment_commissions_dzd ?? 0} priceType="fixed" size="md" />
+                <span className="font-label text-label-sm text-graphite-500 tabular-nums dark:text-silver-300">
+                  <bdi className="num">{formatNumber(r.kpis.consignment_commissions_settled_dzd ?? 0)}</bdi>{' '}
+                  {t('overview.kpi.settledShort')} ·{' '}
+                  <bdi className="num">{formatNumber(r.kpis.consignment_commissions_pending_dzd ?? 0)}</bdi>{' '}
+                  {t('overview.kpi.pendingShort')}
+                </span>
+              </article>
+            )}
           </>
         )}
       </section>
@@ -333,9 +369,11 @@ export default function AdminAnalyticsPage() {
                 <tr className="border-b border-graphite-100 font-label text-label-sm uppercase text-graphite-500 dark:border-navy-800 dark:text-silver-300">
                   <th className="py-sm text-start">{t('overview.top.vehicle')}</th>
                   <th className="py-sm text-start">{t('overview.top.reference')}</th>
+                  {showCrm && <th className="py-sm text-start">{t('analytics.table.origin')}</th>}
                   {showTraffic && <th className="py-sm text-end">{t('overview.top.views')}</th>}
                   {showTraffic && <th className="py-sm text-end">{t('analytics.table.contacts')}</th>}
                   {showCrm && <th className="py-sm text-end">{t('overview.top.leads')}</th>}
+                  {can('analytics:full') && <th className="py-sm text-end">{t('analytics.table.commission')}</th>}
                   {showTraffic && <th className="py-sm text-end">{t('analytics.table.rate')}</th>}
                 </tr>
               </thead>
@@ -348,6 +386,13 @@ export default function AdminAnalyticsPage() {
                     <td className="py-sm pe-sm font-label text-label-sm text-graphite-500 tabular-nums dark:text-silver-300">
                       <span className="num">{v.reference}</span>
                     </td>
+                    {showCrm && (
+                      <td className="py-sm pe-sm font-label text-label-sm text-graphite-700 dark:text-silver-300">
+                        {v.ownership_type === 'consignment'
+                          ? t('analytics.originFilter.consignment')
+                          : t('analytics.originFilter.own_stock')}
+                      </td>
+                    )}
                     {showTraffic && (
                       <td className="py-sm text-end text-navy-900 tabular-nums dark:text-white">
                         <span className="num">{formatNumber(v.views)}</span>
@@ -361,6 +406,15 @@ export default function AdminAnalyticsPage() {
                     {showCrm && (
                       <td className="py-sm text-end font-semibold text-blue-600 tabular-nums dark:text-blue-300">
                         <span className="num">{formatNumber(v.leads)}</span>
+                      </td>
+                    )}
+                    {can('analytics:full') && (
+                      <td className="py-sm text-end font-label text-label-sm text-navy-900 tabular-nums dark:text-white">
+                        {v.commission_earned_dzd != null ? (
+                          <bdi className="num">{formatNumber(v.commission_earned_dzd)}</bdi>
+                        ) : (
+                          '—'
+                        )}
                       </td>
                     )}
                     {showTraffic && (

@@ -1,5 +1,5 @@
 import { isSupabaseConfigured, supabase } from '@/lib/supabase'
-import type { BodyType, KpiOverviewRow, LeadSource, StaffRole, VehicleStatus } from '@/types/database'
+import type { BodyType, KpiOverviewRow, LeadSource, OwnershipFilter, OwnershipType, StaffRole, VehicleStatus } from '@/types/database'
 
 export interface TimeSeriesPoint {
   period: string
@@ -24,6 +24,7 @@ export interface TopVehicleMetric {
   model_name: string | null
   year: number | null
   status: VehicleStatus
+  ownership_type?: OwnershipType
   views: number
   leads: number
 }
@@ -47,7 +48,13 @@ export interface ActivityItem {
 
 export interface AdminDashboardData {
   generated_at: string
-  kpi: KpiOverviewRow & { declared_sales_count_month: number }
+  ownership_filter?: OwnershipFilter
+  kpi: KpiOverviewRow & {
+    declared_sales_count_month: number
+    consignment_commissions_dzd_month?: number
+    consignment_commissions_settled_dzd_month?: number
+    consignment_commissions_pending_dzd_month?: number
+  }
   views_daily: TimeSeriesPoint[]
   views_monthly: TimeSeriesPoint[]
   leads_daily: TimeSeriesPoint[]
@@ -68,6 +75,7 @@ export interface AdminDashboardData {
 
 const EMPTY_DASHBOARD: AdminDashboardData = {
   generated_at: '',
+  ownership_filter: 'all',
   kpi: {
     vehicles_total: 0,
     vehicles_available: 0,
@@ -79,6 +87,9 @@ const EMPTY_DASHBOARD: AdminDashboardData = {
     leads_converted_month: 0,
     declared_sales_dzd_month: 0,
     declared_sales_count_month: 0,
+    consignment_commissions_dzd_month: 0,
+    consignment_commissions_settled_dzd_month: 0,
+    consignment_commissions_pending_dzd_month: 0,
     vehicle_views_7d: 0,
   },
   views_daily: [],
@@ -99,13 +110,16 @@ const EMPTY_DASHBOARD: AdminDashboardData = {
   },
 }
 
-export async function fetchAdminDashboard(role: StaffRole): Promise<AdminDashboardData> {
+export async function fetchAdminDashboard(
+  role: StaffRole,
+  ownershipFilter: OwnershipFilter = 'all',
+): Promise<AdminDashboardData> {
   if (import.meta.env.DEV && !isSupabaseConfigured) {
     const { buildDevDashboard } = await import('@/lib/dev/adminDemo')
-    return buildDevDashboard(role)
+    return buildDevDashboard(role, ownershipFilter)
   }
   if (!supabase) return EMPTY_DASHBOARD
-  const { data, error } = await supabase.rpc('admin_dashboard')
+  const { data, error } = await supabase.rpc('admin_dashboard', { p_ownership: ownershipFilter })
   if (error) throw error
   return (data as unknown as AdminDashboardData) ?? EMPTY_DASHBOARD
 }

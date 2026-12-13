@@ -1,3 +1,5 @@
+import type { CommissionType, OwnershipType } from '../../types/database.ts'
+
 export type WizardStepNumber = 1 | 2 | 3 | 4 | 5 | 6
 
 export interface PublishValidationInput {
@@ -11,6 +13,10 @@ export interface PublishValidationInput {
   transmission: string | null | undefined
   price_type: 'fixed' | 'negotiable' | 'on_request' | null | undefined
   price_dzd: number | null | undefined
+  ownership_type?: OwnershipType | null | undefined
+  seller_customer_id?: string | null | undefined
+  seller_net_price_dzd?: number | null | undefined
+  commission_type?: CommissionType | null | undefined
 }
 
 export interface PublishValidationError {
@@ -25,6 +31,9 @@ export interface PublishValidationError {
     | 'fuel'
     | 'transmission'
     | 'price'
+    | 'seller'
+    | 'seller_net_price'
+    | 'commission_type'
   step: WizardStepNumber
   messageKey: string
 }
@@ -74,9 +83,24 @@ export function validateVehicleForPublish(input: PublishValidationInput): {
     errors.push({ field: 'transmission', step: 3, messageKey: 'vehicles.validation.transmission' })
   }
 
-  // Step 4 — Price
+  // Step 4 — Price & Mandate
   if (input.price_type !== 'on_request' && (input.price_dzd == null || Number.isNaN(input.price_dzd) || input.price_dzd < 0)) {
     errors.push({ field: 'price', step: 4, messageKey: 'vehicles.validation.price' })
+  }
+  if (input.ownership_type === 'consignment') {
+    if (!input.seller_customer_id) {
+      errors.push({ field: 'seller', step: 4, messageKey: 'vehicles.validation.seller' })
+    }
+    if (
+      input.seller_net_price_dzd == null ||
+      Number.isNaN(input.seller_net_price_dzd) ||
+      input.seller_net_price_dzd <= 0
+    ) {
+      errors.push({ field: 'seller_net_price', step: 4, messageKey: 'vehicles.validation.sellerNetPrice' })
+    }
+    if (!input.commission_type) {
+      errors.push({ field: 'commission_type', step: 4, messageKey: 'vehicles.validation.commissionType' })
+    }
   }
 
   return { valid: errors.length === 0, errors }

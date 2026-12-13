@@ -74,6 +74,7 @@ export interface TelegramBotDb {
     total: number
     by_status: Record<string, number>
     by_source: Record<string, number>
+    consignment_intake?: number
     uncontacted: number
     follow_up_due: number
     declared_sales_dzd: number
@@ -397,9 +398,12 @@ export async function executeTelegramTool(
     case 'lead_counts': {
       const startIso = periodStartIso(typeof args.period === 'string' ? args.period : '7d', now)
       const stats = await db.leadStats(actor, startIso)
+      const intakeTag = actor.language === 'ar' ? '[إيداع للبيع]' : '[Dépôt-vente]'
       return {
         period: args.period ?? '7d',
         total: stats.total,
+        consignment_intake: stats.consignment_intake ?? 0,
+        ...(stats.consignment_intake ? { consignment_label: `${intakeTag}: ${stats.consignment_intake}` } : {}),
         uncontacted: stats.uncontacted,
         follow_up_due: stats.follow_up_due,
         ...(args.group_by === 'source' ? { by_source: stats.by_source } : { by_status: stats.by_status }),
@@ -416,14 +420,17 @@ export async function executeTelegramTool(
       if (rows.length > 1 && typeof args.query === 'string' && args.query.trim().length > 0) {
         capture.ambiguousLeads = { leads: rows }
       }
+      const intakeTag = actor.language === 'ar' ? '[إيداع للبيع]' : '[Dépôt-vente]'
       return {
         count: rows.length,
         leads: rows.map((l) => ({
           id: l.id,
           reference: l.reference,
+          type: l.type,
+          ...(l.type === 'consignment_intake' ? { label: intakeTag } : {}),
           customer_name: l.customer_name,
           phone: l.customer_phone,
-          vehicle: l.vehicle_label,
+          vehicle: l.type === 'consignment_intake' ? `${intakeTag} ${l.vehicle_label ?? ''}`.trim() : l.vehicle_label,
           status: l.status,
           source: l.source,
         })),
@@ -570,19 +577,36 @@ export function renderPeriodSummary(
   periodLabelFr: string,
   periodLabelAr: string,
   actor: TelegramActor,
-  summary: { avail: number; resv: number; sold: number; totalLeads: number; uncontacted: number; due: number; salesDzd: number; top: BotVehicleItem[] },
+  summary: {
+    avail: number
+    resv: number
+    sold: number
+    totalLeads: number
+    consignmentIntake?: number
+    uncontacted: number
+    due: number
+    salesDzd: number
+    top: BotVehicleItem[]
+  },
 ): string {
   const ctx = algiersTimeContext()
   const isAr = actor.language === 'ar'
+  const intakeCount = summary.consignmentIntake ?? 0
+  const intakeSuffix =
+    intakeCount > 0
+      ? isAr
+        ? ` · [إيداع للبيع]: ${formatNum(intakeCount)}`
+        : ` · [Dépôt-vente] : ${formatNum(intakeCount)}`
+      : ''
   const lines = isAr
     ? [
         `📊 ملخص ${periodLabelAr} (${ctx.ddmm})`,
-        `• طلبات جديدة: ${formatNum(summary.totalLeads)} (غير متواصل معها: ${formatNum(summary.uncontacted)}، متابعة اليوم: ${formatNum(summary.due)})`,
+        `• طلبات جديدة: ${formatNum(summary.totalLeads)} (غير متواصل معها: ${formatNum(summary.uncontacted)}، متابعة اليوم: ${formatNum(summary.due)}${intakeSuffix})`,
         `• المخزون: ${formatNum(summary.avail)} متاحة · ${formatNum(summary.resv)} محجوزة · ${formatNum(summary.sold)} مباعة`,
       ]
     : [
         `📊 Résumé ${periodLabelFr} (${ctx.ddmm})`,
-        `• Demandes : ${formatNum(summary.totalLeads)} (non contactées : ${formatNum(summary.uncontacted)}, à relancer : ${formatNum(summary.due)})`,
+        `• Demandes : ${formatNum(summary.totalLeads)} (non contactées : ${formatNum(summary.uncontacted)}, à relancer : ${formatNum(summary.due)}${intakeSuffix})`,
         `• Stock : ${formatNum(summary.avail)} disp. · ${formatNum(summary.resv)} rés. · ${formatNum(summary.sold)} vendus`,
       ]
 

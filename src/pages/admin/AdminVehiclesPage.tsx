@@ -15,7 +15,12 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { toast } from 'sonner'
 
-import { ArchiveConfirmDialog, MarkSoldDialog, SalesPriceStatusDialog } from '@/components/admin/VehicleActionDialogs'
+import {
+  ArchiveConfirmDialog,
+  MarkSoldDialog,
+  SalesPriceStatusDialog,
+  SettleConsignmentDialog,
+} from '@/components/admin/VehicleActionDialogs'
 import { PriceDisplay } from '@/components/shared/PriceDisplay'
 import { EmptyState, ErrorState } from '@/components/shared/States'
 import { Badge } from '@/components/ui/badge'
@@ -30,11 +35,13 @@ import {
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAdminAuth } from '@/contexts/AdminAuthContext'
+import { isConsignmentUnsettled, isMandateExpired } from '@/lib/consignment'
 import {
   changeVehicleStatus,
   duplicateVehicle,
   fetchAdminVehicles,
   markVehicleSold,
+  settleConsignment,
   updateVehiclePriceAndStatus,
 } from '@/lib/data/adminVehicles'
 import { formatNumber } from '@/lib/price'
@@ -43,6 +50,7 @@ import { cn } from '@/lib/utils'
 import type { AdminVehicleSummaryRow, PriceType, VehicleStatus } from '@/types/database'
 
 type StatusFilter = 'all' | VehicleStatus
+type OriginFilter = 'all' | 'own_stock' | 'active_mandates' | 'unsettled_commissions'
 type SortKey = 'recent' | 'price_asc' | 'price_desc' | 'views' | 'leads'
 
 const STATUS_BADGE: Record<VehicleStatus, 'neutral' | 'available' | 'reserved' | 'sold'> = {
@@ -64,6 +72,7 @@ function VehicleRowCard({
   onEdit,
   onReserve,
   onMarkSold,
+  onSettleMandate,
   onDuplicate,
   onUnpublish,
   onArchive,
@@ -79,6 +88,7 @@ function VehicleRowCard({
   onEdit: () => void
   onReserve: () => void
   onMarkSold: () => void
+  onSettleMandate: () => void
   onDuplicate: () => void
   onUnpublish: () => void
   onArchive: () => void
@@ -153,6 +163,15 @@ function VehicleRowCard({
                   <span className="num">{v.reference}</span>
                 </span>
                 <Badge variant={STATUS_BADGE[v.status]}>{t(`vehicleStatus.${v.status}`)}</Badge>
+                {v.ownership_type === 'consignment' && (
+                  <Badge variant="neutral">{t('vehicles.mandate.badge')}</Badge>
+                )}
+                {canEditFull && isConsignmentUnsettled(v) && (
+                  <Badge variant="reserved">{t('vehicles.mandate.toSettleBadge')}</Badge>
+                )}
+                {isMandateExpired(v) && (
+                  <Badge variant="sold">{t('vehicles.mandate.expiredBadge')}</Badge>
+                )}
               </div>
               <h3 className="mt-xs truncate font-headline text-headline-sm-mobile text-navy-900 dark:text-white">
                 <bdi>{title}</bdi>
@@ -160,6 +179,11 @@ function VehicleRowCard({
             </div>
 
             <div className="hidden shrink-0 items-center gap-xs lg:flex">
+              {canEditFull && isConsignmentUnsettled(v) && (
+                <Button type="button" variant="default" size="sm" onClick={onSettleMandate}>
+                  <span>{t('vehicles.actions.settleMandate')}</span>
+                </Button>
+              )}
               <Button type="button" variant="outline" size="sm" onClick={onEdit}>
                 <Pencil className="size-4" aria-hidden="true" />
                 <span>{canEditFull ? t('vehicles.actions.edit') : t('vehicles.actions.editPriceStatus')}</span>
@@ -183,7 +207,7 @@ function VehicleRowCard({
                   {v.status !== 'sold' && v.status !== 'archived' && v.status !== 'draft' && (
                     <DropdownMenuItem onClick={onMarkSold}>{t('vehicles.actions.markSold')}</DropdownMenuItem>
                   )}
-                  {canEditFull && (
+                {canEditFull && (
                     <>
                       <DropdownMenuItem onClick={onDuplicate}>
                         <Copy className="size-4" aria-hidden="true" />
@@ -268,11 +292,13 @@ export default function AdminVehiclesPage() {
 
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
+  const [originFilter, setOriginFilter] = useState<OriginFilter>('all')
   const [sortBy, setSortBy] = useState<SortKey>('recent')
   const [selectedIds, setSelectedIds] = useState<string[]>([])
   const [swipedId, setSwipedId] = useState<string | null>(null)
   const [sheetVehicle, setSheetVehicle] = useState<AdminVehicleSummaryRow | null>(null)
   const [soldVehicle, setSoldVehicle] = useState<AdminVehicleSummaryRow | null>(null)
+  const [settleVehicle, setSettleVehicle] = useState<AdminVehicleSummaryRow | null>(null)
   const [salesEditVehicle, setSalesEditVehicle] = useState<AdminVehicleSummaryRow | null>(null)
   const [archiveIds, setArchiveIds] = useState<string[] | null>(null)
 
@@ -330,6 +356,17 @@ export default function AdminVehiclesPage() {
     onError: () => toast.error(t('vehicles.toasts.actionFailed')),
   })
 
+  const settleMut = useMutation({
+    mutationFn: ({ id, finalCommissionDzd }: { id: string; finalCommissionDzd: number | null }) =>
+      settleConsignment(id, finalCommissionDzd),
+    onSuccess: () => {
+      invalidate()
+      setSettleVehicle(null)
+      toast.success(t('vehicles.toasts.settled'))
+    },
+    onError: () => toast.error(t('vehicles.toasts.actionFailed')),
+  })
+
   const allRows = useMemo(() => vehiclesQuery.data ?? [], [vehiclesQuery.data])
 
   const counts = useMemo(() => {
@@ -350,6 +387,11 @@ export default function AdminVehiclesPage() {
     const list = allRows.filter((v) => {
       if (statusFilter === 'all' && v.status === 'archived') return false
       if (statusFilter !== 'all' && v.status !== statusFilter) return false
+      if (originFilter === 'own_stock' && v.ownership_type === 'consignment') return false
+      if (originFilter === 'active_mandates' && !(v.ownership_type === 'consignment' && v.status !== 'sold' && v.status !== 'archived')) {
+        return false
+      }
+      if (originFilter === 'unsettled_commissions' && !isConsignmentUnsettled(v)) return false
       if (!q) return true
       return [v.reference, v.brand_name, v.model_name, v.version].some((s) => (s ?? '').toLowerCase().includes(q))
     })
@@ -361,7 +403,7 @@ export default function AdminVehiclesPage() {
       if (sortBy === 'leads') return b.leads_count - a.leads_count
       return new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
     })
-  }, [allRows, search, sortBy, statusFilter])
+  }, [allRows, originFilter, search, sortBy, statusFilter])
 
   const toggleSelect = (id: string) => {
     setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
@@ -461,6 +503,30 @@ export default function AdminVehiclesPage() {
         })}
       </div>
 
+      {/* Origin / Mandate quick filters */}
+      <div className="flex gap-xs overflow-x-auto pb-xs" role="group" aria-label={t('vehicles.mandate.originTitle')}>
+        {(
+          ['all', 'own_stock', 'active_mandates', ...(canEditFull ? (['unsettled_commissions'] as const) : [])] as OriginFilter[]
+        ).map((orig) => {
+          const active = originFilter === orig
+          return (
+            <button
+              key={orig}
+              type="button"
+              onClick={() => setOriginFilter(orig)}
+              className={cn(
+                'inline-flex h-11 shrink-0 items-center rounded-sm border px-md font-label text-label-sm transition-colors duration-tap',
+                active
+                  ? 'border-navy-900 bg-navy-900 text-white dark:border-blue-500 dark:bg-blue-600'
+                  : 'border-silver-300/60 bg-white text-graphite-700 hover:bg-graphite-100 dark:border-navy-800 dark:bg-navy-900 dark:text-silver-300',
+              )}
+            >
+              {t(`vehicles.originFilter.${orig}`)}
+            </button>
+          )
+        })}
+      </div>
+
       {/* Desktop bulk actions bar */}
       {canDelete && filtered.length > 0 && (
         <div className="hidden items-center justify-between rounded border border-silver-300/40 bg-white px-base py-sm dark:border-navy-800 dark:bg-navy-900 lg:flex">
@@ -526,6 +592,7 @@ export default function AdminVehiclesPage() {
               onEdit={() => handleEdit(v)}
               onReserve={() => statusMut.mutate({ ids: [v.id], status: 'reserved' })}
               onMarkSold={() => setSoldVehicle(v)}
+              onSettleMandate={() => setSettleVehicle(v)}
               onDuplicate={() => duplicateMut.mutate(v.id)}
               onUnpublish={() => statusMut.mutate({ ids: [v.id], status: 'draft' })}
               onArchive={() => setArchiveIds([v.id])}
@@ -601,6 +668,21 @@ export default function AdminVehiclesPage() {
                     <span>{t('vehicles.actions.preview')}</span>
                   </Link>
                 </Button>
+
+                {canEditFull && isConsignmentUnsettled(sheetVehicle) && (
+                  <Button
+                    type="button"
+                    variant="default"
+                    className="h-12 justify-start"
+                    onClick={() => {
+                      const target = sheetVehicle
+                      setSheetVehicle(null)
+                      setSettleVehicle(target)
+                    }}
+                  >
+                    <span>{t('vehicles.actions.settleMandate')}</span>
+                  </Button>
+                )}
 
                 {canEditFull && (
                   <>
@@ -689,6 +771,18 @@ export default function AdminVehiclesPage() {
         onConfirm={async () => {
           if (!archiveIds) return
           await statusMut.mutateAsync({ ids: archiveIds, status: 'archived' })
+        }}
+      />
+
+      <SettleConsignmentDialog
+        key={`settle-${settleVehicle?.id ?? 'none'}`}
+        vehicle={settleVehicle}
+        lang={language}
+        busy={settleMut.isPending}
+        onOpenChange={(open) => !open && setSettleVehicle(null)}
+        onConfirm={async (finalCommissionDzd) => {
+          if (!settleVehicle) return
+          await settleMut.mutateAsync({ id: settleVehicle.id, finalCommissionDzd })
         }}
       />
     </div>

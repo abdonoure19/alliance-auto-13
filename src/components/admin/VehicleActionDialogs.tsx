@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { computeConsignmentCommission, computeSellerPayoutDzd } from '@/lib/consignment'
 import { fetchLeadsForSaleModal } from '@/lib/data/adminVehicles'
 import { formatNumber, millionsLabel, toMillions } from '@/lib/price'
 import type { AdminVehicleSummaryRow, Lang, PriceType, VehicleStatus } from '@/types/database'
@@ -53,6 +54,14 @@ export function MarkSoldDialog({
         </DialogHeader>
 
         <div className="flex flex-col gap-base">
+          {vehicle?.ownership_type === 'consignment' && vehicle.floor_price_dzd != null && (
+            <div className="flex items-center justify-between gap-sm rounded-sm bg-graphite-100 px-sm py-xs font-label text-label-sm dark:bg-navy-950">
+              <span className="text-graphite-500 dark:text-silver-300">{t('vehicles.mandate.floorPriceLabel')}</span>
+              <span className="font-semibold text-navy-900 tabular-nums dark:text-white">
+                <bdi className="num">{formatNumber(vehicle.floor_price_dzd)}</bdi> {lang === 'ar' ? 'دج' : 'DA'}
+              </span>
+            </div>
+          )}
           <div className="flex flex-col gap-xs">
             <label htmlFor="sold-lead" className="font-label text-label-md text-navy-900 dark:text-white">
               {t('vehicles.dialogs.linkedLead')}
@@ -89,6 +98,39 @@ export function MarkSoldDialog({
               </p>
             )}
           </div>
+
+          {vehicle?.ownership_type === 'consignment' && vehicle.seller_net_price_dzd != null && (
+            <div className="flex flex-col gap-xs rounded-sm border border-blue-600/30 bg-graphite-100 p-sm dark:border-blue-300/30 dark:bg-navy-950">
+              {(() => {
+                const effectiveSale = validPrice ?? vehicle.price_dzd ?? 0
+                const estCommission = computeConsignmentCommission(
+                  effectiveSale,
+                  vehicle.seller_net_price_dzd,
+                  vehicle.commission_type,
+                  vehicle.commission_value,
+                )
+                const sellerPayout = computeSellerPayoutDzd(effectiveSale, estCommission)
+                return (
+                  <>
+                    <div className="flex items-center justify-between gap-sm font-label text-label-sm">
+                      <span className="text-graphite-500 dark:text-silver-300">{t('vehicles.dialogs.consignmentCommissionEarned')}</span>
+                      <span className="font-semibold text-blue-600 tabular-nums dark:text-blue-300">
+                        <bdi className="num">{formatNumber(estCommission)}</bdi> {lang === 'ar' ? 'دج' : 'DA'} (
+                        <bdi className="num">{formatNumber(toMillions(estCommission))}</bdi> {millionsLabel[lang]})
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-sm font-label text-label-sm">
+                      <span className="text-graphite-500 dark:text-silver-300">{t('vehicles.dialogs.consignmentSellerPayout')}</span>
+                      <span className="font-semibold text-navy-900 tabular-nums dark:text-white">
+                        <bdi className="num">{formatNumber(sellerPayout)}</bdi> {lang === 'ar' ? 'دج' : 'DA'} (
+                        <bdi className="num">{formatNumber(toMillions(sellerPayout))}</bdi> {millionsLabel[lang]})
+                      </span>
+                    </div>
+                  </>
+                )
+              })()}
+            </div>
+          )}
         </div>
 
         <DialogFooter>
@@ -155,6 +197,14 @@ export function SalesPriceStatusDialog({
         </DialogHeader>
 
         <div className="flex flex-col gap-base">
+          {vehicle?.ownership_type === 'consignment' && vehicle.floor_price_dzd != null && (
+            <div className="flex items-center justify-between gap-sm rounded-sm bg-graphite-100 px-sm py-xs font-label text-label-sm dark:bg-navy-950">
+              <span className="text-graphite-500 dark:text-silver-300">{t('vehicles.mandate.floorPriceLabel')}</span>
+              <span className="font-semibold text-navy-900 tabular-nums dark:text-white">
+                <bdi className="num">{formatNumber(vehicle.floor_price_dzd)}</bdi> {lang === 'ar' ? 'دج' : 'DA'}
+              </span>
+            </div>
+          )}
           <div className="flex flex-col gap-xs">
             <label htmlFor="sales-price-type" className="font-label text-label-md text-navy-900 dark:text-white">
               {t('vehicles.wizard.priceType')}
@@ -256,6 +306,116 @@ export function ArchiveConfirmDialog({
           </Button>
           <Button type="button" variant="destructive" disabled={busy} onClick={() => void onConfirm()}>
             {t('vehicles.actions.archive')}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+export function SettleConsignmentDialog({
+  vehicle,
+  lang,
+  busy,
+  onOpenChange,
+  onConfirm,
+}: {
+  vehicle: AdminVehicleSummaryRow | null
+  lang: Lang
+  busy: boolean
+  onOpenChange: (open: boolean) => void
+  onConfirm: (finalCommissionDzd: number | null) => Promise<void>
+}) {
+  const { t } = useTranslation('admin')
+  const defaultCommission =
+    vehicle?.commission_earned_dzd ??
+    computeConsignmentCommission(
+      vehicle?.price_dzd,
+      vehicle?.seller_net_price_dzd,
+      vehicle?.commission_type,
+      vehicle?.commission_value,
+    )
+  const [commStr, setCommStr] = useState(() => String(defaultCommission))
+  const parsed = commStr.trim() === '' ? null : Number(commStr.replace(/\s+/g, ''))
+  const validCommission = parsed != null && Number.isFinite(parsed) && parsed >= 0 ? Math.round(parsed) : null
+
+  return (
+    <Dialog open={Boolean(vehicle)} onOpenChange={onOpenChange}>
+      <DialogContent closeLabel={t('actions.close')}>
+        <DialogHeader>
+          <DialogTitle>{t('vehicles.dialogs.settleTitle')}</DialogTitle>
+          <DialogDescription>
+            {vehicle ? (
+              <>
+                <bdi>{[vehicle.brand_name, vehicle.model_name, vehicle.year].filter(Boolean).join(' ')}</bdi> ·{' '}
+                <span className="num">{vehicle.reference}</span>
+                {vehicle.seller_name ? ` — ${vehicle.seller_name}` : ''}
+              </>
+            ) : null}
+          </DialogDescription>
+        </DialogHeader>
+
+        {vehicle && (
+          <div className="flex flex-col gap-base">
+            <div className="flex flex-col gap-xs rounded-sm bg-graphite-100 p-sm font-label text-label-sm dark:bg-navy-950">
+              {vehicle.price_dzd != null && (
+                <div className="flex items-center justify-between gap-sm">
+                  <span className="text-graphite-500 dark:text-silver-300">{t('vehicles.dialogs.settleSalePrice')}</span>
+                  <span className="font-semibold text-navy-900 tabular-nums dark:text-white">
+                    <bdi className="num">{formatNumber(vehicle.price_dzd)}</bdi> {lang === 'ar' ? 'دج' : 'DA'}
+                  </span>
+                </div>
+              )}
+              {vehicle.seller_net_price_dzd != null && (
+                <div className="flex items-center justify-between gap-sm">
+                  <span className="text-graphite-500 dark:text-silver-300">{t('vehicles.dialogs.settleNetSeller')}</span>
+                  <span className="font-semibold text-navy-900 tabular-nums dark:text-white">
+                    <bdi className="num">{formatNumber(vehicle.seller_net_price_dzd)}</bdi> {lang === 'ar' ? 'دج' : 'DA'}
+                  </span>
+                </div>
+              )}
+              <div className="flex items-center justify-between gap-sm">
+                <span className="text-graphite-500 dark:text-silver-300">{t('vehicles.dialogs.settleFee')}</span>
+                <span className="font-semibold text-navy-900 tabular-nums dark:text-white">
+                  <bdi className="num">{formatNumber(vehicle.marketing_fee_dzd ?? 0)}</bdi> {lang === 'ar' ? 'دج' : 'DA'}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-xs">
+              <label htmlFor="settle-commission" className="font-label text-label-md text-navy-900 dark:text-white">
+                {t('vehicles.dialogs.settleCommissionInput')}
+              </label>
+              <input
+                id="settle-commission"
+                type="number"
+                inputMode="numeric"
+                min={0}
+                dir="ltr"
+                className={fieldClass}
+                value={commStr}
+                onChange={(e) => setCommStr(e.target.value)}
+              />
+              {validCommission != null && (
+                <p className="font-label text-label-sm text-blue-600 tabular-nums dark:text-blue-300">
+                  <bdi className="num">{formatNumber(validCommission)}</bdi> {lang === 'ar' ? 'دج' : 'DA'} ·{' '}
+                  <bdi className="num">{formatNumber(toMillions(validCommission))}</bdi> {millionsLabel[lang]}
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>
+            {t('actions.cancel')}
+          </Button>
+          <Button
+            type="button"
+            disabled={busy || validCommission == null}
+            onClick={() => void onConfirm(validCommission)}
+          >
+            {t('vehicles.dialogs.settleConfirm')}
           </Button>
         </DialogFooter>
       </DialogContent>

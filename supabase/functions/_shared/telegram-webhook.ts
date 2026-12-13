@@ -146,6 +146,7 @@ async function handleSlashCommand(
       resv,
       sold,
       totalLeads: stats.total,
+      consignmentIntake: stats.consignment_intake ?? 0,
       uncontacted: stats.uncontacted,
       due: stats.follow_up_due,
       salesDzd: stats.declared_sales_dzd,
@@ -165,9 +166,10 @@ async function handleSlashCommand(
     const header = isAr
       ? `📋 أحدث الطلبات (${formatNum(openLeads.length)}) · متابعات مستحقة (${formatNum(overdue.length)})`
       : `📋 Demandes récentes (${formatNum(openLeads.length)}) · Relances dues (${formatNum(overdue.length)})`
+    const intakeTag = isAr ? '[إيداع للبيع] ' : '[Dépôt-vente] '
     const rows = openLeads.map(
       (l) =>
-        `• ${l.reference} · ${l.customer_name ?? '-'} (${l.vehicle_reference ?? l.vehicle_label ?? '-'}) — ${l.status} · ${formatDateDdMm(l.created_at, now)}`,
+        `• ${l.type === 'consignment_intake' ? intakeTag : ''}${l.reference} · ${l.customer_name ?? '-'} (${l.vehicle_reference ?? l.vehicle_label ?? '-'}) — ${l.status} · ${formatDateDdMm(l.created_at, now)}`,
     )
     return [header, ...rows].join('\n')
   }

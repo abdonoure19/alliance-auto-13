@@ -16,6 +16,7 @@ const FavoritesPage = lazy(() => import('@/pages/public/FavoritesPage'))
 const VehiclePage = lazy(() => import('@/pages/public/VehiclePage'))
 const BrandsPage = lazy(() => import('@/pages/public/BrandsPage'))
 const AboutPage = lazy(() => import('@/pages/public/AboutPage'))
+const SellVehiclePage = lazy(() => import('@/pages/public/SellVehiclePage'))
 const ContactPage = lazy(() => import('@/pages/public/ContactPage'))
 const FaqPage = lazy(() => import('@/pages/public/FaqPage'))
 const LegalPage = lazy(() => import('@/pages/public/LegalPage'))
@@ -57,6 +58,7 @@ function publicRoutes(): RouteObject[] {
     },
     { path: 'v/:reference', element: page(ShortLinkPage) },
     { path: 'favoris', element: page(FavoritesPage) },
+    { path: 'vendre', element: page(SellVehiclePage) },
     { path: 'a-propos', element: page(AboutPage) },
     { path: 'contact', element: page(ContactPage) },
     { path: 'faq', element: page(FaqPage) },

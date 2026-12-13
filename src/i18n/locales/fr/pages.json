@@ -147,5 +147,42 @@
   "notFound": {
     "latest": "Derniers arrivages",
     "browse": "Voir tous les véhicules"
+  },
+  "consignment": {
+    "eyebrow": "Dépôt-vente & Mandat",
+    "title": "Confiez-nous la vente de votre véhicule",
+    "subtitle": "Un accompagnement complet au showroom : inspection, shooting photo/vidéo TikTok & Reels, et vente encadrée.",
+    "cta": "Proposer mon véhicule",
+    "teaserTitle": "Vous souhaitez vendre votre voiture ?",
+    "teaserBody": "Confiez-la au showroom ALLIANCE AUTO 13 : estimation, shooting vidéo TikTok/Reels et suivi acheteurs jusqu'à la vente.",
+    "steps": {
+      "step1Num": "01",
+      "step1Title": "Estimation & inspection",
+      "step1Body": "Accueil au showroom, vérification de l'état et définition du prix net souhaité.",
+      "step2Num": "02",
+      "step2Title": "Shooting photo & vidéo TikTok/Reels",
+      "step2Body": "Mise en valeur professionnelle et diffusion sur notre catalogue et nos réseaux.",
+      "step3Num": "03",
+      "step3Title": "Vente sécurisée et paiement rapide",
+      "step3Body": "Filtrage des acheteurs, essais encadrés et règlement transparent dès la vente."
+    },
+    "form": {
+      "vehicleSection": "Informations du véhicule",
+      "ownerSection": "Vos coordonnées",
+      "brand": "Marque",
+      "brandPlaceholder": "Choisir une marque",
+      "model": "Modèle",
+      "modelPlaceholder": "Choisir ou saisir un modèle",
+      "version": "Version / Finition",
+      "versionPlaceholder": "Ex. GT Line, Allure…",
+      "year": "Année",
+      "mileage": "Kilométrage (km)",
+      "fuel": "Carburant",
+      "transmission": "Boîte de vitesses",
+      "desiredPrice": "Prix net souhaité (DA)",
+      "desiredPriceHint": "Ex. 4500000",
+      "notes": "État & remarques",
+      "notesPlaceholder": "Historique d'entretien, peinture, options importantes…"
+    }
   }
 }

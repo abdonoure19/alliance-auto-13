@@ -54,7 +54,7 @@ export async function fetchAdminLeads(role: StaffRole, userId: string): Promise<
   if (useDevStore) return (await devStore()).devListLeads(role, userId)
   if (!supabase) return []
   const { data, error } = await supabase
-    .from('admin_leads_summary')
+    .from('admin_leads_staff_view')
     .select('*')
     .order('created_at', { ascending: false })
   if (error) throw error
@@ -78,7 +78,7 @@ export async function fetchLeadDetail(role: StaffRole, userId: string, leadId: s
   if (useDevStore) return (await devStore()).devGetLeadDetail(role, userId, leadId)
   if (!supabase) return null
 
-  const { data: lead, error } = await supabase.from('admin_leads_summary').select('*').eq('id', leadId).maybeSingle()
+  const { data: lead, error } = await supabase.from('admin_leads_staff_view').select('*').eq('id', leadId).maybeSingle()
   if (error) throw error
   if (!lead) return null
 
@@ -86,7 +86,7 @@ export async function fetchLeadDetail(role: StaffRole, userId: string, leadId: s
     supabase.rpc('admin_lead_timeline', { p_lead_id: leadId }),
     lead.customer_id
       ? supabase
-          .from('admin_leads_summary')
+          .from('admin_leads_staff_view')
           .select('*')
           .eq('customer_id', lead.customer_id)
           .neq('id', lead.id)
@@ -219,4 +219,16 @@ export async function updateAppointmentStatus(
     p_status: status,
   })
   if (error) throw error
+}
+
+export async function convertIntakeToVehicle(
+  role: StaffRole,
+  userId: string,
+  leadId: string,
+): Promise<{ vehicle_id: string; reference: string }> {
+  if (useDevStore) return (await devStore()).devConvertIntakeToVehicle(role, userId, leadId)
+  if (!supabase) throw new Error('supabase_unavailable')
+  const { data, error } = await supabase.rpc('admin_convert_intake_to_vehicle', { p_lead_id: leadId })
+  if (error) throw error
+  return data as unknown as { vehicle_id: string; reference: string }
 }

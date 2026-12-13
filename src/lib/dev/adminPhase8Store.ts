@@ -9,6 +9,7 @@ import type {
   BannerRow,
   HomepageSettings,
   Lang,
+  OwnershipFilter,
   PagesSettings,
   ProfileRow,
   SiteSettingsRow,
@@ -381,24 +382,77 @@ export async function devRevokeTelegramLink(role: StaffRole, userId: string, lin
   s.telegramLinks.splice(idx, 1)
 }
 
-export async function devAnalyticsReport(role: StaffRole, start: string, end: string): Promise<AnalyticsReport> {
+export async function devAnalyticsReport(
+  role: StaffRole,
+  start: string,
+  end: string,
+  ownershipFilter: OwnershipFilter = 'all',
+): Promise<AnalyticsReport> {
   const days = Math.max(1, Math.round((new Date(end).getTime() - new Date(start).getTime()) / 86_400_000))
   const scale = days <= 10 ? 0.35 : days <= 35 ? 1 : 2.6
   const isSales = role === 'sales'
   const isContent = role === 'content'
+  const isFull = role === 'owner' || role === 'admin'
+  const originFactor = ownershipFilter === 'consignment' ? 0.3 : ownershipFilter === 'own_stock' ? 0.7 : 1
 
-  const sessions = isSales ? 0 : Math.round(1420 * scale)
-  const vehicle_views = isSales ? 0 : Math.round(4820 * scale)
-  const whatsapp_clicks = isSales ? 0 : Math.round(148 * scale)
-  const phone_clicks = isSales ? 0 : Math.round(54 * scale)
-  const leads_total = isContent ? 0 : isSales ? Math.round(18 * scale) : Math.round(64 * scale)
-  const leads_contacted = isContent ? 0 : isSales ? Math.round(14 * scale) : Math.round(49 * scale)
-  const leads_converted = isContent ? 0 : isSales ? Math.max(1, Math.round(2 * scale)) : Math.max(2, Math.round(5 * scale))
-  const test_drive_requests = isContent ? 0 : isSales ? Math.round(5 * scale) : Math.round(19 * scale)
-  const declared_sales_dzd = isContent ? 0 : isSales ? 4_150_000 * Math.max(1, Math.round(scale)) : 14_400_000 * Math.max(1, Math.round(scale))
+  const sessions = isSales ? 0 : Math.round(1420 * scale * originFactor)
+  const vehicle_views = isSales ? 0 : Math.round(4820 * scale * originFactor)
+  const whatsapp_clicks = isSales ? 0 : Math.round(148 * scale * originFactor)
+  const phone_clicks = isSales ? 0 : Math.round(54 * scale * originFactor)
+  const leads_total = isContent ? 0 : isSales ? Math.round(18 * scale) : Math.round(64 * scale * originFactor)
+  const leads_contacted = isContent ? 0 : isSales ? Math.round(14 * scale) : Math.round(49 * scale * originFactor)
+  const leads_converted = isContent ? 0 : isSales ? Math.max(1, Math.round(2 * scale)) : Math.max(1, Math.round(5 * scale * originFactor))
+  const test_drive_requests = isContent ? 0 : isSales ? Math.round(5 * scale) : Math.round(19 * scale * originFactor)
+  const declared_sales_dzd = isContent ? 0 : isSales ? 4_150_000 * Math.max(1, Math.round(scale)) : Math.round(14_400_000 * Math.max(1, Math.round(scale)) * originFactor)
+  const consignment_commissions_dzd = isFull && ownershipFilter !== 'own_stock' ? Math.round(510_000 * Math.max(1, Math.round(scale))) : 0
+  const consignment_commissions_settled_dzd = isFull && ownershipFilter !== 'own_stock' ? Math.round(260_000 * Math.max(1, Math.round(scale))) : 0
+  const consignment_commissions_pending_dzd = consignment_commissions_dzd - consignment_commissions_settled_dzd
+
+  const allTopVehicles: AnalyticsReport['top_vehicles'] = [
+    {
+      vehicle_id: '1',
+      reference: 'AA13-0001',
+      brand_name: 'Renault',
+      model_name: 'Clio',
+      year: 2023,
+      ownership_type: isContent ? null : 'own_stock',
+      commission_earned_dzd: null,
+      views: isSales ? 0 : Math.round(1240 * scale),
+      contacts: isSales ? 0 : Math.round(62 * scale),
+      leads: isContent ? 0 : isSales ? 6 : Math.round(18 * scale),
+      conversion_rate: isSales ? 0 : 5.0,
+    },
+    {
+      vehicle_id: '2',
+      reference: 'AA13-0003',
+      brand_name: 'Peugeot',
+      model_name: '208',
+      year: 2022,
+      ownership_type: isContent ? null : 'consignment',
+      commission_earned_dzd: isFull ? 250_000 : null,
+      views: isSales ? 0 : Math.round(980 * scale),
+      contacts: isSales ? 0 : Math.round(44 * scale),
+      leads: isContent ? 0 : isSales ? 4 : Math.round(11 * scale),
+      conversion_rate: isSales ? 0 : 4.5,
+    },
+    {
+      vehicle_id: '3',
+      reference: 'AA13-0012',
+      brand_name: 'Mercedes-Benz',
+      model_name: 'GLC',
+      year: 2024,
+      ownership_type: isContent ? null : 'own_stock',
+      commission_earned_dzd: null,
+      views: isSales ? 0 : Math.round(865 * scale),
+      contacts: isSales ? 0 : Math.round(31 * scale),
+      leads: isContent ? 0 : isSales ? 2 : Math.round(9 * scale),
+      conversion_rate: isSales ? 0 : 3.6,
+    },
+  ]
 
   return {
     role,
+    ownership_filter: ownershipFilter,
     period: { start, end },
     kpis: {
       sessions,
@@ -409,6 +463,9 @@ export async function devAnalyticsReport(role: StaffRole, start: string, end: st
       test_drive_requests,
       leads_converted,
       declared_sales_dzd,
+      consignment_commissions_dzd,
+      consignment_commissions_settled_dzd,
+      consignment_commissions_pending_dzd,
       conversion_rate: isSales ? 0 : 4.2,
       avg_first_response_min: isContent ? null : isSales ? 28.5 : 34.2,
     },
@@ -422,54 +479,24 @@ export async function devAnalyticsReport(role: StaffRole, start: string, end: st
     forms_by_type: isContent
       ? []
       : [
-          { type: 'info', value: isSales ? 8 : Math.round(24 * scale) },
+          { type: 'info', value: isSales ? 8 : Math.round(24 * scale * originFactor) },
           { type: 'test_drive', value: test_drive_requests },
-          { type: 'purchase', value: isSales ? 4 : Math.round(13 * scale) },
-          { type: 'contact', value: isSales ? 1 : Math.round(8 * scale) },
+          { type: 'purchase', value: isSales ? 4 : Math.round(13 * scale * originFactor) },
+          { type: 'contact', value: isSales ? 1 : Math.round(8 * scale * originFactor) },
+          ...(ownershipFilter !== 'own_stock' ? [{ type: 'consignment_intake' as const, value: isSales ? 1 : Math.round(4 * scale) }] : []),
         ],
     leads_by_source: isContent
       ? []
       : [
-          { source: 'tiktok', value: isSales ? 8 : Math.round(31 * scale), converted: isSales ? 1 : 3 },
-          { source: 'instagram', value: isSales ? 4 : Math.round(15 * scale), converted: 1 },
-          { source: 'whatsapp', value: isSales ? 3 : Math.round(9 * scale), converted: 1 },
-          { source: 'facebook', value: isSales ? 2 : Math.round(5 * scale), converted: 0 },
-          { source: 'google', value: isSales ? 1 : Math.round(4 * scale), converted: 0 },
+          { source: 'tiktok', value: isSales ? 8 : Math.round(31 * scale * originFactor), converted: isSales ? 1 : 3 },
+          { source: 'instagram', value: isSales ? 4 : Math.round(15 * scale * originFactor), converted: 1 },
+          { source: 'whatsapp', value: isSales ? 3 : Math.round(9 * scale * originFactor), converted: 1 },
+          { source: 'facebook', value: isSales ? 2 : Math.round(5 * scale * originFactor), converted: 0 },
+          { source: 'google', value: isSales ? 1 : Math.round(4 * scale * originFactor), converted: 0 },
         ],
-    top_vehicles: [
-      {
-        vehicle_id: '1',
-        reference: 'AA13-0001',
-        brand_name: 'Renault',
-        model_name: 'Clio',
-        year: 2023,
-        views: isSales ? 0 : Math.round(1240 * scale),
-        contacts: isSales ? 0 : Math.round(62 * scale),
-        leads: isContent ? 0 : isSales ? 6 : Math.round(18 * scale),
-        conversion_rate: isSales ? 0 : 5.0,
-      },
-      {
-        vehicle_id: '2',
-        reference: 'AA13-0005',
-        brand_name: 'Hyundai',
-        model_name: 'Tucson',
-        year: 2022,
-        views: isSales ? 0 : Math.round(980 * scale),
-        contacts: isSales ? 0 : Math.round(44 * scale),
-        leads: isContent ? 0 : isSales ? 4 : Math.round(11 * scale),
-        conversion_rate: isSales ? 0 : 4.5,
-      },
-      {
-        vehicle_id: '3',
-        reference: 'AA13-0012',
-        brand_name: 'Mercedes-Benz',
-        model_name: 'GLC',
-        year: 2024,
-        views: isSales ? 0 : Math.round(865 * scale),
-        contacts: isSales ? 0 : Math.round(31 * scale),
-        leads: isContent ? 0 : isSales ? 2 : Math.round(9 * scale),
-        conversion_rate: isSales ? 0 : 3.6,
-      },
-    ],
+    top_vehicles:
+      ownershipFilter === 'all'
+        ? allTopVehicles
+        : allTopVehicles.filter((v) => v.ownership_type === ownershipFilter),
   }
 }

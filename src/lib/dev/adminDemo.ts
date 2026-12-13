@@ -2,7 +2,7 @@
 // so it never reaches the production bundle (`dist/`).
 import { computeDeclaredSalesDzd } from '@/lib/admin/salesMetrics'
 import type { AdminDashboardData } from '@/lib/data/adminDashboard'
-import type { LeadStatus, StaffRole } from '@/types/database'
+import type { LeadStatus, OwnershipFilter, StaffRole } from '@/types/database'
 
 const DEMO_LEADS_SAMPLE: { status: LeadStatus; final_price_dzd: number | null }[] = [
   { status: 'new', final_price_dzd: null },
@@ -29,9 +29,13 @@ function isoMonthOffset(monthsAgo: number): string {
   return d.toISOString().slice(0, 10)
 }
 
-export function buildDevDashboard(role: StaffRole): AdminDashboardData {
+export function buildDevDashboard(role: StaffRole, ownershipFilter: OwnershipFilter = 'all'): AdminDashboardData {
   const salesLeads = role === 'sales' ? DEMO_LEADS_SAMPLE.slice(0, 5) : DEMO_LEADS_SAMPLE
   const declared = computeDeclaredSalesDzd(salesLeads)
+  const declaredTotal =
+    ownershipFilter === 'consignment' ? Math.round(declared.totalDzd * 0.35) : ownershipFilter === 'own_stock' ? Math.round(declared.totalDzd * 0.65) : declared.totalDzd
+  const declaredCount =
+    ownershipFilter === 'consignment' ? 1 : ownershipFilter === 'own_stock' ? Math.max(1, declared.count - 1) : declared.count
 
   const viewsDaily = Array.from({ length: 30 }, (_, idx) => {
     const i = 29 - idx
@@ -61,19 +65,26 @@ export function buildDevDashboard(role: StaffRole): AdminDashboardData {
   const isContentOnly = role === 'content'
   const isSales = role === 'sales'
 
+  const isOwnerOrAdmin = role === 'owner' || role === 'admin'
+  const showConsignment = isOwnerOrAdmin && ownershipFilter !== 'own_stock'
+
   return {
     generated_at: new Date().toISOString(),
+    ownership_filter: ownershipFilter,
     kpi: {
-      vehicles_total: isContentOnly ? 0 : 12,
-      vehicles_available: isContentOnly ? 0 : 9,
-      vehicles_reserved: isContentOnly ? 0 : 2,
-      vehicles_sold_month: isContentOnly ? 0 : isSales ? 1 : 3,
+      vehicles_total: isContentOnly ? 0 : ownershipFilter === 'consignment' ? 2 : ownershipFilter === 'own_stock' ? 10 : 12,
+      vehicles_available: isContentOnly ? 0 : ownershipFilter === 'consignment' ? 1 : ownershipFilter === 'own_stock' ? 8 : 9,
+      vehicles_reserved: isContentOnly ? 0 : ownershipFilter === 'consignment' ? 0 : 2,
+      vehicles_sold_month: isContentOnly ? 0 : isSales ? 1 : ownershipFilter === 'consignment' ? 1 : 3,
       leads_new_today: isContentOnly ? 0 : isSales ? 2 : 5,
       leads_uncontacted: isContentOnly ? 0 : isSales ? 1 : 4,
       leads_follow_up_today: isContentOnly ? 0 : isSales ? 2 : 3,
-      leads_converted_month: isContentOnly ? 0 : declared.count,
-      declared_sales_dzd_month: isContentOnly ? 0 : declared.totalDzd,
-      declared_sales_count_month: isContentOnly ? 0 : declared.count,
+      leads_converted_month: isContentOnly ? 0 : declaredCount,
+      declared_sales_dzd_month: isContentOnly ? 0 : declaredTotal,
+      declared_sales_count_month: isContentOnly ? 0 : declaredCount,
+      consignment_commissions_dzd_month: showConsignment ? 510_000 : 0,
+      consignment_commissions_settled_dzd_month: showConsignment ? 260_000 : 0,
+      consignment_commissions_pending_dzd_month: showConsignment ? 250_000 : 0,
       vehicle_views_7d: isSales ? 0 : 4820,
     },
     views_daily: viewsDaily,

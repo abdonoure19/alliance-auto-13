@@ -14,7 +14,7 @@ import {
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 
 import {
@@ -38,6 +38,7 @@ import { useAdminAuth } from '@/contexts/AdminAuthContext'
 import {
   addLeadNote,
   assignLead,
+  convertIntakeToVehicle,
   fetchCrmStaff,
   fetchLeadDetail,
   scheduleAppointment,
@@ -81,7 +82,8 @@ function quickFollowUpIso(kind: 'tomorrow' | 'plus3' | 'saturday'): string {
 
 export default function AdminLeadDetailPage() {
   const { id } = useParams()
-  const { t } = useTranslation('admin')
+  const navigate = useNavigate()
+  const { t } = useTranslation(['admin', 'common'])
   const qc = useQueryClient()
   const { role, user, language, can } = useAdminAuth()
 
@@ -172,6 +174,16 @@ export default function AdminLeadDetailPage() {
       setScheduleOpen(false)
       invalidateAll()
       toast.success(t('crm.toasts.apptScheduled'))
+    },
+    onError: () => toast.error(t('crm.toasts.actionFailed')),
+  })
+
+  const convertIntakeMut = useMutation({
+    mutationFn: () => convertIntakeToVehicle(role!, user!.id, id!),
+    onSuccess: (res) => {
+      invalidateAll()
+      toast.success(t('crm.detail.intakeConverted', { ref: res.reference }))
+      navigate(`/admin/vehicules/${res.vehicle_id}`)
     },
     onError: () => toast.error(t('crm.toasts.actionFailed')),
   })
@@ -418,6 +430,88 @@ export default function AdminLeadDetailPage() {
                   </Link>
                 </Button>
               </div>
+            </section>
+          )}
+
+          {/* Consignment Intake Vehicle Card */}
+          {lead.type === 'consignment_intake' && lead.intake_vehicle && (
+            <section className={cardClass}>
+              <div className="flex flex-wrap items-center justify-between gap-sm">
+                <h3 className="font-headline text-headline-sm-mobile text-navy-900 dark:text-white">
+                  {t('crm.detail.intakeTitle')}
+                </h3>
+                <Badge variant="new">{t('crm.types.consignment_intake')}</Badge>
+              </div>
+
+              <div className="grid grid-cols-2 gap-sm rounded-sm bg-graphite-100 p-md font-label text-label-md dark:bg-navy-950 sm:grid-cols-3">
+                <div>
+                  <span className="block text-label-sm text-graphite-500 dark:text-silver-300">{t('crm.detail.intakeBrandModel')}</span>
+                  <span className="font-semibold text-navy-900 dark:text-white">
+                    <bdi>
+                      {[lead.intake_vehicle.brand_name, lead.intake_vehicle.model_name, lead.intake_vehicle.version]
+                        .filter(Boolean)
+                        .join(' ')}
+                    </bdi>
+                  </span>
+                </div>
+                {lead.intake_vehicle.year != null && (
+                  <div>
+                    <span className="block text-label-sm text-graphite-500 dark:text-silver-300">{t('crm.detail.intakeYear')}</span>
+                    <span className="font-semibold text-navy-900 tabular-nums dark:text-white">
+                      <bdi className="num">{lead.intake_vehicle.year}</bdi>
+                    </span>
+                  </div>
+                )}
+                {lead.intake_vehicle.mileage_km != null && (
+                  <div>
+                    <span className="block text-label-sm text-graphite-500 dark:text-silver-300">{t('crm.detail.intakeMileage')}</span>
+                    <span className="font-semibold text-navy-900 tabular-nums dark:text-white">
+                      <bdi className="num">{formatNumber(lead.intake_vehicle.mileage_km)}</bdi> km
+                    </span>
+                  </div>
+                )}
+                {lead.intake_vehicle.fuel && (
+                  <div>
+                    <span className="block text-label-sm text-graphite-500 dark:text-silver-300">{t('crm.detail.intakeFuel')}</span>
+                    <span className="font-semibold text-navy-900 dark:text-white">
+                      {t(`common:enums.fuel.${lead.intake_vehicle.fuel}`)}
+                    </span>
+                  </div>
+                )}
+                {lead.intake_vehicle.transmission && (
+                  <div>
+                    <span className="block text-label-sm text-graphite-500 dark:text-silver-300">{t('crm.detail.intakeTransmission')}</span>
+                    <span className="font-semibold text-navy-900 dark:text-white">
+                      {t(`common:enums.transmission.${lead.intake_vehicle.transmission}`)}
+                    </span>
+                  </div>
+                )}
+                {lead.intake_vehicle.desired_net_price_dzd != null && (
+                  <div>
+                    <span className="block text-label-sm text-graphite-500 dark:text-silver-300">{t('crm.detail.intakeDesiredPrice')}</span>
+                    <span className="font-semibold text-blue-600 tabular-nums dark:text-blue-300">
+                      <bdi className="num">{formatNumber(lead.intake_vehicle.desired_net_price_dzd)}</bdi>{' '}
+                      {language === 'ar' ? 'دج' : 'DA'} (
+                      <bdi className="num">{formatNumber(toMillions(lead.intake_vehicle.desired_net_price_dzd))}</bdi>{' '}
+                      {millionsLabel[language]})
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              {can('vehicles:create') && !lead.vehicle_id && (
+                <div className="flex justify-end">
+                  <Button
+                    type="button"
+                    disabled={convertIntakeMut.isPending}
+                    onClick={() => convertIntakeMut.mutate()}
+                    className="h-12"
+                  >
+                    <Car className="size-4" aria-hidden="true" />
+                    <span>{t('crm.detail.convertIntakeBtn')}</span>
+                  </Button>
+                </div>
+              )}
             </section>
           )}
 

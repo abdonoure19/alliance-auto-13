@@ -106,6 +106,9 @@ export function PublicHeader() {
           <NavLink to={lp('/marques')} className={navLink}>
             {t('nav.brands')}
           </NavLink>
+          <NavLink to={lp('/vendre')} className={navLink}>
+            {t('nav.sellVehicle')}
+          </NavLink>
           <NavLink to={lp('/a-propos')} className={navLink}>
             {t('nav.about')}
           </NavLink>

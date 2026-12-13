@@ -21,6 +21,19 @@ export async function simulateSubmitLead(body: Record<string, unknown>): Promise
     if (check !== 'ok') throw new LeadSubmitError(check)
   }
   const reference = `D-SIM${String(++counter).padStart(3, '0')}`
+  if (lead.type === 'consignment_intake' && lead.intake_vehicle) {
+    const { devAddIntakeLead } = await import('./adminLeadsStore')
+    await devAddIntakeLead({
+      reference,
+      full_name: lead.full_name,
+      phone: lead.phone,
+      wilaya_code: lead.wilaya_code,
+      message: lead.message,
+      language: lead.language,
+      source: 'direct',
+      intake_vehicle: lead.intake_vehicle,
+    })
+  }
   console.info('[submit-lead · simulation] nothing sent', { reference, type: lead.type, source: body.src ?? 'direct' })
   return { reference, simulated: true }
 }

@@ -22,6 +22,7 @@ const STATIC_PUBLIC_PATHS = [
   '/neufs',
   '/occasions',
   '/marques',
+  '/vendre',
   '/a-propos',
   '/contact',
   '/faq',

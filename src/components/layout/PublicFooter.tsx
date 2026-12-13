@@ -49,6 +49,7 @@ export function PublicFooter() {
           <Link to={lp('/neufs')} className={linkClass}>{t('nav.new')}</Link>
           <Link to={lp('/occasions')} className={linkClass}>{t('nav.used')}</Link>
           <Link to={lp('/marques')} className={linkClass}>{t('nav.brands')}</Link>
+          <Link to={lp('/vendre')} className={linkClass}>{t('nav.sellVehicle')}</Link>
         </div>
 
         <div className="flex flex-col gap-sm lg:col-span-2">

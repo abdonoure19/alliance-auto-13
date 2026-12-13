@@ -33,7 +33,7 @@ import {
 import { formatDzPhone, telHref } from '@/lib/phone'
 import { formatNumber } from '@/lib/price'
 import { cn } from '@/lib/utils'
-import type { AdminLeadSummaryRow, AppointmentStatus, LeadSource, LeadStatus } from '@/types/database'
+import type { AdminLeadSummaryRow, AppointmentStatus, LeadSource, LeadStatus, LeadType } from '@/types/database'
 
 const selectClass =
   'h-11 rounded-sm border border-silver-300 bg-white px-sm font-label text-body-md text-navy-900 focus-visible:border-blue-600 focus-visible:outline-none dark:border-navy-800 dark:bg-navy-900 dark:text-white'
@@ -52,7 +52,9 @@ function LeadCard({
   const { t } = useTranslation('admin')
   const { language } = useAdminAuth()
 
-  const vehicleLabel = [lead.vehicle_brand, lead.vehicle_model, lead.vehicle_year].filter(Boolean).join(' ')
+  const vehicleLabel =
+    [lead.vehicle_brand, lead.vehicle_model, lead.vehicle_year].filter(Boolean).join(' ') ||
+    [lead.intake_vehicle?.brand_name, lead.intake_vehicle?.model_name, lead.intake_vehicle?.year].filter(Boolean).join(' ')
   const overdue = isFollowUpOverdue(lead.follow_up_at, lead.status)
   const dueToday = isFollowUpDueOrOverdue(lead.follow_up_at, lead.status)
   const waUrl = buildCustomerWhatsappUrl({
@@ -73,8 +75,8 @@ function LeadCard({
         overdue ? 'border-danger/60' : 'border-silver-300/50 dark:border-navy-800',
       )}
     >
-      <div className="flex items-start justify-between gap-xs">
-        <div className="min-w-0">
+      <div className="flex flex-wrap items-start justify-between gap-xs">
+        <div className="min-w-0 flex-1">
           <Link
             to={`/admin/demandes/${lead.id}`}
             className="block truncate font-headline text-headline-sm-mobile text-navy-900 hover:text-blue-600 dark:text-white dark:hover:text-blue-300"
@@ -85,7 +87,16 @@ function LeadCard({
             <span className="num">{lead.reference}</span> · {t(`crm.types.${lead.type}`)}
           </p>
         </div>
-        <Badge variant="neutral">{t(`sources.${lead.source}`)}</Badge>
+        <div className="flex w-full flex-wrap items-center justify-start gap-xs">
+          {lead.type === 'consignment_intake' && (
+            <Badge variant="new" className="max-w-full truncate">
+              {t('crm.types.consignment_intake')}
+            </Badge>
+          )}
+          <Badge variant="neutral" className="max-w-full truncate">
+            {t(`sources.${lead.source}`)}
+          </Badge>
+        </div>
       </div>
 
       {vehicleLabel && (
@@ -159,6 +170,7 @@ export default function AdminLeadsPage() {
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<'all' | LeadStatus>('all')
   const [sourceFilter, setSourceFilter] = useState<'all' | LeadSource>('all')
+  const [typeFilter, setTypeFilter] = useState<'all' | LeadType>('all')
   const [vehicleFilter, setVehicleFilter] = useState('all')
   const [assignedFilter, setAssignedFilter] = useState('all')
   const [dateFrom, setDateFrom] = useState('')
@@ -252,6 +264,7 @@ export default function AdminLeadsPage() {
     return allLeads.filter((l) => {
       if (statusFilter !== 'all' && l.status !== statusFilter) return false
       if (sourceFilter !== 'all' && l.source !== sourceFilter) return false
+      if (typeFilter !== 'all' && l.type !== typeFilter) return false
       if (vehicleFilter !== 'all' && l.vehicle_id !== vehicleFilter) return false
       if (assignedFilter === 'unassigned' && l.assigned_to !== null) return false
       if (assignedFilter !== 'all' && assignedFilter !== 'unassigned' && l.assigned_to !== assignedFilter) return false
@@ -260,11 +273,18 @@ export default function AdminLeadsPage() {
       if (fromMs != null && createdMs < fromMs) return false
       if (toMs != null && createdMs > toMs) return false
       if (!q) return true
-      return [l.customer_name, l.customer_phone, l.reference, l.vehicle_reference, l.vehicle_brand, l.vehicle_model].some((v) =>
-        (v ?? '').toLowerCase().includes(q),
-      )
+      return [
+        l.customer_name,
+        l.customer_phone,
+        l.reference,
+        l.vehicle_reference,
+        l.vehicle_brand,
+        l.vehicle_model,
+        l.intake_vehicle?.brand_name,
+        l.intake_vehicle?.model_name,
+      ].some((v) => (v ?? '').toLowerCase().includes(q))
     })
-  }, [allLeads, assignedFilter, dateFrom, dateTo, followUpOnly, search, sourceFilter, statusFilter, vehicleFilter])
+  }, [allLeads, assignedFilter, dateFrom, dateTo, followUpOnly, search, sourceFilter, statusFilter, typeFilter, vehicleFilter])
 
   const filteredAppts = useMemo(() => {
     const q = search.trim().toLowerCase()
@@ -413,7 +433,7 @@ export default function AdminLeadsPage() {
             )}
           </div>
 
-          <div className="grid grid-cols-1 gap-xs sm:grid-cols-2 lg:grid-cols-6">
+          <div className="grid grid-cols-1 gap-xs sm:grid-cols-2 lg:grid-cols-7">
             {activeTab === 'leads' && (
               <>
                 <select
@@ -426,6 +446,22 @@ export default function AdminLeadsPage() {
                   {LEAD_STATUSES.map((st) => (
                     <option key={st} value={st}>
                       {t(`crm.status.${st}`)}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  value={typeFilter}
+                  onChange={(e) => setTypeFilter(e.target.value as 'all' | LeadType)}
+                  aria-label={t('crm.filters.type')}
+                  className={cn(selectClass, 'min-w-0')}
+                >
+                  <option value="all">{t('crm.filters.allTypes')}</option>
+                  {(
+                    ['consignment_intake', 'info', 'test_drive', 'purchase', 'contact', 'notify', 'whatsapp_click', 'phone_click'] as LeadType[]
+                  ).map((tp) => (
+                    <option key={tp} value={tp}>
+                      {t(`crm.types.${tp}`)}
                     </option>
                   ))}
                 </select>

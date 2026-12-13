@@ -1,7 +1,15 @@
 // DEV ONLY — stateful in-memory store for /admin/vehicules when Supabase is not configured.
 // Loaded dynamically via `import.meta.env.DEV && !isSupabaseConfigured`; never bundled in `dist/`.
-import type { AdminVehicleDetail, AdminVehicleFormOptions, AdminVehicleInput, LeadPickItem } from '@/lib/data/adminVehicles'
+import { computeConsignmentCommission, computeConsignmentFloorPrice } from '@/lib/consignment'
+import type {
+  AdminVehicleDetail,
+  AdminVehicleFormOptions,
+  AdminVehicleInput,
+  LeadPickItem,
+  SellerCustomerOption,
+} from '@/lib/data/adminVehicles'
 import type { BrandLite, ModelLite, VehicleDetail, VehicleImage, VehicleVideo } from '@/lib/data/types'
+import { normalizeDzPhone } from '@/lib/phone'
 import type { AdminVehicleSummaryRow, BodyType, VehicleRow, VehicleStatus } from '@/types/database'
 
 import {
@@ -28,12 +36,18 @@ interface StoreState {
   brands: BrandLite[]
   models: ModelLite[]
   vehicles: VehicleRow[]
+  sellers: SellerCustomerOption[]
   images: (VehicleImage & { vehicle_id: string })[]
   videos: (VehicleVideo & { vehicle_id: string })[]
   featuresByVehicle: Map<string, string[]>
   nextRefNumber: number
   statsByVehicle: Map<string, { views: number; leads: number }>
 }
+
+const DEFAULT_DEV_SELLERS: SellerCustomerOption[] = [
+  { id: '00000000-0000-4000-8000-000000007001', full_name: 'Hichem Taleb', phone: '+213551223344', wilaya_code: '13' },
+  { id: '00000000-0000-4000-8000-000000007002', full_name: 'Riad Mansouri', phone: '+213662556677', wilaya_code: '16' },
+]
 
 let state: StoreState | null = null
 const DEV_VEHICLES_SESSION_KEY = 'aa13_dev_vehicles_store_v1'
@@ -60,11 +74,31 @@ function getState(): StoreState {
   if (state) return state
   const now = Date.now()
   const DAY = 86_400_000
-  const vehicles: VehicleRow[] = DEMO_VEHICLES.map((v) => {
+  const vehicles: VehicleRow[] = DEMO_VEHICLES.map((v, idx) => {
     const { published_minutes_ago, sold_days_ago, ...rest } = v
     const ts = new Date(now - published_minutes_ago * 60_000).toISOString()
+    const isConsignmentActive = idx === 2
+    const isConsignmentSoldUnsettled = v.status === 'sold'
     return {
       ...rest,
+      ownership_type: isConsignmentActive || isConsignmentSoldUnsettled ? 'consignment' : 'own_stock',
+      seller_customer_id: isConsignmentActive
+        ? DEFAULT_DEV_SELLERS[0].id
+        : isConsignmentSoldUnsettled
+          ? DEFAULT_DEV_SELLERS[1].id
+          : null,
+      mandate_status: isConsignmentActive || isConsignmentSoldUnsettled ? 'active' : null,
+      mandate_expires_at: isConsignmentActive
+        ? new Date(now + 45 * DAY).toISOString()
+        : isConsignmentSoldUnsettled
+          ? new Date(now + 10 * DAY).toISOString()
+          : null,
+      seller_net_price_dzd: isConsignmentActive ? 5_200_000 : isConsignmentSoldUnsettled ? 6_200_000 : null,
+      commission_type: isConsignmentActive ? 'percentage' : isConsignmentSoldUnsettled ? 'fixed' : null,
+      commission_value: isConsignmentActive ? 4 : isConsignmentSoldUnsettled ? 250_000 : null,
+      marketing_fee_dzd: isConsignmentActive ? 25_000 : 0,
+      commission_earned_dzd: isConsignmentSoldUnsettled ? 250_000 : null,
+      seller_settled_at: null,
       created_by: null,
       published_at: ts,
       sold_at: sold_days_ago != null ? new Date(now - sold_days_ago * DAY).toISOString() : null,
@@ -116,6 +150,7 @@ function getState(): StoreState {
     brands: [...DEMO_BRANDS],
     models: [...DEMO_MODELS],
     vehicles: restoredVehicles,
+    sellers: [...DEFAULT_DEV_SELLERS],
     images: restoredImages,
     videos: restoredVideos,
     featuresByVehicle: restoredFeatures,
@@ -128,9 +163,11 @@ function getState(): StoreState {
 function toSummary(s: StoreState, v: VehicleRow): AdminVehicleSummaryRow {
   const b = s.brands.find((x) => x.id === v.brand_id)
   const m = s.models.find((x) => x.id === v.model_id)
+  const seller = v.seller_customer_id ? s.sellers.find((x) => x.id === v.seller_customer_id) : undefined
   const imgs = s.images.filter((i) => i.vehicle_id === v.id).sort((a, b) => a.sort_order - b.sort_order)
   const cover = imgs.find((i) => i.is_cover) ?? imgs[0]
   const stats = s.statsByVehicle.get(v.id) ?? { views: 0, leads: 0 }
+  const isConsignment = v.ownership_type === 'consignment'
   return {
     id: v.id,
     reference: v.reference,
@@ -160,6 +197,21 @@ function toSummary(s: StoreState, v: VehicleRow): AdminVehicleSummaryRow {
     image_count: imgs.length,
     views_count: stats.views,
     leads_count: stats.leads,
+    ownership_type: v.ownership_type,
+    mandate_status: v.mandate_status,
+    mandate_expires_at: v.mandate_expires_at,
+    floor_price_dzd: isConsignment
+      ? computeConsignmentFloorPrice(v.seller_net_price_dzd, v.commission_type, v.commission_value, v.marketing_fee_dzd)
+      : null,
+    seller_customer_id: v.seller_customer_id,
+    seller_name: seller?.full_name ?? null,
+    seller_phone: seller?.phone ?? null,
+    seller_net_price_dzd: v.seller_net_price_dzd,
+    commission_type: v.commission_type,
+    commission_value: v.commission_value,
+    marketing_fee_dzd: v.marketing_fee_dzd,
+    commission_earned_dzd: v.commission_earned_dzd,
+    seller_settled_at: v.seller_settled_at,
   }
 }
 
@@ -241,6 +293,7 @@ export async function devGetVehicle(id: string): Promise<AdminVehicleDetail | nu
   if (!v) return null
   const brand = s.brands.find((b) => b.id === v.brand_id)
   const model = s.models.find((m) => m.id === v.model_id) ?? null
+  const seller = v.seller_customer_id ? s.sellers.find((x) => x.id === v.seller_customer_id) : undefined
   return {
     vehicle: v,
     brandName: brand?.name ?? '',
@@ -248,6 +301,12 @@ export async function devGetVehicle(id: string): Promise<AdminVehicleDetail | nu
     brandOrigin: brand?.origin ?? 'other',
     modelName: model?.name ?? null,
     modelSlug: model?.slug ?? null,
+    sellerName: seller?.full_name ?? null,
+    sellerPhone: seller?.phone ?? null,
+    floorPriceDzd:
+      v.ownership_type === 'consignment'
+        ? computeConsignmentFloorPrice(v.seller_net_price_dzd, v.commission_type, v.commission_value, v.marketing_fee_dzd)
+        : null,
     images: s.images
       .filter((i) => i.vehicle_id === id)
       .sort((a, b) => a.sort_order - b.sort_order)
@@ -310,6 +369,16 @@ export async function devSaveVehicleDraft(id: string | null, input: AdminVehicle
       description_fr: input.description_fr ?? null,
       description_ar: input.description_ar ?? null,
       inspection_points: input.inspection_points ?? [],
+      ownership_type: input.ownership_type ?? 'own_stock',
+      seller_customer_id: input.ownership_type === 'consignment' ? (input.seller_customer_id ?? null) : null,
+      mandate_status: input.ownership_type === 'consignment' ? (input.mandate_status ?? 'active') : null,
+      mandate_expires_at: input.ownership_type === 'consignment' ? (input.mandate_expires_at ?? null) : null,
+      seller_net_price_dzd: input.ownership_type === 'consignment' ? (input.seller_net_price_dzd ?? null) : null,
+      commission_type: input.ownership_type === 'consignment' ? (input.commission_type ?? 'percentage') : null,
+      commission_value: input.ownership_type === 'consignment' ? (input.commission_value ?? null) : null,
+      marketing_fee_dzd: input.ownership_type === 'consignment' ? (input.marketing_fee_dzd ?? 0) : 0,
+      commission_earned_dzd: null,
+      seller_settled_at: null,
       published_at: input.status && input.status !== 'draft' ? now : null,
       sold_at: input.status === 'sold' ? now : null,
       archived_at: null,
@@ -333,9 +402,19 @@ export async function devSaveVehicleDraft(id: string | null, input: AdminVehicle
       ? slugify([brand?.name, model?.name, input.version, input.year, prev.reference].filter(Boolean).join(' '))
       : prev.slug
 
+  const nextOwnership = input.ownership_type ?? prev.ownership_type
   const updated: VehicleRow = {
     ...prev,
     ...input,
+    ownership_type: nextOwnership,
+    mandate_status: nextOwnership === 'consignment' ? (input.mandate_status ?? prev.mandate_status ?? 'active') : null,
+    seller_customer_id: nextOwnership === 'consignment' ? (input.seller_customer_id ?? prev.seller_customer_id) : null,
+    seller_net_price_dzd: nextOwnership === 'consignment' ? (input.seller_net_price_dzd ?? prev.seller_net_price_dzd) : null,
+    commission_type: nextOwnership === 'consignment' ? (input.commission_type ?? prev.commission_type) : null,
+    commission_value: nextOwnership === 'consignment' ? (input.commission_value ?? prev.commission_value) : null,
+    marketing_fee_dzd: nextOwnership === 'consignment' ? (input.marketing_fee_dzd ?? prev.marketing_fee_dzd ?? 0) : 0,
+    seller_settled_at: nextOwnership === 'consignment' ? prev.seller_settled_at : null,
+    commission_earned_dzd: nextOwnership === 'consignment' ? prev.commission_earned_dzd : null,
     slug: nextSlug,
     published_at: prev.published_at ?? (nextStatus !== 'draft' && nextStatus !== 'archived' ? now : null),
     sold_at: nextStatus === 'sold' ? prev.sold_at ?? now : null,
@@ -360,9 +439,90 @@ export async function devChangeStatus(ids: string[], status: VehicleStatus): Pro
       v.published_at ??= now
     }
     v.sold_at = status === 'sold' ? v.sold_at ?? now : null
+    if (status === 'sold' && v.ownership_type === 'consignment') {
+      v.commission_earned_dzd = computeConsignmentCommission(
+        v.price_dzd,
+        v.seller_net_price_dzd,
+        v.commission_type,
+        v.commission_value,
+      )
+      if (!v.seller_settled_at) v.mandate_status = 'active'
+    } else if (status !== 'sold' && v.ownership_type === 'consignment' && !v.seller_settled_at) {
+      v.commission_earned_dzd = null
+    }
     v.archived_at = status === 'archived' ? v.archived_at ?? now : null
   }
   persistState(s)
+}
+
+export async function devMarkVehicleSold(
+  vehicleId: string,
+  _leadId: string | null,
+  finalPriceDzd: number | null,
+): Promise<void> {
+  const s = getState()
+  const v = s.vehicles.find((x) => x.id === vehicleId)
+  if (!v) throw new Error('not_found')
+  const now = new Date().toISOString()
+  v.status = 'sold'
+  v.published_at ??= now
+  v.sold_at ??= now
+  v.updated_at = now
+  if (v.ownership_type === 'consignment') {
+    const salePrice = finalPriceDzd ?? v.price_dzd ?? 0
+    v.commission_earned_dzd = computeConsignmentCommission(
+      salePrice,
+      v.seller_net_price_dzd,
+      v.commission_type,
+      v.commission_value,
+    )
+    if (!v.seller_settled_at) v.mandate_status = 'active'
+  }
+  persistState(s)
+}
+
+export async function devSettleConsignment(vehicleId: string, finalCommissionDzd: number | null): Promise<void> {
+  const s = getState()
+  const v = s.vehicles.find((x) => x.id === vehicleId)
+  if (!v) throw new Error('not_found')
+  if (v.ownership_type !== 'consignment' || v.status !== 'sold') throw new Error('invalid_consignment_state')
+  const now = new Date().toISOString()
+  v.commission_earned_dzd =
+    finalCommissionDzd ??
+    v.commission_earned_dzd ??
+    computeConsignmentCommission(v.price_dzd, v.seller_net_price_dzd, v.commission_type, v.commission_value)
+  v.seller_settled_at = now
+  v.mandate_status = 'settled'
+  v.updated_at = now
+  persistState(s)
+}
+
+export async function devListSellerCustomers(): Promise<SellerCustomerOption[]> {
+  return [...getState().sellers]
+}
+
+export async function devUpsertSellerCustomer(input: {
+  full_name: string
+  phone: string
+  wilaya_code?: string | null
+}): Promise<SellerCustomerOption> {
+  const s = getState()
+  const phone = normalizeDzPhone(input.phone)
+  if (!phone) throw new Error('invalid_phone')
+  const existing = s.sellers.find((x) => x.phone === phone)
+  if (existing) {
+    existing.full_name = input.full_name.trim()
+    existing.wilaya_code = input.wilaya_code ?? existing.wilaya_code
+    return { ...existing }
+  }
+  const created: SellerCustomerOption = {
+    id: crypto.randomUUID(),
+    full_name: input.full_name.trim(),
+    phone,
+    wilaya_code: input.wilaya_code ?? null,
+  }
+  s.sellers.push(created)
+  return { ...created }
 }
 
 export async function devUpdatePriceAndStatus(id: string, priceDzd: number | null, priceType: VehicleRow['price_type'], status: VehicleStatus) {

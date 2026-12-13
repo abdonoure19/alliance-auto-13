@@ -100,6 +100,7 @@ export async function handleSubmitLead(req: Request, deps: SubmitLeadDeps): Prom
               message: lead.message ?? null,
               preferred_date: lead.preferred_date ?? null,
               preferred_slot: lead.preferred_slot ?? null,
+              intake_vehicle: lead.intake_vehicle ?? null,
             }
           : {}),
       },

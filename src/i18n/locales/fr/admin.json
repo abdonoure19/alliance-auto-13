@@ -79,6 +79,9 @@
       "pending": "En attente",
       "soldMonth": "Vendus ce mois",
       "declaredSales": "Ventes déclarées",
+      "consignmentCommissions": "Commissions dépôt-vente",
+      "settledShort": "encaissées",
+      "pendingShort": "à solder",
       "newLeadsToday": "Nouvelles demandes aujourd'hui",
       "uncontacted": "non contactées",
       "followUpToday": "À relancer aujourd'hui",
@@ -163,11 +166,57 @@
       "editPriceStatus": "Prix / Statut",
       "reserve": "Réserver",
       "markSold": "Vendu",
+      "settleMandate": "Solder le mandat",
       "duplicate": "Dupliquer",
       "unpublish": "Dépublier",
       "preview": "Aperçu",
       "archive": "Archiver",
       "more": "Plus d'actions"
+    },
+    "originFilter": {
+      "all": "Toutes origines",
+      "own_stock": "Stock showroom",
+      "active_mandates": "Mandats actifs",
+      "unsettled_commissions": "Commissions à solder"
+    },
+    "mandate": {
+      "badge": "Mandat",
+      "toSettleBadge": "À solder",
+      "expiredBadge": "Mandat expiré",
+      "settledBadge": "Mandat soldé",
+      "originTitle": "Origine du véhicule",
+      "ownStock": "Stock showroom",
+      "consignment": "Voiture client (Mandat)",
+      "sellerTitle": "Propriétaire vendeur",
+      "sellerSelect": "Sélectionner un propriétaire existant",
+      "sellerNewToggle": "Nouveau propriétaire",
+      "sellerExistingToggle": "Choisir existant",
+      "sellerName": "Nom du propriétaire",
+      "sellerPhone": "Téléphone du propriétaire (+213)",
+      "sellerAddBtn": "Enregistrer le propriétaire",
+      "sellerRequired": "Sélectionnez ou enregistrez le propriétaire vendeur.",
+      "expiresLabel": "Expiration du mandat",
+      "preset30d": "30 jours",
+      "preset60d": "60 jours",
+      "preset90d": "90 jours",
+      "netPriceLabel": "Prix net souhaité par le propriétaire (DA)",
+      "commissionMode": "Mode de commission",
+      "commissionTypes": {
+        "percentage": "Pourcentage (%)",
+        "fixed": "Forfait fixe (DA)",
+        "margin": "Marge au-dessus du net"
+      },
+      "commissionValuePct": "Taux de commission (%)",
+      "commissionValueFixed": "Commission forfaitaire (DA)",
+      "commissionValueMargin": "Marge cible souhaitée (DA)",
+      "marketingFeeLabel": "Frais vidéo / sponsoring (DA)",
+      "summaryTitle": "Simulation en direct du mandat",
+      "summaryNet": "Prix net propriétaire",
+      "summaryCommission": "Commission estimée ALLIANCE AUTO 13",
+      "summaryFee": "Frais vidéo / sponsoring",
+      "summarySuggested": "Prix public suggéré",
+      "applySuggested": "Appliquer au prix public",
+      "floorPriceLabel": "Prix plancher mandat"
     },
     "bulk": {
       "selectAll": "Tout sélectionner",
@@ -284,7 +333,10 @@
       "mileage": "Indiquez le kilométrage (obligatoire en occasion)",
       "fuel": "Choisissez le carburant",
       "transmission": "Choisissez la boîte de vitesses",
-      "price": "Saisissez le prix en DA (ou choisissez Prix sur demande)"
+      "price": "Saisissez le prix en DA (ou choisissez Prix sur demande)",
+      "seller": "Sélectionnez ou ajoutez le propriétaire vendeur du mandat",
+      "sellerNetPrice": "Saisissez le prix net souhaité par le propriétaire (> 0 DA)",
+      "commissionType": "Choisissez le mode de commission du mandat"
     },
     "dialogs": {
       "soldTitle": "Marquer comme vendu",
@@ -292,6 +344,14 @@
       "noLinkedLead": "Aucune demande liée",
       "finalPrice": "Prix final de vente en DA (optionnel)",
       "confirmSold": "Confirmer la vente",
+      "consignmentCommissionEarned": "Commission encaissée estimée",
+      "consignmentSellerPayout": "Net à reverser au propriétaire",
+      "settleTitle": "Solder le mandat de dépôt-vente",
+      "settleSalePrice": "Prix de vente final",
+      "settleNetSeller": "Net propriétaire",
+      "settleFee": "Frais vidéo / sponsoring",
+      "settleCommissionInput": "Commission finale encaissée (DA)",
+      "settleConfirm": "Confirmer le règlement",
       "salesEditTitle": "Modifier le prix et le statut",
       "archiveTitle": "Archiver {{count}} véhicule(s) ?",
       "archiveBody": "Les véhicules archivés sont retirés du site public immédiatement."
@@ -303,6 +363,7 @@
     },
     "toasts": {
       "statusUpdated": "Statut mis à jour.",
+      "settled": "Mandat soldé et règlement enregistré.",
       "duplicated": "Véhicule dupliqué en brouillon.",
       "modelAdded": "Modèle ajouté.",
       "published": "Véhicule publié en ligne.",
@@ -339,7 +400,8 @@
       "contact": "Contact",
       "notify": "Alerte disponibilité",
       "whatsapp_click": "Clic WhatsApp",
-      "phone_click": "Clic Appel"
+      "phone_click": "Clic Appel",
+      "consignment_intake": "Dépôt-vente"
     },
     "lostReasons": {
       "price": "Prix trop élevé",
@@ -369,6 +431,8 @@
       "allStatuses": "Tous les statuts",
       "source": "Source",
       "allSources": "Toutes les sources",
+      "type": "Type",
+      "allTypes": "Tous les types",
       "vehicle": "Véhicule",
       "allVehicles": "Tous les véhicules",
       "assignedTo": "Assigné à",
@@ -406,7 +470,16 @@
       "controlsTitle": "Suivi commercial",
       "followUpLabel": "Date de relance",
       "historyTitle": "Historique du client",
-      "historyEmpty": "Aucune autre demande pour ce client."
+      "historyEmpty": "Aucune autre demande pour ce client.",
+      "intakeTitle": "Véhicule proposé en dépôt-vente",
+      "intakeBrandModel": "Véhicule",
+      "intakeYear": "Année",
+      "intakeMileage": "Kilométrage",
+      "intakeFuel": "Carburant",
+      "intakeTransmission": "Boîte",
+      "intakeDesiredPrice": "Prix net souhaité",
+      "convertIntakeBtn": "Créer la fiche véhicule (Brouillon)",
+      "intakeConverted": "Fiche brouillon créée : {{ref}}"
     },
     "timeline": {
       "staff": "Équipe",
@@ -570,7 +643,13 @@
       "leadsTotal": "Demandes reçues",
       "testDrives": "Demandes d'essai",
       "avgResponse": "Temps moyen 1re réponse",
-      "convertedLeads": "Demandes converties"
+      "convertedLeads": "Demandes converties",
+      "consignmentCommissions": "Commissions dépôt-vente"
+    },
+    "originFilter": {
+      "all": "Toutes origines",
+      "own_stock": "Stock showroom",
+      "consignment": "Dépôt-vente"
     },
     "funnel": {
       "title": "Entonnoir de conversion",
@@ -585,7 +664,9 @@
     },
     "table": {
       "contacts": "Contacts",
-      "rate": "Taux"
+      "rate": "Taux",
+      "origin": "Origine",
+      "commission": "Commission"
     }
   },
   "settings": {

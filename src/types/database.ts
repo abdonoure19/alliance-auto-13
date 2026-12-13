@@ -30,9 +30,36 @@ export type VehicleCondition = 'new' | 'used'
 export type VehicleOrigin = 'local' | 'import' | 'other'
 export type PriceType = 'fixed' | 'negotiable' | 'on_request'
 export type VehicleStatus = 'draft' | 'available' | 'reserved' | 'sold' | 'archived'
+export type OwnershipType = 'own_stock' | 'consignment'
+export type OwnershipFilter = 'all' | OwnershipType
+export type MandateStatus = 'active' | 'expired' | 'withdrawn' | 'settled'
+export type CommissionType = 'percentage' | 'fixed' | 'margin'
 export type FeatureCategory = 'safety' | 'comfort' | 'multimedia' | 'exterior'
 export type VideoKind = 'upload' | 'tiktok' | 'youtube'
-export type LeadType = 'info' | 'test_drive' | 'purchase' | 'contact' | 'notify' | 'whatsapp_click' | 'phone_click'
+export type LeadType =
+  | 'info'
+  | 'test_drive'
+  | 'purchase'
+  | 'contact'
+  | 'notify'
+  | 'whatsapp_click'
+  | 'phone_click'
+  | 'consignment_intake'
+
+export type IntakeVehicleInfo = {
+  brand_id?: string | null
+  brand_name?: string | null
+  model_id?: string | null
+  model_name?: string | null
+  version?: string | null
+  year?: number | null
+  mileage_km?: number | null
+  fuel?: Fuel | null
+  transmission?: Transmission | null
+  desired_net_price_dzd?: number | null
+  condition?: VehicleCondition | null
+  notes?: string | null
+}
 export type LeadSource = 'tiktok' | 'instagram' | 'facebook' | 'whatsapp' | 'google' | 'direct' | 'other'
 export type LeadStatus =
   | 'new'
@@ -186,6 +213,16 @@ export type VehicleRow = Timestamps & {
   description_fr: string | null
   description_ar: string | null
   inspection_points: InspectionPoint[]
+  ownership_type: OwnershipType
+  seller_customer_id: string | null
+  mandate_status: MandateStatus | null
+  mandate_expires_at: string | null
+  seller_net_price_dzd: number | null
+  commission_type: CommissionType | null
+  commission_value: number | null
+  marketing_fee_dzd: number
+  commission_earned_dzd: number | null
+  seller_settled_at: string | null
   published_at: string | null
   sold_at: string | null
   archived_at: string | null
@@ -243,6 +280,7 @@ export type LeadRow = Timestamps & {
   first_contacted_at: string | null
   final_price_dzd: number | null
   converted_at: string | null
+  intake_vehicle?: IntakeVehicleInfo | null
 }
 export type LeadNoteRow = Timestamps & {
   id: string
@@ -507,6 +545,7 @@ export type AdminLeadSummaryRow = {
   created_at: string
   updated_at: string
   notes_count: number
+  intake_vehicle?: IntakeVehicleInfo | null
 }
 export type AdminVehicleSummaryRow = {
   id: string
@@ -537,6 +576,50 @@ export type AdminVehicleSummaryRow = {
   image_count: number
   views_count: number
   leads_count: number
+  ownership_type?: OwnershipType | null
+  mandate_status?: MandateStatus | null
+  mandate_expires_at?: string | null
+  floor_price_dzd?: number | null
+  seller_customer_id?: string | null
+  seller_name?: string | null
+  seller_phone?: string | null
+  seller_net_price_dzd?: number | null
+  commission_type?: CommissionType | null
+  commission_value?: number | null
+  marketing_fee_dzd?: number | null
+  commission_earned_dzd?: number | null
+  seller_settled_at?: string | null
+}
+export type AdminVehicleStaffViewRow = AdminVehicleSummaryRow & {
+  brand_slug: string
+  brand_origin: BrandOrigin
+  model_slug: string | null
+  power_hp: number | null
+  engine: string | null
+  color_ext: string | null
+  color_int: string | null
+  doors: number | null
+  seats: number | null
+  origin: VehicleOrigin | null
+  first_hand: boolean | null
+  wilaya_code: string | null
+  description_fr: string | null
+  description_ar: string | null
+  inspection_points: InspectionPoint[]
+  created_by: string | null
+  ownership_type: OwnershipType | null
+  mandate_status: MandateStatus | null
+  mandate_expires_at: string | null
+  floor_price_dzd: number | null
+  seller_customer_id: string | null
+  seller_name: string | null
+  seller_phone: string | null
+  seller_net_price_dzd: number | null
+  commission_type: CommissionType | null
+  commission_value: number | null
+  marketing_fee_dzd: number | null
+  commission_earned_dzd: number | null
+  seller_settled_at: string | null
 }
 export type VehicleStatsDailyRow = {
   day: string
@@ -622,7 +705,9 @@ export type Database = {
       public_vehicles: View<PublicVehicleRow>
       public_site_settings: View<PublicSiteSettingsRow>
       admin_vehicles_summary: View<AdminVehicleSummaryRow>
+      admin_vehicles_staff_view: View<AdminVehicleStaffViewRow>
       admin_leads_summary: View<AdminLeadSummaryRow>
+      admin_leads_staff_view: View<AdminLeadSummaryRow>
       admin_appointments_summary: View<AdminAppointmentSummaryRow>
       vehicle_stats_daily: View<VehicleStatsDailyRow>
       leads_by_source: View<LeadsBySourceRow>
@@ -635,12 +720,24 @@ export type Database = {
       demo_mode: { Args: Record<string, never>; Returns: boolean }
       vehicle_is_public: { Args: { p_vehicle_id: string }; Returns: boolean }
       slugify: { Args: { value: string }; Returns: string }
-      admin_dashboard: { Args: Record<string, never>; Returns: Json }
+      admin_dashboard: { Args: { p_ownership?: string }; Returns: Json }
       admin_set_vehicle_cover: { Args: { p_vehicle_id: string; p_image_id: string }; Returns: undefined }
       admin_duplicate_vehicle: { Args: { p_vehicle_id: string }; Returns: string }
       admin_mark_vehicle_sold: {
         Args: { p_vehicle_id: string; p_lead_id?: string | null; p_final_price_dzd?: number | null }
         Returns: undefined
+      }
+      admin_upsert_seller_customer: {
+        Args: { p_full_name: string; p_phone: string; p_wilaya_code?: string | null }
+        Returns: Json
+      }
+      admin_settle_consignment: {
+        Args: { p_vehicle_id: string; p_final_commission_dzd?: number | null }
+        Returns: Json
+      }
+      admin_convert_intake_to_vehicle: {
+        Args: { p_lead_id: string }
+        Returns: Json
       }
       admin_update_lead_status: {
         Args: {
@@ -666,7 +763,7 @@ export type Database = {
         Returns: Json
       }
       admin_analytics_report: {
-        Args: { p_start?: string; p_end?: string }
+        Args: { p_start?: string; p_end?: string; p_ownership?: string }
         Returns: Json
       }
       admin_generate_telegram_code: {
