@@ -391,3 +391,69 @@
   direction: ltr;
   font-variant-numeric: tabular-nums;
 }
+
+/*
+ * Scroll reveal (Stitch motion): rise 16px + fade over 600ms, once. <Reveal> sets
+ * data-revealed when the block enters the viewport. Reduced motion → fade only.
+ */
+@layer components {
+  .reveal {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+    transition:
+      opacity 600ms var(--ease-reveal),
+      transform 600ms var(--ease-reveal);
+  }
+  .reveal[data-revealed] {
+    opacity: 1;
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal {
+      transform: none;
+    }
+  }
+}
+
+/*
+ * Desktop hero depth: 3 layers (background, vehicle, reflection) moved by pure CSS
+ * scroll-driven transforms — no JS, no WebGL. Browsers without scroll timelines and
+ * reduced-motion users simply get the static composition.
+ */
+@supports (animation-timeline: scroll()) {
+  @media (width >= 64rem) and (prefers-reduced-motion: no-preference) {
+    .hero-layer-bg,
+    .hero-layer-car,
+    .hero-layer-reflect {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 640px;
+    }
+    .hero-layer-bg {
+      animation-name: hero-depth-bg;
+    }
+    .hero-layer-car {
+      animation-name: hero-depth-car;
+    }
+    .hero-layer-reflect {
+      animation-name: hero-depth-reflect;
+    }
+  }
+}
+@keyframes hero-depth-bg {
+  to {
+    transform: translate3d(0, 160px, 0) scale(1.12);
+  }
+}
+@keyframes hero-depth-car {
+  to {
+    transform: translate3d(0, 72px, 0) scale(0.97);
+  }
+}
+@keyframes hero-depth-reflect {
+  to {
+    transform: translate3d(0, 24px, 0) scaleY(-1);
+    opacity: 0;
+  }
+}

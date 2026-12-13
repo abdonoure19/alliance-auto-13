@@ -20,4 +20,7 @@ export const queryKeys = {
   catalogue: ['vehicles', 'catalogue'] as const,
   vehicle: (slug: string) => ['vehicles', 'detail', slug] as const,
   vehicleByReference: (reference: string) => ['vehicles', 'by-reference', reference] as const,
+  heroBanner: ['content', 'hero-banner'] as const,
+  social: ['content', 'social'] as const,
+  testimonials: ['content', 'testimonials'] as const,
 }

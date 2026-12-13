@@ -13,7 +13,11 @@ const CataloguePage = lazy(() => import('@/pages/public/CataloguePage'))
 const BrandCataloguePage = lazy(() => import('@/pages/public/BrandCataloguePage'))
 const FavoritesPage = lazy(() => import('@/pages/public/FavoritesPage'))
 const VehiclePage = lazy(() => import('@/pages/public/VehiclePage'))
-const PlaceholderPage = lazy(() => import('@/pages/public/PlaceholderPage'))
+const BrandsPage = lazy(() => import('@/pages/public/BrandsPage'))
+const AboutPage = lazy(() => import('@/pages/public/AboutPage'))
+const ContactPage = lazy(() => import('@/pages/public/ContactPage'))
+const FaqPage = lazy(() => import('@/pages/public/FaqPage'))
+const LegalPage = lazy(() => import('@/pages/public/LegalPage'))
 const AdminPlaceholderPage = lazy(() => import('@/pages/admin/AdminPlaceholderPage'))
 const UiGalleryPage = import.meta.env.DEV ? lazy(() => import('@/pages/dev/UiGalleryPage')) : null
 
@@ -25,7 +29,6 @@ function page<P extends object>(Component: ComponentType<P>, props?: P) {
   )
 }
 
-const placeholder = (titleKey: string, phase: number) => page(PlaceholderPage, { titleKey, phase })
 
 /** Public routes — mounted twice: at / (French) and at /ar (Arabic, RTL). */
 function publicRoutes(): RouteObject[] {
@@ -34,7 +37,7 @@ function publicRoutes(): RouteObject[] {
     { path: 'vehicules', element: page(CataloguePage, { variant: 'all' }) },
     { path: 'neufs', element: page(CataloguePage, { variant: 'new' }) },
     { path: 'occasions', element: page(CataloguePage, { variant: 'used' }) },
-    { path: 'marques', element: placeholder('nav.brands', 3) },
+    { path: 'marques', element: page(BrandsPage) },
     { path: 'marques/:brand', element: page(BrandCataloguePage) },
     {
       path: 'vehicules/:slug',
@@ -44,11 +47,11 @@ function publicRoutes(): RouteObject[] {
     },
     { path: 'v/:reference', element: page(ShortLinkPage) },
     { path: 'favoris', element: page(FavoritesPage) },
-    { path: 'a-propos', element: placeholder('nav.about', 3) },
-    { path: 'contact', element: placeholder('nav.contact', 3) },
-    { path: 'faq', element: placeholder('nav.faq', 3) },
-    { path: 'mentions-legales', element: placeholder('nav.legal', 3) },
-    { path: 'confidentialite', element: placeholder('nav.privacy', 3) },
+    { path: 'a-propos', element: page(AboutPage) },
+    { path: 'contact', element: page(ContactPage) },
+    { path: 'faq', element: page(FaqPage) },
+    { path: 'mentions-legales', element: page(LegalPage, { variant: 'legal' }) },
+    { path: 'confidentialite', element: page(LegalPage, { variant: 'privacy' }) },
   ]
   if (UiGalleryPage) routes.push({ path: 'dev/ui', element: page(UiGalleryPage) })
   routes.push({ path: '*', element: page(NotFoundPage) })

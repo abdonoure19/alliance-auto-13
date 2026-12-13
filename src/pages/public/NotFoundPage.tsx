@@ -1,15 +1,20 @@
-import { Search } from 'lucide-react'
-import { useNavigate } from 'react-router'
+import { ArrowRight, Search } from 'lucide-react'
+import { Link, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 
 import { Seo } from '@/components/shared/Seo'
 import { Button } from '@/components/ui/button'
+import { VehicleCard } from '@/components/vehicle/VehicleCard'
 import { useLocalePath } from '@/hooks/useLang'
+import { useCatalogue } from '@/hooks/useVehicles'
+import { byNewest, inStock } from '@/lib/catalogue/home'
 
-/** 404 — "Cette page a pris un autre virage." + search (latest arrivals added in phase 3). */
+/** 404 — "Cette page a pris un autre virage." + direct catalogue search + the 4 latest arrivals. */
 export default function NotFoundPage() {
-  const { t } = useTranslation()
+  const { t } = useTranslation(['common', 'pages'])
   const lp = useLocalePath()
+  const { data } = useCatalogue()
+  const latest = data ? inStock(data.vehicles).sort(byNewest).slice(0, 4) : []
   const navigate = useNavigate()
 
   return (
@@ -41,6 +46,26 @@ export default function NotFoundPage() {
           <Button type="submit">{t('actions.search')}</Button>
         </form>
       </section>
+      {latest.length > 0 && (
+        <section aria-labelledby="notfound-latest" className="bg-graphite-100 py-3xl lg:py-4xl">
+          <div className="container-page">
+            <div className="mb-lg flex flex-wrap items-end justify-between gap-sm">
+              <h2 id="notfound-latest" className="font-headline text-headline-lg-mobile text-navy-900 lg:text-headline-md">
+                {t('pages:notFound.latest')}
+              </h2>
+              <Link to={lp('/vehicules')} className="inline-flex min-h-11 items-center gap-xs font-label text-label-md text-blue-600">
+                {t('pages:notFound.browse')}
+                <ArrowRight className="size-4 rtl:rotate-180" aria-hidden="true" />
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 gap-base sm:grid-cols-2 lg:grid-cols-4">
+              {latest.map((v) => (
+                <VehicleCard key={v.id} vehicle={v} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
     </>
   )
 }

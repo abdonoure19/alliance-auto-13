@@ -38,5 +38,6 @@
   },
   "optional": "اختياري",
   "messagePlaceholder": "سؤالكم",
-  "notAvailableYet": "الإرسال عبر الإنترنت غير متاح بعد. يرجى المحاولة لاحقًا."
+  "notAvailableYet": "الإرسال عبر الإنترنت غير متاح بعد. يرجى المحاولة لاحقًا.",
+  "wilayaPlaceholder": "اختر الولاية"
 }

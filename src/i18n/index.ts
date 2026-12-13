@@ -10,9 +10,10 @@ import frBot from './locales/fr/bot.json'
 import frCatalogue from './locales/fr/catalogue.json'
 import frCommon from './locales/fr/common.json'
 import frForms from './locales/fr/forms.json'
+import frPages from './locales/fr/pages.json'
 import frVehicle from './locales/fr/vehicle.json'
 
-export const NAMESPACES = ['common', 'catalogue', 'vehicle', 'forms', 'admin', 'bot'] as const
+export const NAMESPACES = ['common', 'catalogue', 'vehicle', 'forms', 'pages', 'admin', 'bot'] as const
 
 // French is bundled (default language). Arabic is code-split and loaded on demand.
 void i18n.use(initReactI18next).init({
@@ -27,6 +28,7 @@ void i18n.use(initReactI18next).init({
       catalogue: frCatalogue,
       vehicle: frVehicle,
       forms: frForms,
+      pages: frPages,
       admin: frAdmin,
       bot: frBot,
     },
@@ -38,10 +40,17 @@ void i18n.use(initReactI18next).init({
 
 const loaded = new Set<string>(['fr'])
 
+// Only non-default locales are lazy chunks (French is already in the main bundle).
+const lazyLocales = import.meta.glob<{ default: Record<string, unknown> }>('./locales/{ar,en}/*.json')
+
 async function loadLocale(lang: Lang) {
   if (loaded.has(lang)) return
-  const mods = await Promise.all(NAMESPACES.map((ns) => import(`./locales/${lang}/${ns}.json`)))
-  NAMESPACES.forEach((ns, i) => i18n.addResourceBundle(lang, ns, mods[i].default, true, true))
+  await Promise.all(
+    NAMESPACES.map(async (ns) => {
+      const load = lazyLocales[`./locales/${lang}/${ns}.json`]
+      if (load) i18n.addResourceBundle(lang, ns, (await load()).default, true, true)
+    }),
+  )
   loaded.add(lang)
 }
 

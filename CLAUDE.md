@@ -75,6 +75,16 @@ docs/  stitch-export/  assets/   (références, ne pas modifier)
 - **Attribution** : `?src` + `utm_*` mémorisés en `sessionStorage` (`aa13:attribution`, premier contact) par `captureAttribution()`. `/v/:reference` est neutre en langue (ne réécrit pas `aa13:lang`) et redirige vers `/ar/…` si l'arabe est mémorisé.
 - **RTL** : titres latins (modèle/version) dans `<bdi>` sinon « 208 Allure » devient « Allure 1.2 208 » en arabe.
 
+### Conventions établies en Phase 3
+- **Contenus éditables** : namespace i18n `pages` (UI des pages publiques). Textes métier lus depuis `site_settings` : `homepage` (`headline_*`, `hero_subtitle_*`, `why_points`, `faq`) et `pages` (`PagesSettings` dans `types/database.ts` : `about{story,values,gallery,team}`, `contact.map_image_path`, `legal/privacy.sections`). Tant que l'owner n'a rien saisi : FAQ et textes légaux par défaut dans `src/content/defaults.ts` (aucune coordonnée, `{{name}}` = `business_name`) ; « Pourquoi » masqué si vide.
+- **Repli AR → FR** : `LocalizedText` (`components/shared`) rend le FR avec `lang="fr" dir="ltr"` quand `_ar` est vide.
+- **Contacts** : hook `useContactInfo()` (`hooks/useContactInfo.ts`) + `ContactRows / ContactButtons / MapCard` (`components/shared/ContactDetails.tsx`). Chaque élément masqué si vide ; carte affichée seulement si `map_url` (image : `pages.contact.map_image_path` ou `/map-static.svg` neutre). Horaires groupés par `groupHours()` (`lib/hours.ts`).
+- **Formulaires** : `LeadForm` (`components/forms/`) partagé par `LeadDialog` (fiche) et les blocs contact (`type="contact"`, `withWilaya` sur /contact).
+- **Accueil** : sections dans `components/home/`, ordre fixé dans `HomePage.tsx` ; section sans données = non rendue (vedette, vidéos, témoignages…). Apparition au scroll : `<Reveal>` + classe `.reveal` (index.css). Profondeur du hero desktop : calques `.hero-layer-{bg,car,reflect}` animés en CSS pur via `animation-timeline: scroll()` (désactivé en reduced-motion / sans support).
+- **Vidéos** : miniatures seules ; l'iframe officielle (`embedUrl()`, `lib/embeds.ts` : TikTok player v1, youtube-nocookie, Instagram) n'est montée qu'à l'ouverture de la modale. URL sans identifiant de vidéo → lien « Ouvrir sur … ».
+- **Démo** : `gen_demo_ts.py` émet aussi `DEMO_SOCIAL` (3), `DEMO_HOMEPAGE`, `DEMO_WILAYAS` (58).
+- **Build** : chunks vendor `react` / `supabase` / `radix` (`vite.config.ts`, `codeSplitting.groups`) ; locales non FR chargées via `import.meta.glob('./locales/{ar,en}/*.json')`. Le build doit rester sans aucun avertissement.
+
 ---
 
 ## 3. Design system (extrait de Stitch — implémenté dans `src/index.css`)
@@ -223,7 +233,7 @@ Chaque phase se termine par son checkpoint ; ne pas passer à la suivante sans f
 - [x] **Phase 0 — Initialisation** : Vite + React + TS + Tailwind v4 + shadcn/ui + Supabase CLI (`supabase init`), tokens Stitch, CLAUDE.md.
 - [x] **Phase 1 — Fondations** : toutes les tables, enums, séquences, triggers, vues, RLS, buckets, seed (marques/modèles DZ, features, 58 wilayas, 12 véhicules démo `is_demo`) ; tokens, polices, i18n fr/ar + RTL, shells de layout, composants partagés. ✅ *anon ne lit que `public_vehicles` ; `/ar` est RTL.*
 - [x] **Phase 2 — Catalogue & fiche véhicule** : VehicleCard, catalogue avec filtres URL + FilterSheet mobile, fiche avec galerie, viewer plein écran, StickyContactBar, lien WhatsApp. ✅ *critères 1–4.*
-- [ ] **Phase 3 — Homepage & pages publiques** : hero, quick search compteur live, vedette, arrivages, marques, vidéos (modal TikTok), témoignages, contact, À propos, FAQ, légal, 404. ✅ *tous les textes et contacts lus depuis `site_settings`.*
+- [x] **Phase 3 — Homepage & pages publiques** : hero, quick search compteur live, vedette, arrivages, marques, vidéos (modal TikTok), témoignages, contact, À propos, FAQ, légal, 404. ✅ *tous les textes et contacts lus depuis `site_settings`.*
 - [ ] **Phase 4 — Backend leads** : `submit-lead`, `track-event`, tous les formulaires, événements, capture source/UTM. ✅ *critère 7 (sans Telegram) et 9.*
 - [ ] **Phase 5 — Shell admin & auth** : login, invitations, rôles, bottom tab bar + sidebar, KPI + graphiques. ✅ *critère 8.*
 - [ ] **Phase 6 — Gestion véhicules** : liste, wizard 6 étapes (caméra, réordonner, cover), validation de publication, statuts, dupliquer, aperçu. ✅ *critère 5.*

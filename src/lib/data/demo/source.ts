@@ -10,11 +10,14 @@ import type { CatalogueSnapshot, CatalogueVehicle, VehicleDetail } from '../type
 import {
   DEMO_BRANDS,
   DEMO_FEATURES,
+  DEMO_HOMEPAGE,
   DEMO_IMAGES,
   DEMO_MODELS,
+  DEMO_SOCIAL,
   DEMO_VEHICLE_FEATURES,
   DEMO_VEHICLES,
   DEMO_VIDEOS,
+  DEMO_WILAYAS,
 } from './dataset'
 
 const DAY = 86_400_000
@@ -24,10 +27,7 @@ export function demoSettings(base: PublicSiteSettingsRow): PublicSiteSettingsRow
   return {
     ...base,
     demo_mode: true,
-    homepage: {
-      hero_headline_fr: 'Votre prochaine voiture est déjà chez nous.',
-      hero_headline_ar: 'سيارتك القادمة موجودة لدينا بالفعل.',
-    },
+    homepage: DEMO_HOMEPAGE,
     // Test numbers from .env.local, DEV only (see .env.example). Empty → contact actions hidden.
     whatsapp: normalizeDzPhone(import.meta.env.VITE_DEV_WHATSAPP ?? '') ?? null,
     phone: normalizeDzPhone(import.meta.env.VITE_DEV_PHONE ?? '') ?? null,
@@ -89,4 +89,13 @@ export function fetchVehicleBySlug(slug: string): Promise<VehicleDetail | null> 
 
 export function fetchSlugByReference(reference: string): Promise<string | null> {
   return delay(allPublicVehicles().find((v) => v.reference === reference)?.slug ?? null)
+}
+
+/** Seeded demo social_content (no banners, no testimonials in the seed). */
+export function fetchSocialContent() {
+  return delay([...DEMO_SOCIAL].sort((a, b) => a.sort_order - b.sort_order))
+}
+
+export async function fetchWilayas() {
+  return DEMO_WILAYAS
 }

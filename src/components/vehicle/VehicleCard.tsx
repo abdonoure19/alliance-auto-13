@@ -18,6 +18,8 @@ interface VehicleCardProps {
   vehicle: CatalogueVehicle
   /** Above the fold: eager loading + high fetch priority (first card(s) only). */
   priority?: boolean
+  /** Extra badge after the status one (homepage "Nouveau") */
+  extraBadge?: React.ReactNode
   className?: string
 }
 
@@ -26,7 +28,7 @@ interface VehicleCardProps {
  * heart, brand caps, model + version, price with "millions" line, spec line.
  * The whole card is one link; the heart sits on top of it as a separate button.
  */
-export function VehicleCard({ vehicle: v, priority = false, className }: VehicleCardProps) {
+export function VehicleCard({ vehicle: v, priority = false, extraBadge, className }: VehicleCardProps) {
   const { t } = useTranslation()
   const lp = useLocalePath()
   const { settings } = useSiteSettings()
@@ -78,6 +80,7 @@ export function VehicleCard({ vehicle: v, priority = false, className }: Vehicle
           )}
           <div className="absolute start-md top-md flex flex-wrap gap-xs">
             {statusBadge}
+            {extraBadge}
             {v.is_demo && settings.demo_mode && <Badge variant="demo">{t('badge.demo')}</Badge>}
           </div>
         </div>

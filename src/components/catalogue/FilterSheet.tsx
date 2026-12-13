@@ -24,11 +24,14 @@ export function FilterSheet({
   onApply,
   snapshot,
   locked,
+  trigger,
 }: {
   filters: Filters
   onApply: (next: Filters) => void
   snapshot: CatalogueSnapshot
   locked: LockedFilters
+  /** Custom opener (homepage "Plus de critères"); defaults to the catalogue "Filtres (n)" button */
+  trigger?: React.ReactElement
 }) {
   const { t } = useTranslation(['catalogue', 'common'])
   const [open, setOpen] = useState(false)
@@ -45,10 +48,12 @@ export function FilterSheet({
       }}
     >
       <SheetTrigger asChild>
-        <Button variant="secondary" className="h-11 md:h-11">
-          <SlidersHorizontal aria-hidden="true" />
-          {active ? t('filtersCount', { count: active }) : t('filters')}
-        </Button>
+        {trigger ?? (
+          <Button variant="secondary" className="h-11 md:h-11">
+            <SlidersHorizontal aria-hidden="true" />
+            {active ? t('filtersCount', { count: active }) : t('filters')}
+          </Button>
+        )}
       </SheetTrigger>
       <SheetContent
         side="bottom"

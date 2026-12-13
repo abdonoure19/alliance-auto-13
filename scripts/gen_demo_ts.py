@@ -61,13 +61,23 @@ for i, r in enumerate(V):
     for k in feats:
         VF.append({'vehicle_id': vid, 'feature_id': fid[k]})
 
+# Same 3 demo social_content rows as the seed (tucson, corolla, glc), published, flagged demo
+SOC = []
+for title, model_slug, ord_ in [('Vidéo démo — Hyundai Tucson', 'tucson', 1), ('Vidéo démo — Toyota Corolla', 'corolla', 2),
+                                ('Vidéo démo — Mercedes-Benz GLC', 'glc', 3)]:
+    mid = next(m['id'] for m in M if m['slug'] == model_slug)
+    veh = next(v for v in VEH if v['model_id'] == mid)
+    SOC.append({'id': uid('f100', ord_), 'platform': 'tiktok', 'url': 'https://www.tiktok.com/', 'thumbnail_path': '/demo/video.svg',
+                'title': title, 'vehicle_id': veh['id'], 'is_featured': True, 'is_published': True, 'sort_order': ord_, 'is_demo': True})
+WIL = [{'code': c, 'name_fr': f, 'name_ar': a} for c, f, a in g['wilayas']]
+
 def js(x):
     return json.dumps(x, ensure_ascii=False, indent=1)
 
 out = f"""// GENERATED from the same source as supabase/seed.sql — do not edit by hand.
 // Local mirror of the demo seed, used only while Supabase is not configured (see lib/data/source.ts).
 /* eslint-disable */
-import type {{ BrandRow, FeatureRow, ModelRow, VehicleFeatureRow, VehicleImageRow, VehicleVideoRow }} from '@/types/database'
+import type {{ BrandRow, FeatureRow, HomepageSettings, ModelRow, SocialContentRow, VehicleFeatureRow, VehicleImageRow, VehicleVideoRow, WilayaRow }} from '@/types/database'
 import type {{ DemoVehicle }} from './types'
 
 type NoTs<T> = Omit<T, 'created_at' | 'updated_at'>
@@ -85,6 +95,13 @@ export const DEMO_IMAGES: NoTs<VehicleImageRow>[] = {js(IMG)}
 export const DEMO_VIDEOS: NoTs<VehicleVideoRow>[] = {js(VID)}
 
 export const DEMO_VEHICLE_FEATURES: NoTs<VehicleFeatureRow>[] = {js(VF)}
+
+export const DEMO_SOCIAL: NoTs<SocialContentRow>[] = {js(SOC)}
+
+/** site_settings.homepage as seeded (headline, why points, empty FAQ) */
+export const DEMO_HOMEPAGE: HomepageSettings = {js(g['homepage'])}
+
+export const DEMO_WILAYAS: NoTs<WilayaRow>[] = {js(WIL)}
 """
 os.makedirs(os.path.join(root, 'src/lib/data/demo'), exist_ok=True)
 open(os.path.join(root, 'src/lib/data/demo/dataset.ts'), 'w', encoding='utf-8', newline='\n').write(out)

@@ -38,5 +38,6 @@
   },
   "optional": "facultatif",
   "messagePlaceholder": "Votre question",
-  "notAvailableYet": "L’envoi en ligne n’est pas encore disponible. Merci de réessayer un peu plus tard."
+  "notAvailableYet": "L’envoi en ligne n’est pas encore disponible. Merci de réessayer un peu plus tard.",
+  "wilayaPlaceholder": "Choisir une wilaya"
 }

@@ -78,11 +78,35 @@ export type WhyPoint = {
   body_fr: string
   body_ar: string
 }
+export type FaqItem = { q_fr: string; q_ar?: string; a_fr: string; a_ar?: string }
 export type HomepageSettings = {
   hero_headline_fr?: string
   hero_headline_ar?: string
+  /** Optional line under the headline (desktop hero) */
+  hero_subtitle_fr?: string
+  hero_subtitle_ar?: string
   why_points?: WhyPoint[]
-  faq?: { q_fr: string; q_ar?: string; a_fr: string; a_ar?: string }[]
+  faq?: FaqItem[]
+}
+/** Editable section of a structured page (legal, privacy, about values…) */
+export type PageSection = { title_fr: string; title_ar?: string; body_fr: string; body_ar?: string }
+export type GalleryImage = { path: string; alt_fr?: string; alt_ar?: string }
+export type TeamMember = { name: string; role_fr?: string; role_ar?: string; photo_path?: string }
+/** site_settings.pages — every key optional: empty → neutral default or hidden block, never invented data */
+export type PagesSettings = {
+  about?: {
+    story_fr?: string
+    story_ar?: string
+    values?: PageSection[]
+    gallery?: GalleryImage[]
+    team?: TeamMember[]
+  }
+  contact?: {
+    /** Optional static map picture (site-media path) shown instead of the neutral map illustration */
+    map_image_path?: string
+  }
+  legal?: { sections?: PageSection[] }
+  privacy?: { sections?: PageSection[] }
 }
 /** Opening hours: key = 0 (Sunday) … 6 (Saturday); missing or null = closed */
 export type OpeningHours = Partial<Record<'0' | '1' | '2' | '3' | '4' | '5' | '6', { open: string; close: string }[] | null>>
@@ -295,7 +319,7 @@ export type SiteSettingsRow = Timestamps & {
   default_language: Lang
   demo_mode: boolean
   homepage: HomepageSettings
-  pages: Json
+  pages: PagesSettings
   financing_note_enabled: boolean
 }
 export type NotificationRow = Timestamps & {

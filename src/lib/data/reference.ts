@@ -1,7 +1,10 @@
 import { supabase } from '@/lib/supabase'
 import type { WilayaRow } from '@/types/database'
 
-export async function fetchWilayas(): Promise<Pick<WilayaRow, 'code' | 'name_fr' | 'name_ar'>[]> {
+export type Wilaya = Pick<WilayaRow, 'code' | 'name_fr' | 'name_ar'>
+
+export async function fetchWilayas(): Promise<Wilaya[]> {
+  if (import.meta.env.DEV && !supabase) return (await import('./demo/source')).fetchWilayas()
   if (!supabase) return []
   const { data, error } = await supabase.from('wilayas').select('code, name_fr, name_ar').order('code')
   if (error) throw error

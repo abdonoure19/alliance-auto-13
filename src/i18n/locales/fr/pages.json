@@ -1,0 +1,151 @@
+{
+  "home": {
+    "hero": {
+      "defaultHeadline": "Votre prochaine voiture est déjà chez nous.",
+      "available_one": "{{count}} véhicule disponible — neufs et occasion",
+      "available_other": "{{count}} véhicules disponibles — neufs et occasion",
+      "imageAlt": "Véhicule du showroom"
+    },
+    "quickSearch": {
+      "label": "Recherche rapide",
+      "condition": "État",
+      "all": "Tous",
+      "new": "Neufs",
+      "used": "Occasions",
+      "brand": "Marque",
+      "anyBrand": "Toutes les marques",
+      "model": "Modèle",
+      "anyModel": "Tous les modèles",
+      "pickBrandFirst": "Choisissez une marque",
+      "budget": "Budget max",
+      "anyBudget": "Sans limite",
+      "millions": "{{value}} millions",
+      "moreCriteria": "Plus de critères"
+    },
+    "featured": {
+      "eyebrow": "Sélection du showroom",
+      "title": "Véhicules en vedette",
+      "seeAll": "Tout le catalogue"
+    },
+    "latest": {
+      "eyebrow": "Nouveautés en stock",
+      "title": "Derniers arrivages",
+      "inStock_one": "{{count}} en stock",
+      "inStock_other": "{{count}} en stock",
+      "newBadge": "Nouveau"
+    },
+    "byCondition": {
+      "eyebrow": "Neuf ou occasion",
+      "title": "Neufs et occasions",
+      "new": "Neufs",
+      "used": "Occasions",
+      "seeAllNew": "Voir tous les neufs",
+      "seeAllUsed": "Voir toutes les occasions",
+      "empty": "Aucun véhicule dans cette catégorie pour le moment."
+    },
+    "brands": {
+      "eyebrow": "Inventaire par constructeur",
+      "title": "Parcourir par marque",
+      "all": "Toutes les marques",
+      "count_one": "{{count}} véhicule",
+      "count_other": "{{count}} véhicules"
+    },
+    "shortcuts": {
+      "eyebrow": "Accès rapide",
+      "title": "Parcourir par budget et carrosserie",
+      "under300": "Moins de 300 millions",
+      "from300to600": "300 à 600 millions",
+      "suv": "SUV",
+      "citadine": "Citadines",
+      "automatic": "Automatique"
+    },
+    "why": {
+      "eyebrow": "Notre engagement",
+      "title": "Pourquoi {{name}}"
+    },
+    "videos": {
+      "eyebrow": "En direct du showroom",
+      "title": "Vidéos",
+      "play": "Lire la vidéo : {{title}}",
+      "untitled": "Vidéo du showroom",
+      "seeVehicle": "Voir ce véhicule",
+      "openOn": "Ouvrir sur {{platform}}",
+      "notEmbeddable": "Cette vidéo s’ouvre sur {{platform}}.",
+      "demo": "Vidéo de démonstration : le lien réel sera ajouté depuis l’administration."
+    },
+    "testimonials": {
+      "eyebrow": "Avis clients",
+      "title": "Ils nous ont fait confiance",
+      "rating": "{{rating}} sur 5"
+    },
+    "contact": {
+      "eyebrow": "Showroom et rendez-vous",
+      "title": "Nous contacter",
+      "formTitle": "Envoyer une demande",
+      "formIntro": "Laissez votre numéro : un conseiller vous rappelle.",
+      "messagePlaceholder": "Précisez le véhicule ou votre recherche…"
+    }
+  },
+  "info": {
+    "address": "Adresse",
+    "hours": "Horaires d’ouverture",
+    "closed": "Fermé",
+    "phone": "Téléphone",
+    "whatsapp": "WhatsApp",
+    "email": "E-mail",
+    "openMap": "Ouvrir la carte",
+    "mapAlt": "Plan d’accès au showroom",
+    "follow": "Suivez-nous"
+  },
+  "brandsPage": {
+    "eyebrow": "Inventaire par constructeur",
+    "title": "Marques en stock",
+    "description": "Toutes les marques actuellement disponibles au showroom, avec le nombre de véhicules en stock.",
+    "origin": {
+      "all": "Toutes",
+      "europe": "Europe",
+      "asia": "Asie",
+      "america": "Amérique",
+      "other": "Autres"
+    },
+    "originLabel": "Origine",
+    "empty": "Aucune marque en stock pour cette origine."
+  },
+  "about": {
+    "eyebrow": "Le showroom",
+    "title": "À propos",
+    "intro": "{{name}} est un showroom automobile : véhicules neufs et d’occasion, toutes marques, présentés avec leur prix, leurs photos et leur fiche complète.",
+    "story": "Notre histoire",
+    "values": "Nos engagements",
+    "gallery": "Le showroom en images",
+    "team": "L’équipe",
+    "cta": "Voir les véhicules disponibles"
+  },
+  "contactPage": {
+    "eyebrow": "Showroom et rendez-vous",
+    "title": "Contact",
+    "description": "Coordonnées, horaires et formulaire de contact du showroom.",
+    "pending": "Les coordonnées du showroom seront publiées prochainement. En attendant, envoyez votre demande avec le formulaire : nous vous rappelons.",
+    "formTitle": "Envoyer une demande",
+    "formIntro": "Nom, numéro et votre question : un conseiller vous recontacte."
+  },
+  "faq": {
+    "eyebrow": "Questions fréquentes",
+    "title": "FAQ",
+    "description": "Réponses aux questions les plus courantes sur l’achat d’un véhicule au showroom.",
+    "more": "Vous ne trouvez pas votre réponse ?",
+    "contact": "Nous contacter"
+  },
+  "legal": {
+    "title": "Mentions légales",
+    "description": "Informations légales relatives au site."
+  },
+  "privacy": {
+    "title": "Politique de confidentialité",
+    "description": "Données collectées, finalités, durée de conservation et vos droits (loi 18-07)."
+  },
+  "notFound": {
+    "latest": "Derniers arrivages",
+    "browse": "Voir tous les véhicules"
+  }
+}
