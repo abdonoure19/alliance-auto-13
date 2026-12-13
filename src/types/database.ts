@@ -451,6 +451,60 @@ export type PublicSiteSettingsRow = Pick<
   | 'pages'
   | 'financing_note_enabled'
 >
+export type AdminAppointmentSummaryRow = {
+  id: string
+  lead_id: string | null
+  lead_reference: string | null
+  lead_status: LeadStatus | null
+  lead_assigned_to: string | null
+  customer_name: string | null
+  customer_phone: string | null
+  vehicle_id: string | null
+  vehicle_reference: string | null
+  vehicle_brand: string | null
+  vehicle_model: string | null
+  vehicle_year: number | null
+  starts_at: string
+  slot: AppointmentSlot | null
+  status: AppointmentStatus
+  staff_id: string | null
+  staff_name: string | null
+  created_at: string
+  updated_at: string
+}
+export type AdminLeadSummaryRow = {
+  id: string
+  reference: string
+  customer_id: string | null
+  customer_name: string | null
+  customer_phone: string | null
+  customer_wilaya: string | null
+  vehicle_id: string | null
+  vehicle_reference: string | null
+  vehicle_slug: string | null
+  vehicle_brand: string | null
+  vehicle_model: string | null
+  vehicle_year: number | null
+  vehicle_status: VehicleStatus | null
+  vehicle_price_dzd: number | null
+  vehicle_price_type: PriceType | null
+  vehicle_cover_path: string | null
+  type: LeadType
+  source: LeadSource
+  utm: Json
+  message: string | null
+  language: Lang
+  status: LeadStatus
+  lost_reason: LostReason | null
+  assigned_to: string | null
+  assigned_name: string | null
+  follow_up_at: string | null
+  final_price_dzd: number | null
+  converted_at: string | null
+  created_at: string
+  updated_at: string
+  notes_count: number
+}
 export type AdminVehicleSummaryRow = {
   id: string
   reference: string
@@ -565,6 +619,8 @@ export type Database = {
       public_vehicles: View<PublicVehicleRow>
       public_site_settings: View<PublicSiteSettingsRow>
       admin_vehicles_summary: View<AdminVehicleSummaryRow>
+      admin_leads_summary: View<AdminLeadSummaryRow>
+      admin_appointments_summary: View<AdminAppointmentSummaryRow>
       vehicle_stats_daily: View<VehicleStatsDailyRow>
       leads_by_source: View<LeadsBySourceRow>
       top_vehicles_7d: View<TopVehicles7dRow>
@@ -582,6 +638,25 @@ export type Database = {
       admin_mark_vehicle_sold: {
         Args: { p_vehicle_id: string; p_lead_id?: string | null; p_final_price_dzd?: number | null }
         Returns: undefined
+      }
+      admin_update_lead_status: {
+        Args: {
+          p_lead_id: string
+          p_status: LeadStatus
+          p_lost_reason?: LostReason | null
+          p_final_price_dzd?: number | null
+          p_deposit_dzd?: number | null
+          p_reservation_expires_at?: string | null
+        }
+        Returns: undefined
+      }
+      admin_update_appointment_status: {
+        Args: { p_appointment_id: string; p_status: AppointmentStatus }
+        Returns: undefined
+      }
+      admin_lead_timeline: {
+        Args: { p_lead_id: string }
+        Returns: Json
       }
     }
     Enums: Record<string, never>

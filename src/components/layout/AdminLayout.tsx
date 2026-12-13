@@ -45,6 +45,7 @@ function titleKeyForPath(pathname: string): string {
   if (/^\/admin\/vehicules\/[^/]+\/apercu/.test(pathname)) return 'vehicles.preview.title'
   if (/^\/admin\/vehicules\/[^/]+$/.test(pathname)) return 'vehicles.actions.edit'
   if (pathname.startsWith('/admin/vehicules')) return 'nav.vehicles'
+  if (/^\/admin\/demandes\/[^/]+$/.test(pathname)) return 'crm.detail.title'
   if (pathname.startsWith('/admin/demandes')) return 'nav.leads'
   if (pathname.startsWith('/admin/contenu')) return 'nav.content'
   if (pathname.startsWith('/admin/statistiques')) return 'nav.analytics'
@@ -325,7 +326,7 @@ export function AdminLayout() {
           </div>
         )}
 
-        <main className="flex-1 px-5 py-base pb-[calc(96px+env(safe-area-inset-bottom))] lg:px-xl lg:py-xl lg:pb-xl">
+        <main className="min-w-0 flex-1 overflow-x-hidden px-5 py-base pb-[calc(96px+env(safe-area-inset-bottom))] lg:px-xl lg:py-xl lg:pb-xl">
           {allowedOnRoute ? (
             <Outlet />
           ) : (

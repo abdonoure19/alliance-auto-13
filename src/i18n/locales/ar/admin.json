@@ -314,6 +314,146 @@
       "actionFailed": "تعذر تنفيذ الإجراء."
     }
   },
+  "crm": {
+    "tabs": {
+      "leads": "الطلبات",
+      "appointments": "المواعيد (تجارب القيادة)"
+    },
+    "views": {
+      "kanban": "كانبان",
+      "list": "قائمة"
+    },
+    "status": {
+      "new": "جديد",
+      "contacted": "تم التواصل",
+      "negotiating": "قيد التفاوض",
+      "test_drive_scheduled": "موعد تجربة",
+      "reserved": "محجوز",
+      "converted": "تم البيع",
+      "lost": "ملغى / ضائع"
+    },
+    "types": {
+      "info": "طلب معلومات",
+      "test_drive": "تجربة قيادة",
+      "purchase": "طلب شراء",
+      "contact": "تواصل",
+      "notify": "تنبيه التوفر",
+      "whatsapp_click": "نقرة واتساب",
+      "phone_click": "نقرة اتصال"
+    },
+    "lostReasons": {
+      "price": "السعر مرتفع",
+      "bought_elsewhere": "اشترى من مكان آخر",
+      "no_answer": "لا يرد",
+      "financing": "رفض التمويل",
+      "other": "سبب آخر"
+    },
+    "apptStatus": {
+      "requested": "مطلوب",
+      "confirmed": "مؤكد",
+      "done": "تم",
+      "no_show": "غائب",
+      "cancelled": "ملغى"
+    },
+    "slots": {
+      "morning": "صباحًا (09:00–12:00)",
+      "afternoon": "مساءً (14:00–18:00)"
+    },
+    "unassigned": "غير معين",
+    "emptyTitle": "لا توجد طلبات",
+    "emptyBody": "لا يوجد طلب مطابق للفلاتر.",
+    "filters": {
+      "searchPlaceholder": "البحث بالعميل، الهاتف أو المرجع AA13...",
+      "followUpDue": "متابعات اليوم / المتأخرة",
+      "status": "الحالة",
+      "allStatuses": "كل الحالات",
+      "source": "المصدر",
+      "allSources": "كل المصادر",
+      "vehicle": "السيارة",
+      "allVehicles": "كل السيارات",
+      "assignedTo": "المكلف",
+      "allStaff": "كل الفريق",
+      "dateFrom": "من",
+      "dateTo": "إلى"
+    },
+    "actions": {
+      "call": "اتصال",
+      "open": "فتح",
+      "backList": "قائمة الطلبات",
+      "viewVehicle": "عرض السيارة",
+      "addNote": "إضافة ملاحظة",
+      "claimSelf": "استلام الطلب",
+      "clearFollowUp": "مسح التذكير",
+      "scheduleTestDrive": "جدولة تجربة قيادة"
+    },
+    "apptActions": {
+      "confirm": "تأكيد",
+      "done": "تم",
+      "noShow": "غائب",
+      "cancel": "إلغاء"
+    },
+    "followUpPresets": {
+      "tomorrow": "غدًا",
+      "plus3": "+3 أيام",
+      "saturday": "السبت"
+    },
+    "detail": {
+      "title": "تفاصيل الطلب",
+      "vehicleTitle": "السيارة المعنية",
+      "originTitle": "المصدر والرسالة",
+      "timelineTitle": "الملاحظات وسجل النشاط",
+      "notePlaceholder": "ملاحظة داخلية (تظهر للفريق فقط)...",
+      "controlsTitle": "المتابعة التجارية",
+      "followUpLabel": "تاريخ المتابعة",
+      "historyTitle": "سجل العميل",
+      "historyEmpty": "لا توجد طلبات أخرى لهذا العميل."
+    },
+    "timeline": {
+      "staff": "الفريق",
+      "noteBadge": "ملاحظة داخلية",
+      "empty": "لا يوجد نشاط مسجل.",
+      "leadCreated": "تم إنشاء الطلب ({{status}})",
+      "statusChanged": "تم تغيير الحالة: {{from}} ← {{to}}",
+      "appointmentEvent": "تجربة قيادة ({{date}} · {{slot}}) — {{status}}"
+    },
+    "calendar": {
+      "prevWeek": "الأسبوع السابق",
+      "nextWeek": "الأسبوع القادم",
+      "today": "اليوم",
+      "emptyDay": "لا توجد مواعيد",
+      "emptyTitle": "لا توجد مواعيد",
+      "emptyBody": "ستظهر طلبات تجارب القيادة هنا."
+    },
+    "dialogs": {
+      "lostTitle": "تحديد الطلب كضائع",
+      "lostReasonLabel": "سبب الفقدان",
+      "confirmLost": "تأكيد (ضائع)",
+      "reserveTitle": "حجز السيارة",
+      "reserveBodyVehicle": "ستتحول حالة السيارة {{vehicle}} ({{ref}}) تلقائيًا إلى محجوزة.",
+      "reserveBodyGeneric": "سيتحول الطلب إلى حالة محجوز.",
+      "depositLabel": "العربون بالدينار (اختياري)",
+      "expiresLabel": "تاريخ انتهاء الحجز (اختياري)",
+      "confirmReserve": "تأكيد الحجز",
+      "convertTitle": "تحويل إلى عملية بيع",
+      "convertBodyVehicle": "ستتحول حالة السيارة {{vehicle}} ({{ref}}) تلقائيًا إلى مباعة وتُحتسب في المبيعات المصرح بها.",
+      "convertBodyGeneric": "أدخل السعر النهائي لتسجيل البيع المصرح به.",
+      "finalPriceLabel": "سعر البيع النهائي (دج)",
+      "confirmConvert": "تأكيد البيع",
+      "scheduleTitle": "جدولة تجربة قيادة",
+      "dateLabel": "التاريخ",
+      "slotLabel": "الفترة",
+      "confirmSchedule": "حفظ الموعد"
+    },
+    "toasts": {
+      "statusUpdated": "تم تحديث حالة الطلب.",
+      "assignedUpdated": "تم تحديث التعيين.",
+      "followUpUpdated": "تم حفظ موعد المتابعة.",
+      "noteAdded": "تمت إضافة الملاحظة.",
+      "apptUpdated": "تم تحديث الموعد.",
+      "apptScheduled": "تمت جدولة تجربة القيادة.",
+      "actionFailed": "تعذر تنفيذ الإجراء."
+    }
+  },
   "placeholders": {
     "phone": "رقم غير مُعدّ بعد",
     "whatsapp": "رقم واتساب غير مُعدّ بعد",

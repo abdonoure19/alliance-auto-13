@@ -24,6 +24,8 @@ const AdminOverviewPage = lazy(() => import('@/pages/admin/AdminOverviewPage'))
 const AdminVehiclesPage = lazy(() => import('@/pages/admin/AdminVehiclesPage'))
 const AdminVehicleWizardPage = lazy(() => import('@/pages/admin/AdminVehicleWizardPage'))
 const AdminVehiclePreviewPage = lazy(() => import('@/pages/admin/AdminVehiclePreviewPage'))
+const AdminLeadsPage = lazy(() => import('@/pages/admin/AdminLeadsPage'))
+const AdminLeadDetailPage = lazy(() => import('@/pages/admin/AdminLeadDetailPage'))
 const AdminPlaceholderPage = lazy(() => import('@/pages/admin/AdminPlaceholderPage'))
 const UiGalleryPage = import.meta.env.DEV ? lazy(() => import('@/pages/dev/UiGalleryPage')) : null
 
@@ -84,7 +86,8 @@ export const router = createBrowserRouter([
       { path: 'vehicules/nouveau', element: page(AdminVehicleWizardPage) },
       { path: 'vehicules/:id/apercu', element: page(AdminVehiclePreviewPage) },
       { path: 'vehicules/:id', element: page(AdminVehicleWizardPage) },
-      { path: 'demandes', element: adminPlaceholder('nav.leads', 7) },
+      { path: 'demandes', element: page(AdminLeadsPage) },
+      { path: 'demandes/:id', element: page(AdminLeadDetailPage) },
       { path: 'contenu', element: adminPlaceholder('nav.content', 8) },
       { path: 'statistiques', element: adminPlaceholder('nav.analytics', 8) },
       { path: 'reglages', element: adminPlaceholder('nav.settings', 8) },

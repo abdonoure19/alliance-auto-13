@@ -314,6 +314,146 @@
       "actionFailed": "Action impossible."
     }
   },
+  "crm": {
+    "tabs": {
+      "leads": "Demandes",
+      "appointments": "Rendez-vous (Essais)"
+    },
+    "views": {
+      "kanban": "Kanban",
+      "list": "Liste"
+    },
+    "status": {
+      "new": "Nouveau",
+      "contacted": "Contacté",
+      "negotiating": "En négociation",
+      "test_drive_scheduled": "Essai prévu",
+      "reserved": "Réservé",
+      "converted": "Converti",
+      "lost": "Perdu"
+    },
+    "types": {
+      "info": "Information",
+      "test_drive": "Essai routier",
+      "purchase": "Achat",
+      "contact": "Contact",
+      "notify": "Alerte disponibilité",
+      "whatsapp_click": "Clic WhatsApp",
+      "phone_click": "Clic Appel"
+    },
+    "lostReasons": {
+      "price": "Prix trop élevé",
+      "bought_elsewhere": "Acheté ailleurs",
+      "no_answer": "Injoignable",
+      "financing": "Financement refusé",
+      "other": "Autre raison"
+    },
+    "apptStatus": {
+      "requested": "Demandé",
+      "confirmed": "Confirmé",
+      "done": "Effectué",
+      "no_show": "Absent",
+      "cancelled": "Annulé"
+    },
+    "slots": {
+      "morning": "Matin (09h–12h)",
+      "afternoon": "Après-midi (14h–18h)"
+    },
+    "unassigned": "Non assigné",
+    "emptyTitle": "Aucune demande",
+    "emptyBody": "Aucune demande ne correspond aux filtres.",
+    "filters": {
+      "searchPlaceholder": "Rechercher client, téléphone ou réf. AA13...",
+      "followUpDue": "Relances du jour / en retard",
+      "status": "Statut",
+      "allStatuses": "Tous les statuts",
+      "source": "Source",
+      "allSources": "Toutes les sources",
+      "vehicle": "Véhicule",
+      "allVehicles": "Tous les véhicules",
+      "assignedTo": "Assigné à",
+      "allStaff": "Toute l'équipe",
+      "dateFrom": "Du",
+      "dateTo": "Au"
+    },
+    "actions": {
+      "call": "Appeler",
+      "open": "Ouvrir",
+      "backList": "Liste des demandes",
+      "viewVehicle": "Voir le véhicule",
+      "addNote": "Ajouter la note",
+      "claimSelf": "Prendre en charge",
+      "clearFollowUp": "Effacer la relance",
+      "scheduleTestDrive": "Planifier un essai routier"
+    },
+    "apptActions": {
+      "confirm": "Confirmer",
+      "done": "Effectué",
+      "noShow": "Absent",
+      "cancel": "Annuler"
+    },
+    "followUpPresets": {
+      "tomorrow": "Demain",
+      "plus3": "+3 jours",
+      "saturday": "Samedi"
+    },
+    "detail": {
+      "title": "Détail de la demande",
+      "vehicleTitle": "Véhicule concerné",
+      "originTitle": "Origine & message",
+      "timelineTitle": "Notes & historique d'activité",
+      "notePlaceholder": "Note interne (visible uniquement par l'équipe)...",
+      "controlsTitle": "Suivi commercial",
+      "followUpLabel": "Date de relance",
+      "historyTitle": "Historique du client",
+      "historyEmpty": "Aucune autre demande pour ce client."
+    },
+    "timeline": {
+      "staff": "Équipe",
+      "noteBadge": "Note interne",
+      "empty": "Aucune activité enregistrée.",
+      "leadCreated": "Demande créée ({{status}})",
+      "statusChanged": "Statut modifié : {{from}} → {{to}}",
+      "appointmentEvent": "Essai routier ({{date}} · {{slot}}) — {{status}}"
+    },
+    "calendar": {
+      "prevWeek": "Semaine précédente",
+      "nextWeek": "Semaine suivante",
+      "today": "Aujourd'hui",
+      "emptyDay": "Aucun essai",
+      "emptyTitle": "Aucun rendez-vous",
+      "emptyBody": "Les demandes d'essai routier apparaîtront ici."
+    },
+    "dialogs": {
+      "lostTitle": "Marquer la demande comme perdue",
+      "lostReasonLabel": "Raison de la perte",
+      "confirmLost": "Confirmer (Perdu)",
+      "reserveTitle": "Réserver le véhicule",
+      "reserveBodyVehicle": "Le véhicule {{vehicle}} ({{ref}}) passera automatiquement en statut Réservé.",
+      "reserveBodyGeneric": "Cette demande passera en statut Réservé.",
+      "depositLabel": "Acompte reçu en DA (optionnel)",
+      "expiresLabel": "Date d'expiration de la réservation (optionnel)",
+      "confirmReserve": "Confirmer la réservation",
+      "convertTitle": "Convertir en vente",
+      "convertBodyVehicle": "Le véhicule {{vehicle}} ({{ref}}) passera automatiquement en statut Vendu et comptera dans les Ventes déclarées.",
+      "convertBodyGeneric": "Indiquez le prix final pour enregistrer la vente déclarée.",
+      "finalPriceLabel": "Prix final de vente (DA)",
+      "confirmConvert": "Confirmer la conversion",
+      "scheduleTitle": "Planifier un essai routier",
+      "dateLabel": "Date",
+      "slotLabel": "Créneau",
+      "confirmSchedule": "Enregistrer l'essai"
+    },
+    "toasts": {
+      "statusUpdated": "Statut de la demande mis à jour.",
+      "assignedUpdated": "Assignation mise à jour.",
+      "followUpUpdated": "Relance enregistrée.",
+      "noteAdded": "Note ajoutée.",
+      "apptUpdated": "Rendez-vous mis à jour.",
+      "apptScheduled": "Essai routier planifié.",
+      "actionFailed": "Action impossible."
+    }
+  },
   "placeholders": {
     "phone": "Numéro à configurer",
     "whatsapp": "WhatsApp à configurer",

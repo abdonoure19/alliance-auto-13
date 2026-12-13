@@ -101,6 +101,10 @@ docs/  stitch-export/  assets/   (références, ne pas modifier)
 - **Pipeline photo navigateur** (`src/lib/imageProcessor.ts`) : redimensionnement automatique max `2400 px` (sans agrandir), compression WebP 0.85 (repli JPEG 0.85), suppression EXIF/GPS via Canvas, avertissements non bloquants `< 1200 px` / image sombre, noms UUID dans `vehicle-media`.
 - **Liste, Wizard 6 étapes & Aperçu** : `/admin/vehicules` (`AdminVehiclesPage.tsx` : recherche, chips statut, tri, swipe + feuille mobile, sélection groupée desktop, modale dédiée `sales` prix/statut uniquement, modale `Vendu` avec lead + `final_price_dzd`), wizard `/admin/vehicules/nouveau` & `/admin/vehicules/:id` (`AdminVehicleWizardPage.tsx` : auto-sauvegarde brouillon, `SearchableSelect`, pré-remplissage `body_type`, aperçu millions, validation stricte `validateVehicleForPublish` avec liens cliquables vers l'étape 1..6, aucune copie FR → AR), aperçu `/admin/vehicules/:id/apercu` (`AdminVehiclePreviewPage.tsx`). Stock dev isolé dans `src/lib/dev/adminVehiclesStore.ts` (absent de `dist/`).
 
+### Conventions établies en Phase 7
+- **CRM SQL** (`20261213000900_admin_crm.sql`) : vues `admin_leads_summary` et `admin_appointments_summary` (`security_invoker`), trigger `log_activity` ajouté sur `appointments`, RPCs atomiques `admin_update_lead_status()` (`lost` exige `lost_reason`, `reserved` crée/met à jour `reservations` et réserve le véhicule, `converted` convertit la réservation et passe le véhicule lié en `sold` avec `sold_at`), `admin_update_appointment_status()`, et `admin_lead_timeline()` (`security definer` filtré par `can_access_lead()`).
+- **CRM UI** (`/admin/demandes`, `/admin/demandes/:id`) : onglets `Demandes` et `Rendez-vous (Essais)` (`?tab=rdv`), filtres communs + « Relances du jour / en retard », liste groupée par statut sur mobile, Kanban 7 colonnes glisser-déposer + bascule Liste sur desktop, modales partagées (`LeadTransitionDialogs.tsx`) pour `Perdu`/`Réservé`/`Converti`, boutons `Appeler` & `WhatsApp` (`bg-whatsapp text-navy-950`), notes internes, timeline, historique client dédupliqué par téléphone et calendrier hebdomadaire des essais (`AppointmentsTab.tsx`). Store dev isolé dans `src/lib/dev/adminLeadsStore.ts` (absent de `dist/`).
+
 ---
 
 ## 3. Design system (extrait de Stitch — implémenté dans `src/index.css`)
@@ -253,7 +257,7 @@ Chaque phase se termine par son checkpoint ; ne pas passer à la suivante sans f
 - [x] **Phase 4 — Backend leads** : `submit-lead`, `track-event`, tous les formulaires, événements, capture source/UTM. ✅ *critère 7 (sans Telegram) et 9.*
 - [x] **Phase 5 — Shell admin & auth** : login, invitations, rôles, bottom tab bar + sidebar, KPI + graphiques. ✅ *critère 8.*
 - [x] **Phase 6 — Gestion véhicules** : liste, wizard 6 étapes (caméra, réordonner, cover), validation de publication, statuts, dupliquer, aperçu. ✅ *critère 5.*
-- [ ] **Phase 7 — CRM** : liste + Kanban, détail lead, notes, relances, historique client, agenda essais, Appeler/WhatsApp. ✅ *un lead New → Converted passe le véhicule en Sold.*
+- [x] **Phase 7 — CRM** : liste + Kanban, détail lead, notes, relances, historique client, agenda essais, Appeler/WhatsApp. ✅ *un lead New → Converted passe le véhicule en Sold.*
 - [ ] **Phase 8 — Contenu, analytics, réglages** : vidéos TikTok, bannières, textes homepage, témoignages, statistiques + funnel + CSV, réglages, suppression des données démo.
 - [ ] **Phase 9 — PWA iPhone** : manifest, icônes, service worker, guide d'installation, safe areas, file hors-ligne, web push. ✅ *critère 6 sur un vrai iPhone.*
 - [ ] **Phase 10 — Assistant Telegram** : bot @BotFather, secrets, `telegram-webhook` + secret token, liaison, commandes slash, puis outils IA + confirmations, puis résumés planifiés. ✅ *critère 10.*
