@@ -1,50 +1,15 @@
-import { useCallback, useSyncExternalStore } from 'react'
+import { useCallback } from 'react'
 
-const KEY = 'aa13:favorites'
-const listeners = new Set<() => void>()
+import { createStoredList } from '@/lib/storedList'
 
-function read(): string[] {
-  try {
-    const raw = window.localStorage.getItem(KEY)
-    const parsed: unknown = raw ? JSON.parse(raw) : []
-    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : []
-  } catch {
-    return []
-  }
-}
+const favorites = createStoredList('aa13:favorites', 100)
 
-let cache: string[] = typeof window === 'undefined' ? [] : read()
-
-function write(ids: string[]) {
-  cache = ids
-  try {
-    window.localStorage.setItem(KEY, JSON.stringify(ids))
-  } catch {
-    /* private mode / quota: keep in memory only */
-  }
-  listeners.forEach((l) => l())
-}
-
-function subscribe(listener: () => void) {
-  listeners.add(listener)
-  const onStorage = (e: StorageEvent) => {
-    if (e.key === KEY) {
-      cache = read()
-      listener()
-    }
-  }
-  window.addEventListener('storage', onStorage)
-  return () => {
-    listeners.delete(listener)
-    window.removeEventListener('storage', onStorage)
-  }
-}
-
-/** Favourite vehicle ids, stored in localStorage (no account needed), synced across tabs. */
+/** Favourite vehicle ids (no account needed). The mobile bottom bar badge reads the same store. */
 export function useFavorites() {
-  const ids = useSyncExternalStore(subscribe, () => cache, () => [])
+  const ids = favorites.useIds()
   const toggle = useCallback((id: string) => {
-    write(cache.includes(id) ? cache.filter((x) => x !== id) : [...cache, id])
+    const current = favorites.get()
+    favorites.set(current.includes(id) ? current.filter((x) => x !== id) : [id, ...current])
   }, [])
   const has = useCallback((id: string) => ids.includes(id), [ids])
   return { ids, count: ids.length, toggle, has }

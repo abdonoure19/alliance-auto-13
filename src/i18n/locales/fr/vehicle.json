@@ -10,7 +10,68 @@
     "fuel": "Énergie",
     "transmission": "Boîte",
     "power": "Puissance",
-    "body": "Carrosserie"
+    "body": "Carrosserie",
+    "engine": "Motorisation",
+    "colorExt": "Couleur extérieure",
+    "colorInt": "Intérieur",
+    "doorsSeats": "Portes / places",
+    "origin": "Provenance",
+    "firstHand": "Première main",
+    "condition": "État",
+    "reference": "Référence",
+    "yes": "Oui",
+    "no": "Non",
+    "doors": "portes",
+    "seats": "places"
   },
-  "whatsappMessage": "Bonjour, je suis intéressé(e) par {{vehicle}} (réf. {{ref}}) : {{url}}"
+  "whatsappMessage": "Bonjour, je suis intéressé(e) par {{vehicle}} (réf. {{ref}}) : {{url}}",
+  "seeAllPhotos": "Voir les {{count}} photos",
+  "video": "Vidéo",
+  "playVideo": "Lire la vidéo",
+  "watchOn": "Voir la vidéo sur {{platform}}",
+  "openPhoto": "Agrandir la photo {{n}}",
+  "prevPhoto": "Photo précédente",
+  "nextPhoto": "Photo suivante",
+  "zoomIn": "Zoomer",
+  "zoomOut": "Dézoomer",
+  "viewerTitle": "Photos et vidéos — {{vehicle}}",
+  "galleryLabel": "Galerie photos",
+  "sections": {
+    "techSheet": "Fiche technique",
+    "equipment": "Équipements",
+    "description": "Description",
+    "inspection": "Points vérifiés",
+    "similar": "Véhicules similaires",
+    "recent": "Consultés récemment"
+  },
+  "featureCategory": {
+    "safety": "Sécurité",
+    "comfort": "Confort",
+    "multimedia": "Multimédia",
+    "exterior": "Extérieur"
+  },
+  "contact": {
+    "eyebrow": "Contact direct showroom",
+    "whatsapp": "Contacter sur WhatsApp",
+    "call": "Appeler le showroom",
+    "testDrive": "Réserver un essai routier",
+    "purchase": "Demande d’achat",
+    "info": "Demande d’information",
+    "share": "Partager cette annonce",
+    "notify": "Me prévenir si disponible",
+    "more": "Plus d’actions",
+    "linkCopied": "Lien copié",
+    "shareFailed": "Impossible de partager. Copiez l’adresse de la page.",
+    "soldDisabled": "Véhicule vendu"
+  },
+  "reservedBanner": {
+    "title": "Ce véhicule est réservé",
+    "body": "Une réservation est en cours. Nous pouvons vous prévenir s’il redevient disponible."
+  },
+  "soldBanner": {
+    "title": "Vendu",
+    "body": "Ce véhicule a trouvé preneur. Découvrez des modèles similaires ci-dessous.",
+    "seeSimilar": "Voir les véhicules similaires"
+  },
+  "demoNotice": "Annonce de démonstration : ce véhicule n’est pas en vente."
 }

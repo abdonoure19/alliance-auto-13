@@ -117,7 +117,7 @@ export function PublicHeader() {
           <Link
             to={lp('/vehicules')}
             aria-label={t('actions.search')}
-            className="inline-flex size-11 items-center justify-center rounded-sm text-white transition-colors duration-tap hover:bg-navy-800 lg:hidden"
+            className="inline-flex size-11 max-[359px]:hidden items-center justify-center rounded-sm text-white transition-colors duration-tap hover:bg-navy-800 lg:hidden"
           >
             <Search className="size-6" aria-hidden="true" />
           </Link>

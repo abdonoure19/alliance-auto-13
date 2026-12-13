@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Toaster } from '@/components/ui/sonner'
 import i18n, { applyLanguage } from '@/i18n'
 import { langFromPath, localizePath, readStoredLang, storeLang, stripLangPrefix } from '@/i18n/locale'
+import { captureAttribution } from '@/lib/attribution'
 import { cn } from '@/lib/utils'
 
 import { DemoBanner } from './DemoBanner'
@@ -32,12 +33,15 @@ export function PublicLayout() {
   const matches = useMatches()
   const hideBottomBar = matches.some((m) => (m.handle as PublicRouteHandle | undefined)?.hideBottomBar)
   const isHome = stripLangPrefix(pathname) === '/'
+  // /v/:reference is language-neutral: it must not overwrite the remembered language it reads.
+  const isShortLink = stripLangPrefix(pathname).startsWith('/v/')
 
   // First visit of the session on a French URL while Arabic was chosen before → same page in Arabic.
   const redirectChecked = useRef(false)
   useEffect(() => {
     if (redirectChecked.current) return
     redirectChecked.current = true
+    captureAttribution(new URLSearchParams(search), pathname)
     try {
       if (sessionStorage.getItem(REDIRECT_FLAG)) return
       sessionStorage.setItem(REDIRECT_FLAG, '1')
@@ -52,18 +56,18 @@ export function PublicLayout() {
   useEffect(() => {
     let alive = true
     void applyLanguage(lang).then(() => alive && setReady(true))
-    storeLang(lang)
+    if (!isShortLink) storeLang(lang)
     return () => {
       alive = false
     }
-  }, [lang])
+  }, [lang, isShortLink])
 
   return (
     <div
       className={cn(
         'flex min-h-dvh flex-col bg-background',
-        // room for the fixed mobile bottom bar so the footer stays reachable
-        !hideBottomBar && 'pb-[calc(64px+env(safe-area-inset-bottom))] lg:pb-0',
+        // room for the fixed 64px mobile bar (bottom bar, or StickyContactBar on vehicle pages)
+        'pb-[calc(64px+env(safe-area-inset-bottom))] lg:pb-0',
       )}
     >
       <a

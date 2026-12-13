@@ -10,7 +10,68 @@
     "fuel": "الوقود",
     "transmission": "علبة السرعات",
     "power": "القوة",
-    "body": "الهيكل"
+    "body": "الهيكل",
+    "engine": "المحرك",
+    "colorExt": "اللون الخارجي",
+    "colorInt": "اللون الداخلي",
+    "doorsSeats": "الأبواب / المقاعد",
+    "origin": "المصدر",
+    "firstHand": "اليد الأولى",
+    "condition": "الحالة",
+    "reference": "المرجع",
+    "yes": "نعم",
+    "no": "لا",
+    "doors": "أبواب",
+    "seats": "مقاعد"
   },
-  "whatsappMessage": "السلام عليكم، أنا مهتم(ة) بـ {{vehicle}} (المرجع {{ref}}): {{url}}"
+  "whatsappMessage": "مرحبًا، أنا مهتم(ة) بـ {{vehicle}} (المرجع {{ref}}): {{url}}",
+  "seeAllPhotos": "عرض كل الصور ({{count}})",
+  "video": "فيديو",
+  "playVideo": "تشغيل الفيديو",
+  "watchOn": "مشاهدة الفيديو على {{platform}}",
+  "openPhoto": "تكبير الصورة {{n}}",
+  "prevPhoto": "الصورة السابقة",
+  "nextPhoto": "الصورة التالية",
+  "zoomIn": "تكبير",
+  "zoomOut": "تصغير",
+  "viewerTitle": "الصور والفيديو — {{vehicle}}",
+  "galleryLabel": "معرض الصور",
+  "sections": {
+    "techSheet": "البطاقة التقنية",
+    "equipment": "التجهيزات",
+    "description": "الوصف",
+    "inspection": "نقاط تم فحصها",
+    "similar": "سيارات مشابهة",
+    "recent": "شوهدت مؤخرًا"
+  },
+  "featureCategory": {
+    "safety": "السلامة",
+    "comfort": "الراحة",
+    "multimedia": "الوسائط المتعددة",
+    "exterior": "المظهر الخارجي"
+  },
+  "contact": {
+    "eyebrow": "تواصل مباشر مع المعرض",
+    "whatsapp": "تواصل عبر واتساب",
+    "call": "اتصل بالمعرض",
+    "testDrive": "حجز تجربة قيادة",
+    "purchase": "طلب شراء",
+    "info": "طلب معلومات",
+    "share": "مشاركة الإعلان",
+    "notify": "أعلموني عند توفرها",
+    "more": "إجراءات أخرى",
+    "linkCopied": "تم نسخ الرابط",
+    "shareFailed": "تعذرت المشاركة. انسخوا عنوان الصفحة.",
+    "soldDisabled": "سيارة مباعة"
+  },
+  "reservedBanner": {
+    "title": "هذه السيارة محجوزة",
+    "body": "يوجد حجز قيد الإجراء. يمكننا إعلامكم إذا أصبحت متوفرة من جديد."
+  },
+  "soldBanner": {
+    "title": "تم البيع",
+    "body": "وجدت هذه السيارة مشتريًا. اكتشفوا سيارات مشابهة أدناه.",
+    "seeSimilar": "عرض السيارات المشابهة"
+  },
+  "demoNotice": "إعلان تجريبي: هذه السيارة ليست للبيع."
 }

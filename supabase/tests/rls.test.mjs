@@ -110,7 +110,7 @@ const counts = await one(`select (select count(*) from wilayas)::int w, (select 
   (select count(*) from vehicles where is_demo)::int v, (select count(*) from vehicle_images)::int i,
   (select count(*) from social_content)::int s, (select count(*) from testimonials)::int t`)
 ok('seed counts (58 wilayas, 25 brands, 12 demo vehicles, 3 social, 0 testimonials)',
-  counts.w === 58 && counts.b === 25 && counts.v === 12 && counts.s === 3 && counts.t === 0 && counts.i === 48, JSON.stringify(counts))
+  counts.w === 58 && counts.b === 25 && counts.v === 12 && counts.s === 3 && counts.t === 0 && counts.i === 72, JSON.stringify(counts))
 const settings = await one(`select phone, whatsapp, email, address_fr, socials, hours, demo_mode from site_settings`)
 ok('site_settings contacts empty, demo on', !settings.phone && !settings.whatsapp && !settings.email && !settings.address_fr
   && Object.keys(settings.socials).length === 0 && Object.keys(settings.hours).length === 0 && settings.demo_mode)
@@ -123,7 +123,7 @@ await as('anon', null, async () => {
   const pv = await tryQ(`select count(*)::int n from public_vehicles`)
   ok('anon reads public_vehicles (12 in demo mode)', pv.ok && pv.rows[0].n === 12, JSON.stringify(pv))
   const card = await tryQ(`select brand_name, model_name, cover_path, second_image_path, image_count, price_dzd from public_vehicles where reference='AA13-0012'`)
-  ok('public_vehicles joins brand/model/cover, hides on_request price', card.ok && card.rows[0].cover_path === '/demo/front.svg' && card.rows[0].price_dzd === null && card.rows[0].image_count === 4, JSON.stringify(card.rows?.[0]))
+  ok('public_vehicles joins brand/model/cover, hides on_request price', card.ok && card.rows[0].cover_path === '/demo/front.svg' && card.rows[0].price_dzd === null && card.rows[0].image_count === 6, JSON.stringify(card.rows?.[0]))
   for (const t of ['customers', 'leads', 'lead_notes', 'profiles', 'analytics_events', 'activity_logs', 'telegram_links', 'telegram_link_codes', 'telegram_pending_actions', 'notifications', 'reservations', 'appointments', 'push_subscriptions']) {
     const r = await tryQ(`select * from public.${t} limit 1`)
     ok(`anon cannot read ${t}`, !r.ok, r.error)

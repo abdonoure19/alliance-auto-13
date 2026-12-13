@@ -17,4 +17,7 @@ export const queryKeys = {
   wilayas: ['wilayas'] as const,
   brands: ['brands'] as const,
   publicVehicles: (params?: unknown) => ['vehicles', 'public', params ?? {}] as const,
+  catalogue: ['vehicles', 'catalogue'] as const,
+  vehicle: (slug: string) => ['vehicles', 'detail', slug] as const,
+  vehicleByReference: (reference: string) => ['vehicles', 'by-reference', reference] as const,
 }

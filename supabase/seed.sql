@@ -327,7 +327,9 @@ begin
     (v_id, '/demo/front.svg', 1600, 1200, 0, true, 'Photo démo — Vue avant trois-quarts', 'صورة تجريبية — منظر أمامي جانبي'),
     (v_id, '/demo/side.svg', 1600, 1200, 1, false, 'Photo démo — Profil', 'صورة تجريبية — منظر جانبي'),
     (v_id, '/demo/rear.svg', 1600, 1200, 2, false, 'Photo démo — Vue arrière trois-quarts', 'صورة تجريبية — منظر خلفي جانبي'),
-    (v_id, '/demo/interior.svg', 1600, 1200, 3, false, 'Photo démo — Habitacle', 'صورة تجريبية — المقصورة الداخلية');
+    (v_id, '/demo/interior.svg', 1600, 1200, 3, false, 'Photo démo — Habitacle', 'صورة تجريبية — المقصورة الداخلية'),
+    (v_id, '/demo/dashboard.svg', 1600, 1200, 4, false, 'Photo démo — Poste de conduite', 'صورة تجريبية — لوحة القيادة'),
+    (v_id, '/demo/wheel.svg', 1600, 1200, 5, false, 'Photo démo — Jante', 'صورة تجريبية — الجنط');
 
   insert into public.vehicle_features (vehicle_id, feature_id)
   select v_id, f.id from public.features f where f.key = any ('{abs,esp,airbags_front,airbags_side,ac_manual,cruise_control,power_windows,bluetooth,usb,touchscreen,rear_camera}'::text[]);
@@ -349,7 +351,9 @@ begin
     (v_id, '/demo/front.svg', 1600, 1200, 0, true, 'Photo démo — Vue avant trois-quarts', 'صورة تجريبية — منظر أمامي جانبي'),
     (v_id, '/demo/side.svg', 1600, 1200, 1, false, 'Photo démo — Profil', 'صورة تجريبية — منظر جانبي'),
     (v_id, '/demo/rear.svg', 1600, 1200, 2, false, 'Photo démo — Vue arrière trois-quarts', 'صورة تجريبية — منظر خلفي جانبي'),
-    (v_id, '/demo/interior.svg', 1600, 1200, 3, false, 'Photo démo — Habitacle', 'صورة تجريبية — المقصورة الداخلية');
+    (v_id, '/demo/interior.svg', 1600, 1200, 3, false, 'Photo démo — Habitacle', 'صورة تجريبية — المقصورة الداخلية'),
+    (v_id, '/demo/dashboard.svg', 1600, 1200, 4, false, 'Photo démo — Poste de conduite', 'صورة تجريبية — لوحة القيادة'),
+    (v_id, '/demo/wheel.svg', 1600, 1200, 5, false, 'Photo démo — Jante', 'صورة تجريبية — الجنط');
 
   insert into public.vehicle_features (vehicle_id, feature_id)
   select v_id, f.id from public.features f where f.key = any ('{abs,esp,airbags_front,airbags_side,ac_manual,power_windows,bluetooth,usb,touchscreen,roof_rails}'::text[]);
@@ -371,7 +375,9 @@ begin
     (v_id, '/demo/front.svg', 1600, 1200, 0, true, 'Photo démo — Vue avant trois-quarts', 'صورة تجريبية — منظر أمامي جانبي'),
     (v_id, '/demo/side.svg', 1600, 1200, 1, false, 'Photo démo — Profil', 'صورة تجريبية — منظر جانبي'),
     (v_id, '/demo/rear.svg', 1600, 1200, 2, false, 'Photo démo — Vue arrière trois-quarts', 'صورة تجريبية — منظر خلفي جانبي'),
-    (v_id, '/demo/interior.svg', 1600, 1200, 3, false, 'Photo démo — Habitacle', 'صورة تجريبية — المقصورة الداخلية');
+    (v_id, '/demo/interior.svg', 1600, 1200, 3, false, 'Photo démo — Habitacle', 'صورة تجريبية — المقصورة الداخلية'),
+    (v_id, '/demo/dashboard.svg', 1600, 1200, 4, false, 'Photo démo — Poste de conduite', 'صورة تجريبية — لوحة القيادة'),
+    (v_id, '/demo/wheel.svg', 1600, 1200, 5, false, 'Photo démo — Jante', 'صورة تجريبية — الجنط');
 
   insert into public.vehicle_features (vehicle_id, feature_id)
   select v_id, f.id from public.features f where f.key = any ('{abs,esp,airbags_front,airbags_side,airbags_curtain,climate_auto,cruise_control,keyless,push_start,touchscreen,apple_carplay,android_auto,digital_cluster,led_headlights,alloy_wheels}'::text[]);
@@ -393,7 +399,9 @@ begin
     (v_id, '/demo/front.svg', 1600, 1200, 0, true, 'Photo démo — Vue avant trois-quarts', 'صورة تجريبية — منظر أمامي جانبي'),
     (v_id, '/demo/side.svg', 1600, 1200, 1, false, 'Photo démo — Profil', 'صورة تجريبية — منظر جانبي'),
     (v_id, '/demo/rear.svg', 1600, 1200, 2, false, 'Photo démo — Vue arrière trois-quarts', 'صورة تجريبية — منظر خلفي جانبي'),
-    (v_id, '/demo/interior.svg', 1600, 1200, 3, false, 'Photo démo — Habitacle', 'صورة تجريبية — المقصورة الداخلية');
+    (v_id, '/demo/interior.svg', 1600, 1200, 3, false, 'Photo démo — Habitacle', 'صورة تجريبية — المقصورة الداخلية'),
+    (v_id, '/demo/dashboard.svg', 1600, 1200, 4, false, 'Photo démo — Poste de conduite', 'صورة تجريبية — لوحة القيادة'),
+    (v_id, '/demo/wheel.svg', 1600, 1200, 5, false, 'Photo démo — Jante', 'صورة تجريبية — الجنط');
 
   insert into public.vehicle_features (vehicle_id, feature_id)
   select v_id, f.id from public.features f where f.key = any ('{abs,esp,airbags_front,airbags_side,airbags_curtain,lane_assist,climate_auto,adaptive_cruise,touchscreen,apple_carplay,android_auto,digital_cluster,led_headlights,alloy_wheels,parking_sensors_rear}'::text[]);
@@ -415,7 +423,9 @@ begin
     (v_id, '/demo/front.svg', 1600, 1200, 0, true, 'Photo démo — Vue avant trois-quarts', 'صورة تجريبية — منظر أمامي جانبي'),
     (v_id, '/demo/side.svg', 1600, 1200, 1, false, 'Photo démo — Profil', 'صورة تجريبية — منظر جانبي'),
     (v_id, '/demo/rear.svg', 1600, 1200, 2, false, 'Photo démo — Vue arrière trois-quarts', 'صورة تجريبية — منظر خلفي جانبي'),
-    (v_id, '/demo/interior.svg', 1600, 1200, 3, false, 'Photo démo — Habitacle', 'صورة تجريبية — المقصورة الداخلية');
+    (v_id, '/demo/interior.svg', 1600, 1200, 3, false, 'Photo démo — Habitacle', 'صورة تجريبية — المقصورة الداخلية'),
+    (v_id, '/demo/dashboard.svg', 1600, 1200, 4, false, 'Photo démo — Poste de conduite', 'صورة تجريبية — لوحة القيادة'),
+    (v_id, '/demo/wheel.svg', 1600, 1200, 5, false, 'Photo démo — Jante', 'صورة تجريبية — الجنط');
 
   insert into public.vehicle_features (vehicle_id, feature_id)
   select v_id, f.id from public.features f where f.key = any ('{abs,esp,airbags_front,airbags_side,airbags_curtain,climate_dual,adaptive_cruise,keyless,touchscreen,apple_carplay,android_auto,gps,led_headlights,alloy_wheels,parking_sensors_rear,parking_sensors_front,electric_tailgate}'::text[]);
@@ -437,7 +447,9 @@ begin
     (v_id, '/demo/front.svg', 1600, 1200, 0, true, 'Photo démo — Vue avant trois-quarts', 'صورة تجريبية — منظر أمامي جانبي'),
     (v_id, '/demo/side.svg', 1600, 1200, 1, false, 'Photo démo — Profil', 'صورة تجريبية — منظر جانبي'),
     (v_id, '/demo/rear.svg', 1600, 1200, 2, false, 'Photo démo — Vue arrière trois-quarts', 'صورة تجريبية — منظر خلفي جانبي'),
-    (v_id, '/demo/interior.svg', 1600, 1200, 3, false, 'Photo démo — Habitacle', 'صورة تجريبية — المقصورة الداخلية');
+    (v_id, '/demo/interior.svg', 1600, 1200, 3, false, 'Photo démo — Habitacle', 'صورة تجريبية — المقصورة الداخلية'),
+    (v_id, '/demo/dashboard.svg', 1600, 1200, 4, false, 'Photo démo — Poste de conduite', 'صورة تجريبية — لوحة القيادة'),
+    (v_id, '/demo/wheel.svg', 1600, 1200, 5, false, 'Photo démo — Jante', 'صورة تجريبية — الجنط');
 
   insert into public.vehicle_features (vehicle_id, feature_id)
   select v_id, f.id from public.features f where f.key = any ('{abs,esp,airbags_front,ac_manual,power_windows,electric_mirrors,bluetooth,usb,touchscreen}'::text[]);
@@ -459,7 +471,12 @@ begin
     (v_id, '/demo/front.svg', 1600, 1200, 0, true, 'Photo démo — Vue avant trois-quarts', 'صورة تجريبية — منظر أمامي جانبي'),
     (v_id, '/demo/side.svg', 1600, 1200, 1, false, 'Photo démo — Profil', 'صورة تجريبية — منظر جانبي'),
     (v_id, '/demo/rear.svg', 1600, 1200, 2, false, 'Photo démo — Vue arrière trois-quarts', 'صورة تجريبية — منظر خلفي جانبي'),
-    (v_id, '/demo/interior.svg', 1600, 1200, 3, false, 'Photo démo — Habitacle', 'صورة تجريبية — المقصورة الداخلية');
+    (v_id, '/demo/interior.svg', 1600, 1200, 3, false, 'Photo démo — Habitacle', 'صورة تجريبية — المقصورة الداخلية'),
+    (v_id, '/demo/dashboard.svg', 1600, 1200, 4, false, 'Photo démo — Poste de conduite', 'صورة تجريبية — لوحة القيادة'),
+    (v_id, '/demo/wheel.svg', 1600, 1200, 5, false, 'Photo démo — Jante', 'صورة تجريبية — الجنط');
+
+  insert into public.vehicle_videos (vehicle_id, kind, url, thumbnail_path, sort_order)
+  values (v_id, 'tiktok', 'https://www.tiktok.com/', '/demo/video.svg', 0);
 
   insert into public.vehicle_features (vehicle_id, feature_id)
   select v_id, f.id from public.features f where f.key = any ('{abs,esp,airbags_front,airbags_side,airbags_curtain,aeb,lane_assist,climate_auto,adaptive_cruise,keyless,push_start,rear_camera,touchscreen,apple_carplay,android_auto,led_headlights,alloy_wheels}'::text[]);
@@ -481,7 +498,12 @@ begin
     (v_id, '/demo/front.svg', 1600, 1200, 0, true, 'Photo démo — Vue avant trois-quarts', 'صورة تجريبية — منظر أمامي جانبي'),
     (v_id, '/demo/side.svg', 1600, 1200, 1, false, 'Photo démo — Profil', 'صورة تجريبية — منظر جانبي'),
     (v_id, '/demo/rear.svg', 1600, 1200, 2, false, 'Photo démo — Vue arrière trois-quarts', 'صورة تجريبية — منظر خلفي جانبي'),
-    (v_id, '/demo/interior.svg', 1600, 1200, 3, false, 'Photo démo — Habitacle', 'صورة تجريبية — المقصورة الداخلية');
+    (v_id, '/demo/interior.svg', 1600, 1200, 3, false, 'Photo démo — Habitacle', 'صورة تجريبية — المقصورة الداخلية'),
+    (v_id, '/demo/dashboard.svg', 1600, 1200, 4, false, 'Photo démo — Poste de conduite', 'صورة تجريبية — لوحة القيادة'),
+    (v_id, '/demo/wheel.svg', 1600, 1200, 5, false, 'Photo démo — Jante', 'صورة تجريبية — الجنط');
+
+  insert into public.vehicle_videos (vehicle_id, kind, url, thumbnail_path, sort_order)
+  values (v_id, 'tiktok', 'https://www.tiktok.com/', '/demo/video.svg', 0);
 
   insert into public.vehicle_features (vehicle_id, feature_id)
   select v_id, f.id from public.features f where f.key = any ('{abs,esp,airbags_front,airbags_side,airbags_curtain,aeb,lane_assist,blind_spot,climate_dual,adaptive_cruise,keyless,push_start,heated_seats,panoramic_roof,rear_camera,touchscreen,apple_carplay,android_auto,gps,digital_cluster,wireless_charging,led_headlights,alloy_wheels,electric_tailgate}'::text[]);
@@ -503,7 +525,9 @@ begin
     (v_id, '/demo/front.svg', 1600, 1200, 0, true, 'Photo démo — Vue avant trois-quarts', 'صورة تجريبية — منظر أمامي جانبي'),
     (v_id, '/demo/side.svg', 1600, 1200, 1, false, 'Photo démo — Profil', 'صورة تجريبية — منظر جانبي'),
     (v_id, '/demo/rear.svg', 1600, 1200, 2, false, 'Photo démo — Vue arrière trois-quarts', 'صورة تجريبية — منظر خلفي جانبي'),
-    (v_id, '/demo/interior.svg', 1600, 1200, 3, false, 'Photo démo — Habitacle', 'صورة تجريبية — المقصورة الداخلية');
+    (v_id, '/demo/interior.svg', 1600, 1200, 3, false, 'Photo démo — Habitacle', 'صورة تجريبية — المقصورة الداخلية'),
+    (v_id, '/demo/dashboard.svg', 1600, 1200, 4, false, 'Photo démo — Poste de conduite', 'صورة تجريبية — لوحة القيادة'),
+    (v_id, '/demo/wheel.svg', 1600, 1200, 5, false, 'Photo démo — Jante', 'صورة تجريبية — الجنط');
 
   insert into public.vehicle_features (vehicle_id, feature_id)
   select v_id, f.id from public.features f where f.key = any ('{abs,esp,airbags_front,ac_manual,power_windows,bluetooth,usb}'::text[]);
@@ -525,7 +549,9 @@ begin
     (v_id, '/demo/front.svg', 1600, 1200, 0, true, 'Photo démo — Vue avant trois-quarts', 'صورة تجريبية — منظر أمامي جانبي'),
     (v_id, '/demo/side.svg', 1600, 1200, 1, false, 'Photo démo — Profil', 'صورة تجريبية — منظر جانبي'),
     (v_id, '/demo/rear.svg', 1600, 1200, 2, false, 'Photo démo — Vue arrière trois-quarts', 'صورة تجريبية — منظر خلفي جانبي'),
-    (v_id, '/demo/interior.svg', 1600, 1200, 3, false, 'Photo démo — Habitacle', 'صورة تجريبية — المقصورة الداخلية');
+    (v_id, '/demo/interior.svg', 1600, 1200, 3, false, 'Photo démo — Habitacle', 'صورة تجريبية — المقصورة الداخلية'),
+    (v_id, '/demo/dashboard.svg', 1600, 1200, 4, false, 'Photo démo — Poste de conduite', 'صورة تجريبية — لوحة القيادة'),
+    (v_id, '/demo/wheel.svg', 1600, 1200, 5, false, 'Photo démo — Jante', 'صورة تجريبية — الجنط');
 
   insert into public.vehicle_features (vehicle_id, feature_id)
   select v_id, f.id from public.features f where f.key = any ('{abs,esp,airbags_front,airbags_side,airbags_curtain,climate_auto,cruise_control,keyless,push_start,panoramic_roof,camera_360,touchscreen,apple_carplay,android_auto,digital_cluster,wireless_charging,led_headlights,alloy_wheels}'::text[]);
@@ -547,7 +573,9 @@ begin
     (v_id, '/demo/front.svg', 1600, 1200, 0, true, 'Photo démo — Vue avant trois-quarts', 'صورة تجريبية — منظر أمامي جانبي'),
     (v_id, '/demo/side.svg', 1600, 1200, 1, false, 'Photo démo — Profil', 'صورة تجريبية — منظر جانبي'),
     (v_id, '/demo/rear.svg', 1600, 1200, 2, false, 'Photo démo — Vue arrière trois-quarts', 'صورة تجريبية — منظر خلفي جانبي'),
-    (v_id, '/demo/interior.svg', 1600, 1200, 3, false, 'Photo démo — Habitacle', 'صورة تجريبية — المقصورة الداخلية');
+    (v_id, '/demo/interior.svg', 1600, 1200, 3, false, 'Photo démo — Habitacle', 'صورة تجريبية — المقصورة الداخلية'),
+    (v_id, '/demo/dashboard.svg', 1600, 1200, 4, false, 'Photo démo — Poste de conduite', 'صورة تجريبية — لوحة القيادة'),
+    (v_id, '/demo/wheel.svg', 1600, 1200, 5, false, 'Photo démo — Jante', 'صورة تجريبية — الجنط');
 
   insert into public.vehicle_features (vehicle_id, feature_id)
   select v_id, f.id from public.features f where f.key = any ('{abs,esp,airbags_front,airbags_side,climate_auto,cruise_control,keyless,push_start,sunroof,rear_camera,touchscreen,apple_carplay,android_auto,led_headlights,alloy_wheels}'::text[]);
@@ -569,7 +597,12 @@ begin
     (v_id, '/demo/front.svg', 1600, 1200, 0, true, 'Photo démo — Vue avant trois-quarts', 'صورة تجريبية — منظر أمامي جانبي'),
     (v_id, '/demo/side.svg', 1600, 1200, 1, false, 'Photo démo — Profil', 'صورة تجريبية — منظر جانبي'),
     (v_id, '/demo/rear.svg', 1600, 1200, 2, false, 'Photo démo — Vue arrière trois-quarts', 'صورة تجريبية — منظر خلفي جانبي'),
-    (v_id, '/demo/interior.svg', 1600, 1200, 3, false, 'Photo démo — Habitacle', 'صورة تجريبية — المقصورة الداخلية');
+    (v_id, '/demo/interior.svg', 1600, 1200, 3, false, 'Photo démo — Habitacle', 'صورة تجريبية — المقصورة الداخلية'),
+    (v_id, '/demo/dashboard.svg', 1600, 1200, 4, false, 'Photo démo — Poste de conduite', 'صورة تجريبية — لوحة القيادة'),
+    (v_id, '/demo/wheel.svg', 1600, 1200, 5, false, 'Photo démo — Jante', 'صورة تجريبية — الجنط');
+
+  insert into public.vehicle_videos (vehicle_id, kind, url, thumbnail_path, sort_order)
+  values (v_id, 'tiktok', 'https://www.tiktok.com/', '/demo/video.svg', 0);
 
   insert into public.vehicle_features (vehicle_id, feature_id)
   select v_id, f.id from public.features f where f.key = any ('{abs,esp,airbags_front,airbags_side,airbags_curtain,aeb,lane_assist,blind_spot,climate_dual,adaptive_cruise,keyless,push_start,leather_seats,electric_seats,heated_seats,panoramic_roof,camera_360,touchscreen,apple_carplay,android_auto,gps,digital_cluster,premium_audio,wireless_charging,led_headlights,alloy_wheels,electric_tailgate}'::text[]);

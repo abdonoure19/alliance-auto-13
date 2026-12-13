@@ -65,6 +65,16 @@ docs/  stitch-export/  assets/   (références, ne pas modifier)
 - **Composants partagés** : `components/ui` (shadcn restylés : Button `primary`, Badge new/used/available/reserved/sold/negotiable/demo, Dialog, Sheet `side=start|end|bottom`, BottomSheet (vaul, poignée), Tabs, Accordion, Toaster sonner, Skeleton, Breadcrumb, DropdownMenu) · `components/shared` (PriceDisplay, SpecLine, LanguageSwitch, Logo, Seo, PageHeader, EmptyState, ErrorState). Galerie visuelle **dev uniquement** : `/dev/ui` et `/ar/dev/ui` (exclue du build).
 - **Navigateur intégré** : quand le panneau est caché, ni `requestAnimationFrame` ni les événements `scroll` ne se déclenchent → tester le scroll avec la molette (`computer scroll`) + capture.
 
+### Conventions établies en Phase 2
+- **Données catalogue** : `useCatalogue()` charge un **instantané unique** (`public_vehicles` + marques + modèles actifs) ; filtres, tri et compteurs par facette sont calculés côté client (`src/lib/catalogue/filters.ts`) — adapté au stock d'un seul concessionnaire. Les vendus (< 30 j) sont dans l'instantané mais exclus des listes ; ils restent visibles dans les favoris et en fiche. `useVehicleDetail(slug)` → `null` = 404.
+- **Fallback démo** : si `import.meta.env.DEV && !supabase`, `src/lib/data/demo/` (import dynamique, **absent du build prod**) sert les 12 véhicules du seed (6 photos chacun, 3 vidéos). `supabase/seed.sql` et `src/lib/data/demo/dataset.ts` sont **générés** : `python scripts/gen_seed.py supabase/seed.sql` puis `python scripts/gen_demo_ts.py` — ne pas les éditer à la main.
+- **Filtres dans l'URL** : `q, etat (neuf|occasion), marque (liste), modele (si 1 marque), min, max, annee_min, annee_max, km_max, carburant, boite, carrosserie, dispo (disponible|reserve), sort (absent = recent), page (absent = 1)`. Listes séparées par des virgules. `useCatalogueFilters()` remplace l'entrée d'historique et remet `page` à 1 ; `ScrollRestoration` rétablit le défilement au retour.
+- **Images** : `imageSources(path)` (`src/lib/images.ts`) → srcset 480/960/1600/2400. `VITE_IMAGE_MODE=transform` (Supabase image transformations) ou `variants` (`nom-960.webp`…) ; chemins locaux `/…` servis tels quels.
+- **Contacts en dev** : `VITE_DEV_WHATSAPP` / `VITE_DEV_PHONE` (`.env.local`, numéros **fictifs**, ignorés en prod). Sans numéro : boutons WhatsApp/Appeler masqués, action principale = « Demande d'information ».
+- **Formulaires** : `LeadDialog` (zod + react-hook-form, honeypot `website`) appelle `submitLead()` (`src/lib/leads.ts`) qui lève `LeadsNotAvailableError` jusqu'à la Phase 4.
+- **Attribution** : `?src` + `utm_*` mémorisés en `sessionStorage` (`aa13:attribution`, premier contact) par `captureAttribution()`. `/v/:reference` est neutre en langue (ne réécrit pas `aa13:lang`) et redirige vers `/ar/…` si l'arabe est mémorisé.
+- **RTL** : titres latins (modèle/version) dans `<bdi>` sinon « 208 Allure » devient « Allure 1.2 208 » en arabe.
+
 ---
 
 ## 3. Design system (extrait de Stitch — implémenté dans `src/index.css`)
@@ -212,7 +222,7 @@ Chaque phase se termine par son checkpoint ; ne pas passer à la suivante sans f
 
 - [x] **Phase 0 — Initialisation** : Vite + React + TS + Tailwind v4 + shadcn/ui + Supabase CLI (`supabase init`), tokens Stitch, CLAUDE.md.
 - [x] **Phase 1 — Fondations** : toutes les tables, enums, séquences, triggers, vues, RLS, buckets, seed (marques/modèles DZ, features, 58 wilayas, 12 véhicules démo `is_demo`) ; tokens, polices, i18n fr/ar + RTL, shells de layout, composants partagés. ✅ *anon ne lit que `public_vehicles` ; `/ar` est RTL.*
-- [ ] **Phase 2 — Catalogue & fiche véhicule** : VehicleCard, catalogue avec filtres URL + FilterSheet mobile, fiche avec galerie, viewer plein écran, StickyContactBar, lien WhatsApp. ✅ *critères 1–4.*
+- [x] **Phase 2 — Catalogue & fiche véhicule** : VehicleCard, catalogue avec filtres URL + FilterSheet mobile, fiche avec galerie, viewer plein écran, StickyContactBar, lien WhatsApp. ✅ *critères 1–4.*
 - [ ] **Phase 3 — Homepage & pages publiques** : hero, quick search compteur live, vedette, arrivages, marques, vidéos (modal TikTok), témoignages, contact, À propos, FAQ, légal, 404. ✅ *tous les textes et contacts lus depuis `site_settings`.*
 - [ ] **Phase 4 — Backend leads** : `submit-lead`, `track-event`, tous les formulaires, événements, capture source/UTM. ✅ *critère 7 (sans Telegram) et 9.*
 - [ ] **Phase 5 — Shell admin & auth** : login, invitations, rôles, bottom tab bar + sidebar, KPI + graphiques. ✅ *critère 8.*

@@ -9,6 +9,10 @@ export async function fetchWilayas(): Promise<Pick<WilayaRow, 'code' | 'name_fr'
 }
 
 export async function countPublicVehicles(): Promise<number> {
+  if (import.meta.env.DEV && !supabase) {
+    const { vehicles } = await (await import('./demo/source')).fetchCatalogue()
+    return vehicles.filter((v) => v.status !== 'sold').length
+  }
   if (!supabase) return 0
   const { count, error } = await supabase
     .from('public_vehicles')

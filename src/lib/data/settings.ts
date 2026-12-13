@@ -22,6 +22,7 @@ export const EMPTY_SETTINGS: PublicSiteSettingsRow = {
 }
 
 export async function fetchPublicSiteSettings(): Promise<PublicSiteSettingsRow> {
+  if (import.meta.env.DEV && !supabase) return (await import('./demo/source')).demoSettings(EMPTY_SETTINGS)
   if (!supabase) return EMPTY_SETTINGS
   const { data, error } = await supabase.from('public_site_settings').select('*').maybeSingle()
   if (error) throw error

@@ -35,7 +35,9 @@
     "share": "Partager",
     "search": "Rechercher",
     "more": "Plus d'actions",
-    "home": "Retour à l'accueil"
+    "home": "Retour à l'accueil",
+    "copyLink": "Copier le lien",
+    "cancel": "Annuler"
   },
   "language": {
     "switchLabel": "FR / ع",

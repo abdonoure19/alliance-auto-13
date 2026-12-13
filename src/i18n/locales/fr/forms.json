@@ -7,6 +7,36 @@
   "submit": "Envoyer",
   "errors": {
     "required": "Champ obligatoire",
-    "phone": "Numéro algérien invalide (05, 06, 07 ou +213)"
-  }
+    "phone": "Numéro algérien invalide (05, 06, 07 ou +213)",
+    "date": "Choisissez une date à partir de demain",
+    "consent": "Votre accord est nécessaire"
+  },
+  "dialogs": {
+    "test_drive": {
+      "title": "Réserver un essai routier",
+      "description": "Choisissez un jour et un créneau, nous confirmons le rendez-vous."
+    },
+    "purchase": {
+      "title": "Demande d’achat",
+      "description": "Laissez vos coordonnées, un conseiller vous rappelle."
+    },
+    "info": {
+      "title": "Demande d’information",
+      "description": "Posez votre question, nous vous répondons rapidement."
+    },
+    "notify": {
+      "title": "Me prévenir si disponible",
+      "description": "Nous vous contactons si ce véhicule redevient disponible."
+    }
+  },
+  "vehicle": "Véhicule",
+  "preferredDate": "Date souhaitée",
+  "slot": "Créneau",
+  "slots": {
+    "morning": "Matin",
+    "afternoon": "Après-midi"
+  },
+  "optional": "facultatif",
+  "messagePlaceholder": "Votre question",
+  "notAvailableYet": "L’envoi en ligne n’est pas encore disponible. Merci de réessayer un peu plus tard."
 }
