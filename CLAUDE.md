@@ -119,6 +119,11 @@ docs/  stitch-export/  assets/   (références, ne pas modifier)
 - **Webhook, Outils IA & Alertes** : `telegram-webhook` (contrôle `X-Telegram-Bot-Api-Secret-Token`, Zod, `/start`, `/aide`, `/lier`, `/stats`, `/demandes`, `/resume`, `/langue`, orchestration `_shared/telegram-ai.ts` + 11 outils paramétrés `_shared/telegram-tools.ts`, confirmations inline `Confirmer`/`Annuler`), `telegram-notify` + canal `telegram` dans `submit-lead` (`_shared/env.ts`), `daily-summary`, `weekly-summary`, `follow-up-reminders`.
 - **Secrets & `setWebhook`** (jamais dans `src/` ni `dist/`) : `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `AI_API_KEY` (+ optionnels `AI_API_URL`, `AI_MODEL`, `CRON_SECRET`, `SITE_URL`). Commande `setWebhook` : `curl -X POST "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/setWebhook" -d "url=https://<PROJECT_REF>.supabase.co/functions/v1/telegram-webhook" -d "secret_token=<TELEGRAM_WEBHOOK_SECRET>"`.
 
+### Conventions établies en Phase 11
+- **Partage social & Sitemap Edge Functions** (`share-preview`, `sitemap`) : `_shared/share-preview.ts` lit `public_vehicles` + `public_site_settings`, échappe tout HTML, génère OG (`1200×630` Supabase render/logo) + JSON-LD `Car`/`Offer`, sert HTTP `200` sans redirection aux crawlers (`WhatsApp`, `facebookexternalhit`, `Twitterbot`, `TelegramBot`, `TikTok`, `Googlebot`...), redirige les navigateurs humains vers `/vehicules/:slug?src=share` (conservant UTM/`src`), et retourne `404` sur `draft`/`archived`/inexistant. `_shared/sitemap.ts` produit le XML bilingue (`hreflang="fr"|"ar"|"x-default"`) excluant non-publics et démo si `demo_mode = false`.
+- **Rewrites & Robots** : `public/_redirects` (Cloudflare Pages) et `vercel.json` (Vercel) mappent `/v/:reference`, `/ar/v/:reference`, `/p/vehicules/:slug` → `share-preview` et `/sitemap.xml` → `sitemap` (remplacer `<PROJECT_REF>` par l'ID projet Supabase avant déploiement). `public/robots.txt` autorise `/` et bloque `/admin`.
+- **SEO & Performance** : `src/lib/seoJsonLd.ts` (`buildAutoDealerJsonLd` sans champs inventés, `buildCarOfferJsonLd`, `buildBreadcrumbJsonLd`), `Seo.tsx` (`canonical` propre, `hreflang`, `og:*`, JSON-LD), et séparation complète du shell admin dans `AdminRouteShell.tsx` lazy-loadé (entrée publique `index.js` à ~31 Ko gzip, zéro admin/Recharts côté visiteur, `fetchPriority="high"` + `loading="eager"` sur hero/1re photo galerie).
+
 ---
 
 ## 3. Design system (extrait de Stitch — implémenté dans `src/index.css`)
@@ -275,7 +280,7 @@ Chaque phase se termine par son checkpoint ; ne pas passer à la suivante sans f
 - [x] **Phase 8 — Contenu, analytics, réglages** : vidéos TikTok, bannières, textes homepage, témoignages, statistiques + funnel + CSV, réglages, suppression des données démo. ✅ *oEmbed TikTok, consentement témoignages, analytics scopées par rôle, export CSV sûr, purge démo atomique.*
 - [x] **Phase 9 — PWA iPhone** : manifest, icônes, service worker, guide d'installation, safe areas, file hors-ligne, web push. ✅ *manifeste `/admin`, SW `injectManifest`, file IndexedDB + bannière sync, Web Push VAPID/RFC 8291 + nettoyage `410`, parcours Critère 6.*
 - [x] **Phase 10 — Assistant Telegram** : bot @BotFather, secrets, `telegram-webhook` + secret token, liaison, commandes slash, puis outils IA + confirmations, puis résumés planifiés. ✅ *critère 10 (`telegram-webhook`, `/lier` 6 chiffres, outils IA scopés par rôle, confirmation 5 min, `actor_channel = 'telegram'`, résumés & rappels).*
-- [ ] **Phase 11 — SEO & partage** : `share-preview`, liens courts, sitemap, JSON-LD, hreflang, robots.txt, passe performance. ✅ *critères 11–13.*
+- [x] **Phase 11 — SEO & partage** : `share-preview`, liens courts, sitemap, JSON-LD, hreflang, robots.txt, passe performance. ✅ *critères 11–13 (`share-preview`, `sitemap.xml`, `AutoDealer`/`Car`+`Offer`/`FAQPage`/`BreadcrumbList`, `hreflang`, `robots.txt`, séparation `AdminRouteShell`, scan `dist/`).*
 - [ ] **Phase 12 — Lancement** : réglages remplis par l'owner, vrais véhicules, suppression démo, domaine, liens courts dans les bios. ✅ *les 14 critères d'acceptation.*
 
 ## 11. Questions ouvertes (owner)

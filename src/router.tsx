@@ -1,12 +1,12 @@
 import { lazy, Suspense, type ComponentType } from 'react'
 import { createBrowserRouter, type RouteObject } from 'react-router'
 
-import { AdminLayout } from '@/components/layout/AdminLayout'
 import { PublicLayout, type PublicRouteHandle } from '@/components/layout/PublicLayout'
-import { AdminAuthProvider } from '@/contexts/AdminAuthContext'
 
 // Route-based code splitting (this module only builds the route table; not a fast-refresh boundary)
 /* oxlint-disable react/only-export-components */
+const AdminAuthShell = lazy(() => import('@/components/layout/AdminRouteShell').then((m) => ({ default: m.AdminAuthShell })))
+const AdminLoginShell = lazy(() => import('@/components/layout/AdminRouteShell').then((m) => ({ default: m.AdminLoginShell })))
 const HomePage = lazy(() => import('@/pages/public/HomePage'))
 const NotFoundPage = lazy(() => import('@/pages/public/NotFoundPage'))
 const ShortLinkPage = lazy(() => import('@/pages/public/ShortLinkPage'))
@@ -71,14 +71,18 @@ function publicRoutes(): RouteObject[] {
 export const router = createBrowserRouter([
   {
     path: '/admin/login',
-    element: <AdminAuthProvider>{page(AdminLoginPage)}</AdminAuthProvider>,
+    element: (
+      <Suspense fallback={<div className="min-h-dvh bg-graphite-100 dark:bg-navy-950" aria-busy="true" />}>
+        <AdminLoginShell>{page(AdminLoginPage)}</AdminLoginShell>
+      </Suspense>
+    ),
   },
   {
     path: '/admin',
     element: (
-      <AdminAuthProvider>
-        <AdminLayout />
-      </AdminAuthProvider>
+      <Suspense fallback={<div className="min-h-dvh bg-graphite-100 dark:bg-navy-950" aria-busy="true" />}>
+        <AdminAuthShell />
+      </Suspense>
     ),
     children: [
       { index: true, element: page(AdminOverviewPage) },

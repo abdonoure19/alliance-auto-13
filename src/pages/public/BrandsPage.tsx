@@ -7,8 +7,10 @@ import { PageHeader } from '@/components/shared/PageHeader'
 import { Seo } from '@/components/shared/Seo'
 import { EmptyState, ErrorState } from '@/components/shared/States'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useLocalePath } from '@/hooks/useLang'
 import { useCatalogue } from '@/hooks/useVehicles'
 import { brandStock } from '@/lib/catalogue/home'
+import { buildBreadcrumbJsonLd, resolveSiteOrigin } from '@/lib/seoJsonLd'
 import type { BrandOrigin } from '@/types/database'
 
 type OriginFilter = 'all' | Exclude<BrandOrigin, 'other'>
@@ -17,15 +19,23 @@ const ORIGINS: OriginFilter[] = ['all', 'europe', 'asia', 'america']
 /** /marques — every brand in stock with its live count, filterable by origin. */
 export default function BrandsPage() {
   const { t } = useTranslation('pages')
+  const lp = useLocalePath()
   const { data, isPending, isError, refetch } = useCatalogue()
   const [origin, setOrigin] = useState<OriginFilter>('all')
   const all = useMemo(() => (data ? brandStock(data.vehicles, data.brands) : []), [data])
   const available = ORIGINS.filter((o) => o === 'all' || all.some((i) => i.brand.origin === o))
   const items = origin === 'all' ? all : all.filter((i) => i.brand.origin === origin)
+  const jsonLd = buildBreadcrumbJsonLd(
+    [
+      { name: t('common:nav.home'), path: lp('/') },
+      { name: t('brandsPage.title'), path: lp('/marques') },
+    ],
+    resolveSiteOrigin(),
+  )
 
   return (
     <div className="flex-1 bg-graphite-100">
-      <Seo title={t('brandsPage.title')} description={t('brandsPage.description')} />
+      <Seo title={t('brandsPage.title')} description={t('brandsPage.description')} jsonLd={jsonLd} />
       <PageHeader eyebrow={t('brandsPage.eyebrow')} title={t('brandsPage.title')}>
         <p className="max-w-prose text-body-md text-graphite-500">{t('brandsPage.description')}</p>
       </PageHeader>

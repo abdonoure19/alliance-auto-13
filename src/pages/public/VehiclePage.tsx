@@ -39,6 +39,8 @@ import { track } from '@/lib/analytics'
 import type { VehicleDetail } from '@/lib/data/types'
 import { similarVehicles } from '@/lib/catalogue/similar'
 import { formatPriceText } from '@/lib/price'
+import { buildBreadcrumbJsonLd, buildCarOfferJsonLd, resolveSiteOrigin } from '@/lib/seoJsonLd'
+import { mediaUrl } from '@/lib/supabase'
 
 import NotFoundPage from './NotFoundPage'
 
@@ -111,11 +113,33 @@ function VehicleView({ detail }: { detail: VehicleDetail }) {
     <VehicleRail id="similaires" title={t('sections.similar')} vehicles={similar} />
   )
 
+  const origin = resolveSiteOrigin()
+  const vehiclePath = lp(`/vehicules/${v.slug}`)
+  const descText = [title, v.reference, lang === 'ar' ? v.description_ar || v.description_fr : v.description_fr]
+    .filter(Boolean)
+    .join(' · ')
+    .slice(0, 160)
+  const jsonLd = [
+    buildCarOfferJsonLd({ vehicle: v, images: detail.images, siteOrigin: origin, vehiclePath, lang }),
+    buildBreadcrumbJsonLd(
+      [
+        { name: t('common:nav.home'), path: lp('/') },
+        { name: t('common:nav.vehicles'), path: lp('/vehicules') },
+        { name: v.brand_name, path: lp(`/marques/${v.brand_slug}`) },
+        { name: modelLine(v) || v.reference, path: vehiclePath },
+      ],
+      origin,
+    ),
+  ]
+
   return (
     <div className="flex-1 bg-graphite-100">
       <Seo
         title={`${title} — ${formatPriceText(v.price_dzd, v.price_type, lang, t('common:price.onRequest'))}`}
-        description={[title, v.reference, v.description_fr].filter(Boolean).join(' · ').slice(0, 160)}
+        description={descText}
+        canonicalPath={vehiclePath}
+        ogImage={mediaUrl(v.cover_path)}
+        jsonLd={jsonLd}
       />
 
       <div className="flex flex-col gap-base pb-2xl lg:container-page lg:gap-xl lg:py-xl">

@@ -78,7 +78,7 @@ export function HomeHero({ snapshot }: { snapshot: CatalogueSnapshot | undefined
       <section aria-labelledby="hero-title" className="bg-navy-950 text-white">
         <div className="relative aspect-[16/10] w-full overflow-hidden bg-navy-900 cut-8deg-sm">
           {image && (
-            <img {...image} alt={alt} width={1600} height={1000} fetchPriority="high" decoding="async" className="size-full object-cover" />
+            <img {...image} alt={alt} width={1600} height={1000} loading="eager" fetchPriority="high" decoding="async" className="size-full object-cover" />
           )}
           <div className="absolute inset-x-0 bottom-0 h-12 bg-linear-to-t from-navy-950 to-transparent" />
         </div>
@@ -103,7 +103,7 @@ export function HomeHero({ snapshot }: { snapshot: CatalogueSnapshot | undefined
           />
           {/* Layer 2 — vehicle, 8° signature cut */}
           <div className="hero-layer-car absolute end-0 top-[96px] -z-10 aspect-[16/10] w-[60%] overflow-hidden cut-8deg">
-            <img {...image} alt={alt} width={1600} height={1000} fetchPriority="high" decoding="async" className="size-full object-cover" />
+            <img {...image} alt={alt} width={1600} height={1000} loading="eager" fetchPriority="high" decoding="async" className="size-full object-cover" />
           </div>
           {/* Layer 3 — floor reflection */}
           <div

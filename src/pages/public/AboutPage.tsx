@@ -10,6 +10,7 @@ import { Seo } from '@/components/shared/Seo'
 import { Button } from '@/components/ui/button'
 import { useLang, useLocalePath } from '@/hooks/useLang'
 import { useSiteSettings } from '@/hooks/useSiteSettings'
+import { buildBreadcrumbJsonLd, resolveSiteOrigin } from '@/lib/seoJsonLd'
 import { mediaUrl } from '@/lib/supabase'
 
 const h2 = 'font-headline text-headline-lg-mobile text-navy-900 lg:text-headline-md'
@@ -30,9 +31,17 @@ export default function AboutPage() {
   const team = (about.team ?? []).filter((m) => m.name?.trim())
   const hasStory = !!(about.story_fr?.trim() || about.story_ar?.trim())
 
+  const jsonLd = buildBreadcrumbJsonLd(
+    [
+      { name: t('common:nav.home'), path: lp('/') },
+      { name: t('about.title'), path: lp('/a-propos') },
+    ],
+    resolveSiteOrigin(),
+  )
+
   return (
     <>
-      <Seo title={t('about.title')} description={t('about.intro', { name: settings.business_name })} />
+      <Seo title={t('about.title')} description={t('about.intro', { name: settings.business_name })} jsonLd={jsonLd} />
       <PageHeader eyebrow={t('about.eyebrow')} title={t('about.title')}>
         <p className="max-w-prose text-body-lg text-graphite-700">{t('about.intro', { name: settings.business_name })}</p>
       </PageHeader>

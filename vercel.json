@@ -1,0 +1,44 @@
+{
+  "rewrites": [
+    {
+      "source": "/v/:reference",
+      "destination": "https://<PROJECT_REF>.supabase.co/functions/v1/share-preview?ref=:reference"
+    },
+    {
+      "source": "/ar/v/:reference",
+      "destination": "https://<PROJECT_REF>.supabase.co/functions/v1/share-preview?ref=:reference&lang=ar"
+    },
+    {
+      "source": "/p/vehicules/:slug",
+      "destination": "https://<PROJECT_REF>.supabase.co/functions/v1/share-preview?slug=:slug"
+    },
+    {
+      "source": "/ar/p/vehicules/:slug",
+      "destination": "https://<PROJECT_REF>.supabase.co/functions/v1/share-preview?slug=:slug&lang=ar"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "https://<PROJECT_REF>.supabase.co/functions/v1/sitemap"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    }
+  ]
+}

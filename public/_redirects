@@ -1,0 +1,8 @@
+# Cloudflare Pages rewrites
+# Remplacez <PROJECT_REF> par l'identifiant de votre projet Supabase avant déploiement.
+/v/:reference        https://<PROJECT_REF>.supabase.co/functions/v1/share-preview?ref=:reference  200
+/ar/v/:reference     https://<PROJECT_REF>.supabase.co/functions/v1/share-preview?ref=:reference&lang=ar  200
+/p/vehicules/:slug   https://<PROJECT_REF>.supabase.co/functions/v1/share-preview?slug=:slug  200
+/ar/p/vehicules/:slug https://<PROJECT_REF>.supabase.co/functions/v1/share-preview?slug=:slug&lang=ar  200
+/sitemap.xml         https://<PROJECT_REF>.supabase.co/functions/v1/sitemap  200
+/*                   /index.html  200

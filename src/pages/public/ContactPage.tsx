@@ -5,6 +5,9 @@ import { ContactButtons, ContactRows, MapCard } from '@/components/shared/Contac
 import { PageHeader } from '@/components/shared/PageHeader'
 import { Seo } from '@/components/shared/Seo'
 import { useContactInfo } from '@/hooks/useContactInfo'
+import { useLang, useLocalePath } from '@/hooks/useLang'
+import { useSiteSettings } from '@/hooks/useSiteSettings'
+import { buildAutoDealerJsonLd, buildBreadcrumbJsonLd, resolveSiteOrigin } from '@/lib/seoJsonLd'
 
 /**
  * /contact — address (fr/ar), map, hours, WhatsApp, phone, e-mail: all from site_settings and
@@ -12,11 +15,25 @@ import { useContactInfo } from '@/hooks/useContactInfo'
  */
 export default function ContactPage() {
   const { t } = useTranslation('pages')
+  const lang = useLang()
+  const lp = useLocalePath()
+  const { settings } = useSiteSettings()
   const info = useContactInfo()
+  const origin = resolveSiteOrigin()
+  const jsonLd = [
+    buildAutoDealerJsonLd(settings, origin, lang),
+    buildBreadcrumbJsonLd(
+      [
+        { name: t('common:nav.home'), path: lp('/') },
+        { name: t('contactPage.title'), path: lp('/contact') },
+      ],
+      origin,
+    ),
+  ]
 
   return (
     <div className="flex-1 bg-graphite-100">
-      <Seo title={t('contactPage.title')} description={t('contactPage.description')} />
+      <Seo title={t('contactPage.title')} description={t('contactPage.description')} jsonLd={jsonLd} />
       <PageHeader eyebrow={t('contactPage.eyebrow')} title={t('contactPage.title')} />
       <div className="container-page grid grid-cols-1 items-start gap-xl py-xl lg:grid-cols-12 lg:py-3xl">
         <div className="flex flex-col gap-lg lg:col-span-5">

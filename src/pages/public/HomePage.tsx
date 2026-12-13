@@ -15,7 +15,10 @@ import { DemoBanner } from '@/components/layout/DemoBanner'
 import { Seo } from '@/components/shared/Seo'
 import { ErrorState } from '@/components/shared/States'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useLang } from '@/hooks/useLang'
+import { useSiteSettings } from '@/hooks/useSiteSettings'
 import { useCatalogue } from '@/hooks/useVehicles'
+import { buildAutoDealerJsonLd, resolveSiteOrigin } from '@/lib/seoJsonLd'
 
 /**
  * Homepage — the 11 sections in the blueprint order: hero, quick search, featured, latest
@@ -24,11 +27,14 @@ import { useCatalogue } from '@/hooks/useVehicles'
  */
 export default function HomePage() {
   const { t } = useTranslation()
+  const lang = useLang()
+  const { settings } = useSiteSettings()
   const { data: snapshot, isError, refetch } = useCatalogue()
+  const autoDealerLd = buildAutoDealerJsonLd(settings, resolveSiteOrigin(), lang)
 
   return (
     <>
-      <Seo description={t('tagline')} />
+      <Seo description={t('tagline')} jsonLd={autoDealerLd} />
       <HomeHero snapshot={snapshot} />
       <QuickSearch snapshot={snapshot} />
       <DemoBanner className="mt-lg" />

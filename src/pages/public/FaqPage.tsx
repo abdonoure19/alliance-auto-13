@@ -1,4 +1,3 @@
-import { Helmet } from 'react-helmet-async'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 
@@ -10,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { DEFAULT_FAQ } from '@/content/defaults'
 import { useLang, useLocalePath } from '@/hooks/useLang'
 import { useSiteSettings } from '@/hooks/useSiteSettings'
+import { buildBreadcrumbJsonLd, resolveSiteOrigin } from '@/lib/seoJsonLd'
 
 /** /faq — accordion from site_settings.homepage.faq, or the default Q&A until the owner edits it. */
 export default function FaqPage() {
@@ -17,25 +17,32 @@ export default function FaqPage() {
   const lang = useLang()
   const lp = useLocalePath()
   const { settings } = useSiteSettings()
+  const origin = resolveSiteOrigin()
   const edited = (settings.homepage.faq ?? []).filter((f) => f.q_fr?.trim() && f.a_fr?.trim())
   const items = edited.length ? edited : DEFAULT_FAQ
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    inLanguage: lang,
-    mainEntity: items.map((f) => ({
-      '@type': 'Question',
-      name: (lang === 'ar' && f.q_ar) || f.q_fr,
-      acceptedAnswer: { '@type': 'Answer', text: (lang === 'ar' && f.a_ar) || f.a_fr },
-    })),
-  }
+  const jsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      inLanguage: lang,
+      mainEntity: items.map((f) => ({
+        '@type': 'Question',
+        name: (lang === 'ar' && f.q_ar) || f.q_fr,
+        acceptedAnswer: { '@type': 'Answer', text: (lang === 'ar' && f.a_ar) || f.a_fr },
+      })),
+    },
+    buildBreadcrumbJsonLd(
+      [
+        { name: t('common:nav.home'), path: lp('/') },
+        { name: t('faq.title'), path: lp('/faq') },
+      ],
+      origin,
+    ),
+  ]
 
   return (
     <>
-      <Seo title={t('faq.title')} description={t('faq.description')} />
-      <Helmet>
-        <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
-      </Helmet>
+      <Seo title={t('faq.title')} description={t('faq.description')} jsonLd={jsonLd} />
       <PageHeader eyebrow={t('faq.eyebrow')} title={t('faq.title')}>
         <p className="max-w-prose text-body-md text-graphite-500">{t('faq.description')}</p>
       </PageHeader>

@@ -3,8 +3,9 @@ import { useTranslation } from 'react-i18next'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { Seo } from '@/components/shared/Seo'
 import { DEFAULT_LEGAL, DEFAULT_PRIVACY } from '@/content/defaults'
-import { useLang } from '@/hooks/useLang'
+import { useLang, useLocalePath } from '@/hooks/useLang'
 import { useSiteSettings } from '@/hooks/useSiteSettings'
+import { buildBreadcrumbJsonLd, resolveSiteOrigin } from '@/lib/seoJsonLd'
 import type { PageSection } from '@/types/database'
 
 const fill = (text: string, name: string) => text.replaceAll('{{name}}', name)
@@ -17,14 +18,23 @@ const fill = (text: string, name: string) => text.replaceAll('{{name}}', name)
 export default function LegalPage({ variant }: { variant: 'legal' | 'privacy' }) {
   const { t } = useTranslation('pages')
   const lang = useLang()
+  const lp = useLocalePath()
   const { settings } = useSiteSettings()
   const edited = (settings.pages?.[variant]?.sections ?? []).filter((s) => s.title_fr?.trim() && s.body_fr?.trim())
   const sections: PageSection[] = edited.length ? edited : variant === 'legal' ? DEFAULT_LEGAL : DEFAULT_PRIVACY
   const name = settings.business_name
+  const path = lp(variant === 'legal' ? '/mentions-legales' : '/confidentialite')
+  const jsonLd = buildBreadcrumbJsonLd(
+    [
+      { name: t('common:nav.home'), path: lp('/') },
+      { name: t(`${variant}.title`), path },
+    ],
+    resolveSiteOrigin(),
+  )
 
   return (
     <>
-      <Seo title={t(`${variant}.title`)} description={t(`${variant}.description`)} />
+      <Seo title={t(`${variant}.title`)} description={t(`${variant}.description`)} jsonLd={jsonLd} />
       <PageHeader title={t(`${variant}.title`)} />
       <article className="container-page py-xl lg:py-3xl">
         <div className="flex max-w-[48rem] flex-col gap-xl">
