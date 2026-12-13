@@ -75,6 +75,8 @@ export function canAccessAdminPath(role: StaffRole | null | undefined, pathname:
   if (!role) return false
   if (pathname === '/admin' || pathname === '/admin/') return can(role, 'overview:view')
   if (pathname.startsWith('/admin/vehicules/nouveau')) return can(role, 'vehicles:create')
+  if (/^\/admin\/vehicules\/[^/]+\/apercu/.test(pathname)) return can(role, 'vehicles:read')
+  if (/^\/admin\/vehicules\/[^/]+$/.test(pathname)) return can(role, 'vehicles:editFull')
   if (pathname.startsWith('/admin/vehicules')) return can(role, 'vehicles:read')
   if (pathname.startsWith('/admin/demandes')) return can(role, 'leads:read')
   if (pathname.startsWith('/admin/contenu')) return can(role, 'content:manage')

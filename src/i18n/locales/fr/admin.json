@@ -50,7 +50,9 @@
   "actions": {
     "signOut": "Déconnexion",
     "backHome": "Retour à l'accueil",
-    "close": "Fermer"
+    "close": "Fermer",
+    "cancel": "Annuler",
+    "save": "Enregistrer"
   },
   "states": {
     "offline": "Hors ligne — certaines données peuvent ne pas être à jour."
@@ -138,6 +140,179 @@
     "reserved": "Réservé",
     "sold": "Vendu",
     "archived": "Archivé"
+  },
+  "vehicles": {
+    "searchPlaceholder": "Rechercher par marque, modèle ou réf. AA13...",
+    "statusAll": "Tous",
+    "emptyTitle": "Aucun véhicule",
+    "emptyBody": "Aucun véhicule ne correspond à vos critères.",
+    "sort": {
+      "label": "Trier par",
+      "recent": "Plus récents",
+      "priceAsc": "Prix croissant",
+      "priceDesc": "Prix décroissant",
+      "views": "Plus vus",
+      "leads": "Plus demandés"
+    },
+    "metrics": {
+      "views": "vues",
+      "leads": "demandes"
+    },
+    "actions": {
+      "edit": "Modifier",
+      "editPriceStatus": "Prix / Statut",
+      "reserve": "Réserver",
+      "markSold": "Vendu",
+      "duplicate": "Dupliquer",
+      "unpublish": "Dépublier",
+      "preview": "Aperçu",
+      "archive": "Archiver",
+      "more": "Plus d'actions"
+    },
+    "bulk": {
+      "selectAll": "Tout sélectionner",
+      "selected": "{{count}} sélectionné(s)"
+    },
+    "fields": {
+      "status": "Statut",
+      "brand": "Marque",
+      "model": "Modèle",
+      "version": "Version / Finition",
+      "condition": "État",
+      "year": "Année",
+      "mileage": "Kilométrage (km)",
+      "fuel": "Carburant",
+      "transmission": "Boîte de vitesses",
+      "bodyType": "Carrosserie",
+      "powerHp": "Puissance (ch)",
+      "engine": "Motorisation",
+      "colorExt": "Couleur extérieure",
+      "colorInt": "Couleur intérieure",
+      "doors": "Portes",
+      "seats": "Places",
+      "origin": "Origine",
+      "wilaya": "Wilaya",
+      "firstHand": "Première main",
+      "descriptionFr": "Description en français",
+      "descriptionAr": "Description en arabe (saisie manuelle requise)",
+      "isFeatured": "Mettre en vedette sur l'accueil"
+    },
+    "featureCategories": {
+      "safety": "Sécurité",
+      "comfort": "Confort",
+      "multimedia": "Multimédia",
+      "exterior": "Extérieur"
+    },
+    "inspectionPresets": {
+      "engine": "Moteur contrôlé",
+      "gearbox": "Boîte de vitesses vérifiée",
+      "bodywork": "Carrosserie sans choc majeur",
+      "mileageVerified": "Kilométrage vérifié",
+      "documents": "Papiers / carte grise en règle",
+      "airConditioning": "Climatisation fonctionnelle",
+      "tires": "Pneumatiques en bon état"
+    },
+    "inspectionPresetsAr": {
+      "engine": "فحص المحرك سليم",
+      "gearbox": "فحص علبة السرعة سليم",
+      "bodywork": "الهيكل بدون حوادث كبيرة",
+      "mileageVerified": "المسافة المقطوعة موثقة",
+      "documents": "الوثائق والبطاقة الرمادية سليمة",
+      "airConditioning": "المكيف يعمل بشكل جيد",
+      "tires": "الإطارات بحالة جيدة"
+    },
+    "wizard": {
+      "progressLabel": "Étapes du formulaire véhicule",
+      "backList": "Liste des véhicules",
+      "savedAt": "Brouillon enregistré à {{time}}",
+      "saveDraft": "Enregistrer en brouillon",
+      "publish": "Publier le véhicule",
+      "prev": "Précédent",
+      "next": "Suivant",
+      "choose": "Choisir...",
+      "selectBrand": "Sélectionner une marque",
+      "selectModel": "Sélectionner un modèle",
+      "searchPlaceholder": "Rechercher...",
+      "noMatch": "Aucun résultat",
+      "addModel": "Ajouter un modèle",
+      "photosTitle": "Photos du véhicule",
+      "photosHint": "Redimensionnées à 2400 px max (WebP, sans GPS/EXIF). Glissez pour réordonner.",
+      "addPhotos": "Ajouter des photos",
+      "minPhotosWarn": "{{current}}/{{min}} photos — au moins {{min}} photos sont requises pour publier.",
+      "lowResolutionWarn": "Largeur < 1200 px",
+      "tooDarkWarn": "Photo sombre",
+      "coverBadge": "Couverture",
+      "setCover": "Couverture",
+      "moveUp": "Monter",
+      "moveDown": "Descendre",
+      "deletePhoto": "Supprimer la photo",
+      "videosTitle": "Vidéos (optionnel)",
+      "videosHint": "MP4 jusqu'à 100 Mo ou lien TikTok / YouTube",
+      "uploadMp4": "Importer MP4",
+      "videoPlatform": "Plateforme",
+      "addVideoLink": "Ajouter le lien",
+      "deleteVideo": "Supprimer la vidéo",
+      "videoTooLarge": "La vidéo dépasse 100 Mo.",
+      "videoUrlInvalid": "URL de vidéo invalide.",
+      "saveBrandFirstForVideo": "Sélectionnez d'abord une marque à l'étape 2 avant d'ajouter une vidéo.",
+      "priceType": "Type de prix",
+      "priceFixed": "Prix ferme",
+      "priceNegotiable": "Négociable",
+      "priceOnRequest": "Prix sur demande",
+      "priceDzd": "Prix en dinars (DA)",
+      "inspectionTitle": "Points vérifiés par l'équipe",
+      "customInspectionPlaceholder": "Autre point vérifié...",
+      "addPoint": "Ajouter",
+      "steps": {
+        "photos": "Photos",
+        "brandModel": "Marque",
+        "specs": "Specs",
+        "price": "Prix",
+        "equipment": "Équipements",
+        "description": "Publication"
+      }
+    },
+    "validation": {
+      "bannerTitle": "Impossible de publier : éléments requis manquants",
+      "stepPrefix": "Étape {{step}}",
+      "photos": "Ajoutez au moins 4 photos du véhicule",
+      "cover": "Sélectionnez une photo de couverture",
+      "brand": "Choisissez la marque",
+      "model": "Choisissez le modèle",
+      "condition": "Indiquez l'état (Neuf ou Occasion)",
+      "year": "Indiquez l'année",
+      "mileage": "Indiquez le kilométrage (obligatoire en occasion)",
+      "fuel": "Choisissez le carburant",
+      "transmission": "Choisissez la boîte de vitesses",
+      "price": "Saisissez le prix en DA (ou choisissez Prix sur demande)"
+    },
+    "dialogs": {
+      "soldTitle": "Marquer comme vendu",
+      "linkedLead": "Demande associée (optionnel)",
+      "noLinkedLead": "Aucune demande liée",
+      "finalPrice": "Prix final de vente en DA (optionnel)",
+      "confirmSold": "Confirmer la vente",
+      "salesEditTitle": "Modifier le prix et le statut",
+      "archiveTitle": "Archiver {{count}} véhicule(s) ?",
+      "archiveBody": "Les véhicules archivés sont retirés du site public immédiatement."
+    },
+    "preview": {
+      "title": "Aperçu véhicule",
+      "bannerTitle": "Mode aperçu",
+      "bannerBody": "Rendu exact de la fiche publique (statut actuel : {{status}})."
+    },
+    "toasts": {
+      "statusUpdated": "Statut mis à jour.",
+      "duplicated": "Véhicule dupliqué en brouillon.",
+      "modelAdded": "Modèle ajouté.",
+      "published": "Véhicule publié en ligne.",
+      "viewPage": "Voir la page",
+      "copyShortLink": "Copier le lien court",
+      "copied": "Lien court copié.",
+      "saveFailed": "Échec de l'enregistrement.",
+      "photoFailed": "Impossible de traiter cette photo.",
+      "actionFailed": "Action impossible."
+    }
   },
   "placeholders": {
     "phone": "Numéro à configurer",

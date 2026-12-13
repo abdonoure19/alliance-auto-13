@@ -1,0 +1,388 @@
+// DEV ONLY — stateful in-memory store for /admin/vehicules when Supabase is not configured.
+// Loaded dynamically via `import.meta.env.DEV && !isSupabaseConfigured`; never bundled in `dist/`.
+import type { AdminVehicleDetail, AdminVehicleFormOptions, AdminVehicleInput, LeadPickItem } from '@/lib/data/adminVehicles'
+import type { BrandLite, ModelLite, VehicleImage, VehicleVideo } from '@/lib/data/types'
+import type { AdminVehicleSummaryRow, BodyType, VehicleRow, VehicleStatus } from '@/types/database'
+
+import {
+  DEMO_BRANDS,
+  DEMO_FEATURES,
+  DEMO_IMAGES,
+  DEMO_MODELS,
+  DEMO_VEHICLE_FEATURES,
+  DEMO_VEHICLES,
+  DEMO_VIDEOS,
+  DEMO_WILAYAS,
+} from '../data/demo/dataset'
+
+function slugify(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+}
+
+interface StoreState {
+  brands: BrandLite[]
+  models: ModelLite[]
+  vehicles: VehicleRow[]
+  images: (VehicleImage & { vehicle_id: string })[]
+  videos: (VehicleVideo & { vehicle_id: string })[]
+  featuresByVehicle: Map<string, string[]>
+  nextRefNumber: number
+  statsByVehicle: Map<string, { views: number; leads: number }>
+}
+
+let state: StoreState | null = null
+
+function getState(): StoreState {
+  if (state) return state
+  const now = Date.now()
+  const DAY = 86_400_000
+  const vehicles: VehicleRow[] = DEMO_VEHICLES.map((v) => {
+    const { published_minutes_ago, sold_days_ago, ...rest } = v
+    const ts = new Date(now - published_minutes_ago * 60_000).toISOString()
+    return {
+      ...rest,
+      created_by: null,
+      published_at: ts,
+      sold_at: sold_days_ago != null ? new Date(now - sold_days_ago * DAY).toISOString() : null,
+      archived_at: null,
+      created_at: ts,
+      updated_at: ts,
+    }
+  })
+
+  const featuresByVehicle = new Map<string, string[]>()
+  for (const vf of DEMO_VEHICLE_FEATURES) {
+    const arr = featuresByVehicle.get(vf.vehicle_id) ?? []
+    arr.push(vf.feature_id)
+    featuresByVehicle.set(vf.vehicle_id, arr)
+  }
+
+  const statsByVehicle = new Map<string, { views: number; leads: number }>()
+  vehicles.forEach((v, idx) => {
+    statsByVehicle.set(v.id, { views: 1240 - idx * 90, leads: Math.max(1, 18 - idx * 2) })
+  })
+
+  state = {
+    brands: [...DEMO_BRANDS],
+    models: [...DEMO_MODELS],
+    vehicles,
+    images: DEMO_IMAGES.map((i) => ({ ...i })),
+    videos: DEMO_VIDEOS.map((v) => ({ ...v })),
+    featuresByVehicle,
+    nextRefNumber: vehicles.length + 1,
+    statsByVehicle,
+  }
+  return state
+}
+
+function toSummary(s: StoreState, v: VehicleRow): AdminVehicleSummaryRow {
+  const b = s.brands.find((x) => x.id === v.brand_id)
+  const m = s.models.find((x) => x.id === v.model_id)
+  const imgs = s.images.filter((i) => i.vehicle_id === v.id).sort((a, b) => a.sort_order - b.sort_order)
+  const cover = imgs.find((i) => i.is_cover) ?? imgs[0]
+  const stats = s.statsByVehicle.get(v.id) ?? { views: 0, leads: 0 }
+  return {
+    id: v.id,
+    reference: v.reference,
+    slug: v.slug,
+    brand_id: v.brand_id,
+    brand_name: b?.name ?? '',
+    model_id: v.model_id,
+    model_name: m?.name ?? null,
+    version: v.version,
+    year: v.year,
+    condition: v.condition,
+    mileage_km: v.mileage_km,
+    fuel: v.fuel,
+    transmission: v.transmission,
+    body_type: v.body_type,
+    price_dzd: v.price_dzd,
+    price_type: v.price_type,
+    status: v.status,
+    is_featured: v.is_featured,
+    is_demo: v.is_demo,
+    published_at: v.published_at,
+    sold_at: v.sold_at,
+    archived_at: v.archived_at,
+    created_at: v.created_at,
+    updated_at: v.updated_at,
+    cover_path: cover?.storage_path ?? null,
+    image_count: imgs.length,
+    views_count: stats.views,
+    leads_count: stats.leads,
+  }
+}
+
+export async function devListVehicles(): Promise<AdminVehicleSummaryRow[]> {
+  const s = getState()
+  return s.vehicles.map((v) => toSummary(s, v))
+}
+
+export async function devGetVehicle(id: string): Promise<AdminVehicleDetail | null> {
+  const s = getState()
+  const v = s.vehicles.find((x) => x.id === id)
+  if (!v) return null
+  const brand = s.brands.find((b) => b.id === v.brand_id)
+  const model = s.models.find((m) => m.id === v.model_id) ?? null
+  return {
+    vehicle: v,
+    brandName: brand?.name ?? '',
+    brandSlug: brand?.slug ?? '',
+    brandOrigin: brand?.origin ?? 'other',
+    modelName: model?.name ?? null,
+    modelSlug: model?.slug ?? null,
+    images: s.images
+      .filter((i) => i.vehicle_id === id)
+      .sort((a, b) => a.sort_order - b.sort_order)
+      .map(({ vehicle_id: _vid, ...rest }) => rest),
+    videos: s.videos
+      .filter((vd) => vd.vehicle_id === id)
+      .sort((a, b) => a.sort_order - b.sort_order)
+      .map(({ vehicle_id: _vid, ...rest }) => rest),
+    featureIds: [...(s.featuresByVehicle.get(id) ?? [])],
+    features: DEMO_FEATURES.filter((f) => (s.featuresByVehicle.get(id) ?? []).includes(f.id)),
+  }
+}
+
+export async function devGetFormOptions(): Promise<AdminVehicleFormOptions> {
+  const s = getState()
+  return {
+    brands: [...s.brands],
+    models: [...s.models],
+    features: [...DEMO_FEATURES],
+    wilayas: [...DEMO_WILAYAS],
+  }
+}
+
+export async function devSaveVehicleDraft(id: string | null, input: AdminVehicleInput): Promise<VehicleRow> {
+  const s = getState()
+  const now = new Date().toISOString()
+  const brand = s.brands.find((b) => b.id === input.brand_id)
+  const model = s.models.find((m) => m.id === input.model_id)
+
+  if (!id) {
+    const ref = `AA13-${String(s.nextRefNumber++).padStart(4, '0')}`
+    const newId = crypto.randomUUID()
+    const slug = slugify([brand?.name, model?.name, input.version, input.year, ref].filter(Boolean).join(' '))
+    const created: VehicleRow = {
+      id: newId,
+      reference: ref,
+      slug,
+      brand_id: input.brand_id,
+      model_id: input.model_id ?? null,
+      version: input.version ?? null,
+      year: input.year ?? null,
+      condition: input.condition ?? null,
+      mileage_km: input.mileage_km ?? null,
+      fuel: input.fuel ?? null,
+      transmission: input.transmission ?? null,
+      body_type: input.body_type ?? null,
+      power_hp: input.power_hp ?? null,
+      engine: input.engine ?? null,
+      color_ext: input.color_ext ?? null,
+      color_int: input.color_int ?? null,
+      doors: input.doors ?? null,
+      seats: input.seats ?? null,
+      origin: input.origin ?? null,
+      first_hand: input.first_hand ?? null,
+      wilaya_code: input.wilaya_code ?? null,
+      price_dzd: input.price_dzd ?? null,
+      price_type: input.price_type ?? 'negotiable',
+      status: input.status ?? 'draft',
+      is_featured: input.is_featured ?? false,
+      description_fr: input.description_fr ?? null,
+      description_ar: input.description_ar ?? null,
+      inspection_points: input.inspection_points ?? [],
+      published_at: input.status && input.status !== 'draft' ? now : null,
+      sold_at: input.status === 'sold' ? now : null,
+      archived_at: null,
+      created_by: null,
+      is_demo: false,
+      created_at: now,
+      updated_at: now,
+    }
+    s.vehicles.unshift(created)
+    if (input.featureIds) s.featuresByVehicle.set(newId, [...input.featureIds])
+    return created
+  }
+
+  const idx = s.vehicles.findIndex((x) => x.id === id)
+  if (idx < 0) throw new Error('not_found')
+  const prev = s.vehicles[idx]
+  const nextStatus = input.status ?? prev.status
+  const nextSlug =
+    prev.published_at === null && nextStatus === 'draft'
+      ? slugify([brand?.name, model?.name, input.version, input.year, prev.reference].filter(Boolean).join(' '))
+      : prev.slug
+
+  const updated: VehicleRow = {
+    ...prev,
+    ...input,
+    slug: nextSlug,
+    published_at: prev.published_at ?? (nextStatus !== 'draft' && nextStatus !== 'archived' ? now : null),
+    sold_at: nextStatus === 'sold' ? prev.sold_at ?? now : null,
+    archived_at: nextStatus === 'archived' ? prev.archived_at ?? now : null,
+    updated_at: now,
+  }
+  s.vehicles[idx] = updated
+  if (input.featureIds) s.featuresByVehicle.set(id, [...input.featureIds])
+  return updated
+}
+
+export async function devChangeStatus(ids: string[], status: VehicleStatus): Promise<void> {
+  const s = getState()
+  const now = new Date().toISOString()
+  for (const id of ids) {
+    const v = s.vehicles.find((x) => x.id === id)
+    if (!v) continue
+    v.status = status
+    v.updated_at = now
+    if (status === 'available' || status === 'reserved' || status === 'sold') {
+      v.published_at ??= now
+    }
+    v.sold_at = status === 'sold' ? v.sold_at ?? now : null
+    v.archived_at = status === 'archived' ? v.archived_at ?? now : null
+  }
+}
+
+export async function devUpdatePriceAndStatus(id: string, priceDzd: number | null, priceType: VehicleRow['price_type'], status: VehicleStatus) {
+  const s = getState()
+  const v = s.vehicles.find((x) => x.id === id)
+  if (!v) throw new Error('not_found')
+  v.price_dzd = priceDzd
+  v.price_type = priceType
+  await devChangeStatus([id], status)
+}
+
+export async function devDuplicateVehicle(id: string): Promise<string> {
+  const s = getState()
+  const src = s.vehicles.find((x) => x.id === id)
+  if (!src) throw new Error('not_found')
+  const now = new Date().toISOString()
+  const ref = `AA13-${String(s.nextRefNumber++).padStart(4, '0')}`
+  const newId = crypto.randomUUID()
+  const b = s.brands.find((x) => x.id === src.brand_id)
+  const m = s.models.find((x) => x.id === src.model_id)
+  const copy: VehicleRow = {
+    ...src,
+    id: newId,
+    reference: ref,
+    slug: slugify([b?.name, m?.name, src.version, src.year, ref].filter(Boolean).join(' ')),
+    status: 'draft',
+    is_featured: false,
+    published_at: null,
+    sold_at: null,
+    archived_at: null,
+    created_at: now,
+    updated_at: now,
+  }
+  s.vehicles.unshift(copy)
+  s.featuresByVehicle.set(newId, [...(s.featuresByVehicle.get(id) ?? [])])
+  return newId
+}
+
+export async function devAddModel(brandId: string, name: string, bodyType: BodyType | null): Promise<ModelLite> {
+  const s = getState()
+  const created: ModelLite = {
+    id: crypto.randomUUID(),
+    brand_id: brandId,
+    name: name.trim(),
+    slug: slugify(name),
+    body_type: bodyType,
+  }
+  s.models.push(created)
+  return created
+}
+
+export async function devAddImage(
+  vehicleId: string,
+  dataUrl: string,
+  width: number,
+  height: number,
+  isCover: boolean,
+): Promise<VehicleImage> {
+  const s = getState()
+  const existing = s.images.filter((i) => i.vehicle_id === vehicleId)
+  if (isCover) {
+    for (const img of existing) img.is_cover = false
+  }
+  const created: VehicleImage & { vehicle_id: string } = {
+    id: crypto.randomUUID(),
+    vehicle_id: vehicleId,
+    storage_path: dataUrl,
+    width,
+    height,
+    sort_order: existing.length,
+    is_cover: isCover || existing.length === 0,
+    alt_fr: null,
+    alt_ar: null,
+  }
+  s.images.push(created)
+  const { vehicle_id: _vid, ...rest } = created
+  return rest
+}
+
+export async function devDeleteImage(imageId: string): Promise<void> {
+  const s = getState()
+  const idx = s.images.findIndex((i) => i.id === imageId)
+  if (idx < 0) return
+  const removed = s.images[idx]
+  s.images.splice(idx, 1)
+  if (removed.is_cover) {
+    const next = s.images.find((i) => i.vehicle_id === removed.vehicle_id)
+    if (next) next.is_cover = true
+  }
+}
+
+export async function devReorderImages(vehicleId: string, orderedIds: string[]): Promise<void> {
+  const s = getState()
+  orderedIds.forEach((id, order) => {
+    const img = s.images.find((i) => i.id === id && i.vehicle_id === vehicleId)
+    if (img) img.sort_order = order
+  })
+}
+
+export async function devSetCover(vehicleId: string, imageId: string): Promise<void> {
+  const s = getState()
+  for (const img of s.images) {
+    if (img.vehicle_id === vehicleId) img.is_cover = img.id === imageId
+  }
+}
+
+export async function devAddVideo(
+  vehicleId: string,
+  video: { kind: 'upload' | 'tiktok' | 'youtube'; url?: string | null; storage_path?: string | null },
+): Promise<VehicleVideo> {
+  const s = getState()
+  const count = s.videos.filter((v) => v.vehicle_id === vehicleId).length
+  const created: VehicleVideo & { vehicle_id: string } = {
+    id: crypto.randomUUID(),
+    vehicle_id: vehicleId,
+    kind: video.kind,
+    url: video.url ?? null,
+    storage_path: video.storage_path ?? null,
+    thumbnail_path: null,
+    sort_order: count,
+  }
+  s.videos.push(created)
+  const { vehicle_id: _vid, ...rest } = created
+  return rest
+}
+
+export async function devDeleteVideo(videoId: string): Promise<void> {
+  const s = getState()
+  const idx = s.videos.findIndex((v) => v.id === videoId)
+  if (idx >= 0) s.videos.splice(idx, 1)
+}
+
+export async function devLeadsForSaleModal(): Promise<LeadPickItem[]> {
+  return [
+    { id: '00000000-0000-4000-8000-000000000101', reference: 'D-000042', customer_name: 'Karim B.', status: 'negotiating' },
+    { id: '00000000-0000-4000-8000-000000000102', reference: 'D-000045', customer_name: 'Amine M.', status: 'reserved' },
+  ]
+}

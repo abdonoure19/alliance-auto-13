@@ -451,6 +451,36 @@ export type PublicSiteSettingsRow = Pick<
   | 'pages'
   | 'financing_note_enabled'
 >
+export type AdminVehicleSummaryRow = {
+  id: string
+  reference: string
+  slug: string | null
+  brand_id: string
+  brand_name: string
+  model_id: string | null
+  model_name: string | null
+  version: string | null
+  year: number | null
+  condition: VehicleCondition | null
+  mileage_km: number | null
+  fuel: Fuel | null
+  transmission: Transmission | null
+  body_type: BodyType | null
+  price_dzd: number | null
+  price_type: PriceType
+  status: VehicleStatus
+  is_featured: boolean
+  is_demo: boolean
+  published_at: string | null
+  sold_at: string | null
+  archived_at: string | null
+  created_at: string
+  updated_at: string
+  cover_path: string | null
+  image_count: number
+  views_count: number
+  leads_count: number
+}
 export type VehicleStatsDailyRow = {
   day: string
   vehicle_id: string
@@ -534,6 +564,7 @@ export type Database = {
     Views: {
       public_vehicles: View<PublicVehicleRow>
       public_site_settings: View<PublicSiteSettingsRow>
+      admin_vehicles_summary: View<AdminVehicleSummaryRow>
       vehicle_stats_daily: View<VehicleStatsDailyRow>
       leads_by_source: View<LeadsBySourceRow>
       top_vehicles_7d: View<TopVehicles7dRow>
@@ -546,6 +577,12 @@ export type Database = {
       vehicle_is_public: { Args: { p_vehicle_id: string }; Returns: boolean }
       slugify: { Args: { value: string }; Returns: string }
       admin_dashboard: { Args: Record<string, never>; Returns: Json }
+      admin_set_vehicle_cover: { Args: { p_vehicle_id: string; p_image_id: string }; Returns: undefined }
+      admin_duplicate_vehicle: { Args: { p_vehicle_id: string }; Returns: string }
+      admin_mark_vehicle_sold: {
+        Args: { p_vehicle_id: string; p_lead_id?: string | null; p_final_price_dzd?: number | null }
+        Returns: undefined
+      }
     }
     Enums: Record<string, never>
     CompositeTypes: Record<string, never>

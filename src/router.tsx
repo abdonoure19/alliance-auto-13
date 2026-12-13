@@ -21,6 +21,9 @@ const FaqPage = lazy(() => import('@/pages/public/FaqPage'))
 const LegalPage = lazy(() => import('@/pages/public/LegalPage'))
 const AdminLoginPage = lazy(() => import('@/pages/admin/AdminLoginPage'))
 const AdminOverviewPage = lazy(() => import('@/pages/admin/AdminOverviewPage'))
+const AdminVehiclesPage = lazy(() => import('@/pages/admin/AdminVehiclesPage'))
+const AdminVehicleWizardPage = lazy(() => import('@/pages/admin/AdminVehicleWizardPage'))
+const AdminVehiclePreviewPage = lazy(() => import('@/pages/admin/AdminVehiclePreviewPage'))
 const AdminPlaceholderPage = lazy(() => import('@/pages/admin/AdminPlaceholderPage'))
 const UiGalleryPage = import.meta.env.DEV ? lazy(() => import('@/pages/dev/UiGalleryPage')) : null
 
@@ -77,8 +80,10 @@ export const router = createBrowserRouter([
     ),
     children: [
       { index: true, element: page(AdminOverviewPage) },
-      { path: 'vehicules', element: adminPlaceholder('nav.vehicles', 6) },
-      { path: 'vehicules/nouveau', element: adminPlaceholder('nav.addVehicle', 6) },
+      { path: 'vehicules', element: page(AdminVehiclesPage) },
+      { path: 'vehicules/nouveau', element: page(AdminVehicleWizardPage) },
+      { path: 'vehicules/:id/apercu', element: page(AdminVehiclePreviewPage) },
+      { path: 'vehicules/:id', element: page(AdminVehicleWizardPage) },
       { path: 'demandes', element: adminPlaceholder('nav.leads', 7) },
       { path: 'contenu', element: adminPlaceholder('nav.content', 8) },
       { path: 'statistiques', element: adminPlaceholder('nav.analytics', 8) },

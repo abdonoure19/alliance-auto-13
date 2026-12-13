@@ -42,6 +42,8 @@ function initialsOf(name: string | null | undefined, email: string | null | unde
 
 function titleKeyForPath(pathname: string): string {
   if (pathname.startsWith('/admin/vehicules/nouveau')) return 'nav.addVehicle'
+  if (/^\/admin\/vehicules\/[^/]+\/apercu/.test(pathname)) return 'vehicles.preview.title'
+  if (/^\/admin\/vehicules\/[^/]+$/.test(pathname)) return 'vehicles.actions.edit'
   if (pathname.startsWith('/admin/vehicules')) return 'nav.vehicles'
   if (pathname.startsWith('/admin/demandes')) return 'nav.leads'
   if (pathname.startsWith('/admin/contenu')) return 'nav.content'

@@ -50,7 +50,9 @@
   "actions": {
     "signOut": "تسجيل الخروج",
     "backHome": "العودة إلى الرئيسية",
-    "close": "إغلاق"
+    "close": "إغلاق",
+    "cancel": "إلغاء",
+    "save": "حفظ"
   },
   "states": {
     "offline": "غير متصل بالإنترنت — قد لا تكون بعض البيانات محدثة."
@@ -138,6 +140,179 @@
     "reserved": "محجوزة",
     "sold": "مباعة",
     "archived": "مؤرشفة"
+  },
+  "vehicles": {
+    "searchPlaceholder": "البحث بالعلامة، الطراز أو المرجع AA13...",
+    "statusAll": "الكل",
+    "emptyTitle": "لا توجد سيارات",
+    "emptyBody": "لا توجد سيارة مطابقة لمعايير البحث.",
+    "sort": {
+      "label": "الترتيب حسب",
+      "recent": "الأحدث",
+      "priceAsc": "السعر تصاعديًا",
+      "priceDesc": "السعر تنازليًا",
+      "views": "الأكثر مشاهدة",
+      "leads": "الأكثر طلبًا"
+    },
+    "metrics": {
+      "views": "مشاهدة",
+      "leads": "طلب"
+    },
+    "actions": {
+      "edit": "تعديل",
+      "editPriceStatus": "السعر / الحالة",
+      "reserve": "حجز",
+      "markSold": "تم البيع",
+      "duplicate": "نسخ",
+      "unpublish": "إلغاء النشر",
+      "preview": "معاينة",
+      "archive": "أرشفة",
+      "more": "المزيد من الإجراءات"
+    },
+    "bulk": {
+      "selectAll": "تحديد الكل",
+      "selected": "تم تحديد {{count}}"
+    },
+    "fields": {
+      "status": "الحالة",
+      "brand": "العلامة",
+      "model": "الطراز",
+      "version": "الفئة / النسخة",
+      "condition": "الحالة",
+      "year": "السنة",
+      "mileage": "المسافة المقطوعة (كم)",
+      "fuel": "الوقود",
+      "transmission": "علبة السرعة",
+      "bodyType": "الهيكل",
+      "powerHp": "القوة (حصان)",
+      "engine": "المحرك",
+      "colorExt": "اللون الخارجي",
+      "colorInt": "اللون الداخلي",
+      "doors": "الأبواب",
+      "seats": "المقاعد",
+      "origin": "المصدر",
+      "wilaya": "الولاية",
+      "firstHand": "يد أولى",
+      "descriptionFr": "الوصف بالفرنسية",
+      "descriptionAr": "الوصف بالعربية (يجب كتابته يدويًا)",
+      "isFeatured": "عرض في الصفحة الرئيسية (مميزة)"
+    },
+    "featureCategories": {
+      "safety": "السلامة",
+      "comfort": "الراحة",
+      "multimedia": "الوسائط المتعددة",
+      "exterior": "التصميم الخارجي"
+    },
+    "inspectionPresets": {
+      "engine": "فحص المحرك سليم",
+      "gearbox": "فحص علبة السرعة سليم",
+      "bodywork": "الهيكل بدون حوادث كبيرة",
+      "mileageVerified": "المسافة المقطوعة موثقة",
+      "documents": "الوثائق والبطاقة الرمادية سليمة",
+      "airConditioning": "المكيف يعمل بشكل جيد",
+      "tires": "الإطارات بحالة جيدة"
+    },
+    "inspectionPresetsAr": {
+      "engine": "فحص المحرك سليم",
+      "gearbox": "فحص علبة السرعة سليم",
+      "bodywork": "الهيكل بدون حوادث كبيرة",
+      "mileageVerified": "المسافة المقطوعة موثقة",
+      "documents": "الوثائق والبطاقة الرمادية سليمة",
+      "airConditioning": "المكيف يعمل بشكل جيد",
+      "tires": "الإطارات بحالة جيدة"
+    },
+    "wizard": {
+      "progressLabel": "مراحل إضافة السيارة",
+      "backList": "قائمة السيارات",
+      "savedAt": "تم حفظ المسودة في {{time}}",
+      "saveDraft": "حفظ كمسودة",
+      "publish": "نشر السيارة",
+      "prev": "السابق",
+      "next": "التالي",
+      "choose": "اختر...",
+      "selectBrand": "اختر العلامة",
+      "selectModel": "اختر الطراز",
+      "searchPlaceholder": "بحث...",
+      "noMatch": "لا توجد نتائج",
+      "addModel": "إضافة طراز",
+      "photosTitle": "صور السيارة",
+      "photosHint": "تحجيم تلقائي حتى 2400 بكسل (WebP، بدون GPS/EXIF). اسحب لإعادة الترتيب.",
+      "addPhotos": "إضافة صور",
+      "minPhotosWarn": "{{current}}/{{min}} صور — يلزم {{min}} صور على الأقل للنشر.",
+      "lowResolutionWarn": "العرض أقل من 1200 بكسل",
+      "tooDarkWarn": "صورة داكنة",
+      "coverBadge": "الغلاف",
+      "setCover": "غلاف",
+      "moveUp": "للأعلى",
+      "moveDown": "للأسفل",
+      "deletePhoto": "حذف الصورة",
+      "videosTitle": "فيديوهات (اختياري)",
+      "videosHint": "MP4 حتى 100 ميغابايت أو رابط TikTok / YouTube",
+      "uploadMp4": "رفع MP4",
+      "videoPlatform": "المنصة",
+      "addVideoLink": "إضافة الرابط",
+      "deleteVideo": "حذف الفيديو",
+      "videoTooLarge": "حجم الفيديو يتجاوز 100 ميغابايت.",
+      "videoUrlInvalid": "رابط الفيديو غير صالح.",
+      "saveBrandFirstForVideo": "اختر العلامة أولًا في المرحلة 2 قبل إضافة فيديو.",
+      "priceType": "نوع السعر",
+      "priceFixed": "سعر ثابت",
+      "priceNegotiable": "قابل للتفاوض",
+      "priceOnRequest": "السعر عند الطلب",
+      "priceDzd": "السعر بالدينار (دج)",
+      "inspectionTitle": "نقاط الفحص المؤكدة",
+      "customInspectionPlaceholder": "نقطة فحص إضافية...",
+      "addPoint": "إضافة",
+      "steps": {
+        "photos": "الصور",
+        "brandModel": "العلامة",
+        "specs": "المواصفات",
+        "price": "السعر",
+        "equipment": "التجهيزات",
+        "description": "النشر"
+      }
+    },
+    "validation": {
+      "bannerTitle": "تعذر النشر: عناصر إلزامية ناقصة",
+      "stepPrefix": "المرحلة {{step}}",
+      "photos": "أضف 4 صور للسيارة على الأقل",
+      "cover": "اختر صورة الغلاف",
+      "brand": "اختر العلامة",
+      "model": "اختر الطراز",
+      "condition": "حدد الحالة (جديدة أو مستعملة)",
+      "year": "أدخل السنة",
+      "mileage": "أدخل المسافة المقطوعة (إلزامية للمستعملة)",
+      "fuel": "اختر نوع الوقود",
+      "transmission": "اختر علبة السرعة",
+      "price": "أدخل السعر بالدينار (أو اختر السعر عند الطلب)"
+    },
+    "dialogs": {
+      "soldTitle": "تحديد كمباعة",
+      "linkedLead": "الطلب المرتبط (اختياري)",
+      "noLinkedLead": "بدون ربط طلب",
+      "finalPrice": "سعر البيع النهائي بالدينار (اختياري)",
+      "confirmSold": "تأكيد البيع",
+      "salesEditTitle": "تعديل السعر والحالة",
+      "archiveTitle": "أرشفة {{count}} سيارة؟",
+      "archiveBody": "تُزال السيارات المؤرشفة من الموقع العام فورًا."
+    },
+    "preview": {
+      "title": "معاينة السيارة",
+      "bannerTitle": "وضع المعاينة",
+      "bannerBody": "العرض المطابق للصفحة العامة (الحالة الحالية: {{status}})."
+    },
+    "toasts": {
+      "statusUpdated": "تم تحديث الحالة.",
+      "duplicated": "تم نسخ السيارة كمسودة.",
+      "modelAdded": "تمت إضافة الطراز.",
+      "published": "تم نشر السيارة على الموقع.",
+      "viewPage": "عرض الصفحة",
+      "copyShortLink": "نسخ الرابط القصير",
+      "copied": "تم نسخ الرابط القصير.",
+      "saveFailed": "تعذر الحفظ.",
+      "photoFailed": "تعذرت معالجة هذه الصورة.",
+      "actionFailed": "تعذر تنفيذ الإجراء."
+    }
   },
   "placeholders": {
     "phone": "رقم غير مُعدّ بعد",
