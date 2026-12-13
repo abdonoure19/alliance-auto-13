@@ -2,6 +2,9 @@
 import { createClient } from '@supabase/supabase-js'
 
 import type { LeadAlertChannel } from './alerts.ts'
+import { dispatchPushNotifications } from './send-push.ts'
+import type { StaffRole } from './staff.ts'
+import type { StoredPushSubscription, VapidConfig } from './web-push.ts'
 
 export function serviceClient() {
   const url = Deno.env.get('SUPABASE_URL')
@@ -39,13 +42,82 @@ export function siteHost(): string | undefined {
   }
 }
 
+export function vapidConfig(): Partial<VapidConfig> {
+  return {
+    publicKey: Deno.env.get('VAPID_PUBLIC_KEY')?.trim() || undefined,
+    privateKey: Deno.env.get('VAPID_PRIVATE_KEY')?.trim() || undefined,
+    subject: Deno.env.get('VAPID_SUBJECT')?.trim() || 'mailto:contact@allianceauto13.dz',
+  }
+}
+
+export async function queryActivePushSubscriptions(
+  db: ReturnType<typeof serviceClient>,
+  filter: {
+    user_ids?: string[]
+    roles?: StaffRole[]
+    event?: 'new_lead' | 'follow_up' | 'daily_summary'
+  },
+): Promise<StoredPushSubscription[]> {
+  let profQuery = db.from('profiles').select('id, role, notification_prefs').eq('is_active', true)
+  if (filter.user_ids?.length) profQuery = profQuery.in('id', filter.user_ids)
+  if (filter.roles?.length) profQuery = profQuery.in('role', filter.roles)
+
+  const { data: profiles, error: pErr } = await profQuery
+  if (pErr || !profiles?.length) return []
+
+  const eligibleIds = profiles
+    .filter((p) => {
+      if (!filter.event) return true
+      const prefs = (p.notification_prefs ?? {}) as Record<string, unknown>
+      const channels = prefs[filter.event]
+      return Array.isArray(channels) && channels.includes('push')
+    })
+    .map((p) => p.id as string)
+
+  if (eligibleIds.length === 0) return []
+
+  const { data: subs, error: sErr } = await db
+    .from('push_subscriptions')
+    .select('id, user_id, endpoint, keys')
+    .in('user_id', eligibleIds)
+  if (sErr || !subs?.length) return []
+
+  return subs.map((s) => ({
+    id: s.id as string,
+    user_id: s.user_id as string,
+    endpoint: s.endpoint as string,
+    keys: s.keys as { p256dh: string; auth: string },
+  }))
+}
+
 /** Extension points: web push (Phase 9) and Telegram (Phase 10). Disabled until configured. */
-export function leadAlertChannels(): LeadAlertChannel[] {
+export function leadAlertChannels(db?: ReturnType<typeof serviceClient>): LeadAlertChannel[] {
+  const vapid = vapidConfig()
   return [
     {
       name: 'push',
-      enabled: () => false, // Phase 9: VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY + push_subscriptions
-      send: async () => {},
+      enabled: () => Boolean(db && vapid.publicKey && vapid.privateKey),
+      send: async (alert) => {
+        if (!db) return
+        const refPart = alert.vehicleReference ? ` · ${alert.vehicleReference}` : ''
+        await dispatchPushNotifications(
+          {
+            title: `Nouvelle demande (${alert.reference})`,
+            body: `${alert.type} via ${alert.source}${refPart}`,
+            url: `/admin/demandes/${alert.leadId}`,
+            tag: `lead-${alert.leadId}`,
+            roles: ['owner', 'admin', 'sales'],
+            event: 'new_lead',
+          },
+          {
+            vapid,
+            listSubscriptions: (f) => queryActivePushSubscriptions(db, f),
+            deleteSubscription: async (id) => {
+              await db.from('push_subscriptions').delete().eq('id', id)
+            },
+          },
+        )
+      },
     },
     {
       name: 'telegram',

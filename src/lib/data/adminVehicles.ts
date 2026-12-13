@@ -1,3 +1,4 @@
+import { enqueueOfflineMutation, isNavigatorOffline, isNetworkOfflineError } from '@/lib/offlineQueue'
 import { isSupabaseConfigured, supabase } from '@/lib/supabase'
 import type {
   AdminVehicleSummaryRow,
@@ -213,7 +214,7 @@ export async function fetchAdminVehicleFormOptions(): Promise<AdminVehicleFormOp
   }
 }
 
-export async function saveVehicleDraft(id: string | null, input: AdminVehicleInput): Promise<VehicleRow> {
+export async function saveVehicleDraftDirect(id: string | null, input: AdminVehicleInput): Promise<VehicleRow> {
   if (useDevStore) return (await devStore()).devSaveVehicleDraft(id, input)
   if (!supabase) throw new Error('supabase_unavailable')
 
@@ -248,6 +249,63 @@ export async function saveVehicleDraft(id: string | null, input: AdminVehicleInp
   return vehicleRow
 }
 
+function buildOfflineDraftStub(id: string | null, input: AdminVehicleInput): VehicleRow {
+  const now = new Date().toISOString()
+  return {
+    id: id ?? crypto.randomUUID(),
+    reference: id ? 'AA13-OFFLINE' : 'AA13-PENDING',
+    slug: null,
+    brand_id: input.brand_id,
+    model_id: input.model_id ?? null,
+    version: input.version ?? null,
+    year: input.year ?? null,
+    condition: input.condition ?? null,
+    mileage_km: input.mileage_km ?? null,
+    fuel: input.fuel ?? null,
+    transmission: input.transmission ?? null,
+    body_type: input.body_type ?? null,
+    power_hp: input.power_hp ?? null,
+    engine: input.engine ?? null,
+    color_ext: input.color_ext ?? null,
+    color_int: input.color_int ?? null,
+    doors: input.doors ?? null,
+    seats: input.seats ?? null,
+    origin: input.origin ?? null,
+    first_hand: input.first_hand ?? null,
+    wilaya_code: input.wilaya_code ?? null,
+    price_dzd: input.price_dzd ?? null,
+    price_type: input.price_type ?? 'fixed',
+    status: input.status ?? 'draft',
+    is_featured: input.is_featured ?? false,
+    description_fr: input.description_fr ?? null,
+    description_ar: input.description_ar ?? null,
+    inspection_points: input.inspection_points ?? [],
+    published_at: null,
+    sold_at: null,
+    archived_at: null,
+    created_by: null,
+    is_demo: false,
+    created_at: now,
+    updated_at: now,
+  }
+}
+
+export async function saveVehicleDraft(id: string | null, input: AdminVehicleInput): Promise<VehicleRow> {
+  if (isNavigatorOffline()) {
+    await enqueueOfflineMutation('save_vehicle_draft', { vehicleId: id, input })
+    return buildOfflineDraftStub(id, input)
+  }
+  try {
+    return await saveVehicleDraftDirect(id, input)
+  } catch (err) {
+    if (isNetworkOfflineError(err)) {
+      await enqueueOfflineMutation('save_vehicle_draft', { vehicleId: id, input })
+      return buildOfflineDraftStub(id, input)
+    }
+    throw err
+  }
+}
+
 export async function changeVehicleStatus(ids: string[], status: VehicleStatus): Promise<void> {
   if (ids.length === 0) return
   if (useDevStore) return (await devStore()).devChangeStatus(ids, status)
@@ -256,7 +314,7 @@ export async function changeVehicleStatus(ids: string[], status: VehicleStatus):
   if (error) throw error
 }
 
-export async function updateVehiclePriceAndStatus(
+export async function updateVehiclePriceAndStatusDirect(
   id: string,
   priceDzd: number | null,
   priceType: PriceType,
@@ -266,6 +324,27 @@ export async function updateVehiclePriceAndStatus(
   if (!supabase) throw new Error('supabase_unavailable')
   const { error } = await supabase.from('vehicles').update({ price_dzd: priceDzd, price_type: priceType, status }).eq('id', id)
   if (error) throw error
+}
+
+export async function updateVehiclePriceAndStatus(
+  id: string,
+  priceDzd: number | null,
+  priceType: PriceType,
+  status: VehicleStatus,
+): Promise<void> {
+  if (isNavigatorOffline()) {
+    await enqueueOfflineMutation('update_vehicle_price_status', { vehicleId: id, priceDzd, priceType, status })
+    return
+  }
+  try {
+    await updateVehiclePriceAndStatusDirect(id, priceDzd, priceType, status)
+  } catch (err) {
+    if (isNetworkOfflineError(err)) {
+      await enqueueOfflineMutation('update_vehicle_price_status', { vehicleId: id, priceDzd, priceType, status })
+      return
+    }
+    throw err
+  }
 }
 
 export async function markVehicleSold(vehicleId: string, leadId?: string | null, finalPriceDzd?: number | null): Promise<void> {

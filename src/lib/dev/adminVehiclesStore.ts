@@ -1,7 +1,7 @@
 // DEV ONLY — stateful in-memory store for /admin/vehicules when Supabase is not configured.
 // Loaded dynamically via `import.meta.env.DEV && !isSupabaseConfigured`; never bundled in `dist/`.
 import type { AdminVehicleDetail, AdminVehicleFormOptions, AdminVehicleInput, LeadPickItem } from '@/lib/data/adminVehicles'
-import type { BrandLite, ModelLite, VehicleImage, VehicleVideo } from '@/lib/data/types'
+import type { BrandLite, ModelLite, VehicleDetail, VehicleImage, VehicleVideo } from '@/lib/data/types'
 import type { AdminVehicleSummaryRow, BodyType, VehicleRow, VehicleStatus } from '@/types/database'
 
 import {
@@ -36,6 +36,25 @@ interface StoreState {
 }
 
 let state: StoreState | null = null
+const DEV_VEHICLES_SESSION_KEY = 'aa13_dev_vehicles_store_v1'
+
+function persistState(s: StoreState): void {
+  try {
+    if (typeof sessionStorage === 'undefined') return
+    sessionStorage.setItem(
+      DEV_VEHICLES_SESSION_KEY,
+      JSON.stringify({
+        vehicles: s.vehicles,
+        images: s.images,
+        videos: s.videos,
+        featuresByVehicle: Array.from(s.featuresByVehicle.entries()),
+        nextRefNumber: s.nextRefNumber,
+      }),
+    )
+  } catch {
+    // ignore storage quota errors
+  }
+}
 
 function getState(): StoreState {
   if (state) return state
@@ -67,14 +86,40 @@ function getState(): StoreState {
     statsByVehicle.set(v.id, { views: 1240 - idx * 90, leads: Math.max(1, 18 - idx * 2) })
   })
 
+  let restoredVehicles = vehicles
+  let restoredImages = DEMO_IMAGES.map((i) => ({ ...i }))
+  let restoredVideos = DEMO_VIDEOS.map((v) => ({ ...v }))
+  let restoredFeatures = featuresByVehicle
+  let restoredRef = vehicles.length + 1
+
+  try {
+    const raw = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(DEV_VEHICLES_SESSION_KEY) : null
+    if (raw) {
+      const parsed = JSON.parse(raw) as {
+        vehicles?: VehicleRow[]
+        images?: (VehicleImage & { vehicle_id: string })[]
+        videos?: (VehicleVideo & { vehicle_id: string })[]
+        featuresByVehicle?: [string, string[]][]
+        nextRefNumber?: number
+      }
+      if (Array.isArray(parsed.vehicles)) restoredVehicles = parsed.vehicles
+      if (Array.isArray(parsed.images)) restoredImages = parsed.images
+      if (Array.isArray(parsed.videos)) restoredVideos = parsed.videos
+      if (Array.isArray(parsed.featuresByVehicle)) restoredFeatures = new Map(parsed.featuresByVehicle)
+      if (typeof parsed.nextRefNumber === 'number') restoredRef = parsed.nextRefNumber
+    }
+  } catch {
+    // ignore corrupt cache
+  }
+
   state = {
     brands: [...DEMO_BRANDS],
     models: [...DEMO_MODELS],
-    vehicles,
-    images: DEMO_IMAGES.map((i) => ({ ...i })),
-    videos: DEMO_VIDEOS.map((v) => ({ ...v })),
-    featuresByVehicle,
-    nextRefNumber: vehicles.length + 1,
+    vehicles: restoredVehicles,
+    images: restoredImages,
+    videos: restoredVideos,
+    featuresByVehicle: restoredFeatures,
+    nextRefNumber: restoredRef,
     statsByVehicle,
   }
   return state
@@ -129,6 +174,7 @@ export async function devSetVehicleFeatured(id: string, isFeatured: boolean): Pr
   if (!v) return
   v.is_featured = isFeatured
   v.updated_at = new Date().toISOString()
+  persistState(s)
 }
 
 export async function devPurgeDemoVehicles(): Promise<number> {
@@ -138,6 +184,7 @@ export async function devPurgeDemoVehicles(): Promise<number> {
   s.vehicles = s.vehicles.filter((v) => !v.is_demo)
   s.images = s.images.filter((i) => !demoIds.has(i.vehicle_id))
   s.videos = s.videos.filter((vd) => !demoIds.has(vd.vehicle_id))
+  persistState(s)
   return before - s.vehicles.length
 }
 
@@ -172,6 +219,20 @@ export async function devListPublicCatalogueVehicles(demoMode: boolean) {
         image_count: imgs.length,
       }
     })
+}
+
+export async function devGetPublicVehicleDetail(demoMode: boolean, slug: string): Promise<VehicleDetail | null> {
+  const s = getState()
+  const list = await devListPublicCatalogueVehicles(demoMode)
+  const vehicle = list.find((v) => v.slug === slug)
+  if (!vehicle) return null
+  const fIds = new Set(s.featuresByVehicle.get(vehicle.id) ?? [])
+  return {
+    vehicle,
+    images: s.images.filter((i) => i.vehicle_id === vehicle.id).sort((a, b) => a.sort_order - b.sort_order),
+    videos: s.videos.filter((v) => v.vehicle_id === vehicle.id).sort((a, b) => a.sort_order - b.sort_order),
+    features: DEMO_FEATURES.filter((f) => fIds.has(f.id)),
+  }
 }
 
 export async function devGetVehicle(id: string): Promise<AdminVehicleDetail | null> {
@@ -259,6 +320,7 @@ export async function devSaveVehicleDraft(id: string | null, input: AdminVehicle
     }
     s.vehicles.unshift(created)
     if (input.featureIds) s.featuresByVehicle.set(newId, [...input.featureIds])
+    persistState(s)
     return created
   }
 
@@ -282,6 +344,7 @@ export async function devSaveVehicleDraft(id: string | null, input: AdminVehicle
   }
   s.vehicles[idx] = updated
   if (input.featureIds) s.featuresByVehicle.set(id, [...input.featureIds])
+  persistState(s)
   return updated
 }
 
@@ -299,6 +362,7 @@ export async function devChangeStatus(ids: string[], status: VehicleStatus): Pro
     v.sold_at = status === 'sold' ? v.sold_at ?? now : null
     v.archived_at = status === 'archived' ? v.archived_at ?? now : null
   }
+  persistState(s)
 }
 
 export async function devUpdatePriceAndStatus(id: string, priceDzd: number | null, priceType: VehicleRow['price_type'], status: VehicleStatus) {
@@ -334,6 +398,7 @@ export async function devDuplicateVehicle(id: string): Promise<string> {
   }
   s.vehicles.unshift(copy)
   s.featuresByVehicle.set(newId, [...(s.featuresByVehicle.get(id) ?? [])])
+  persistState(s)
   return newId
 }
 
@@ -374,6 +439,7 @@ export async function devAddImage(
     alt_ar: null,
   }
   s.images.push(created)
+  persistState(s)
   const { vehicle_id: _vid, ...rest } = created
   return rest
 }
@@ -388,6 +454,7 @@ export async function devDeleteImage(imageId: string): Promise<void> {
     const next = s.images.find((i) => i.vehicle_id === removed.vehicle_id)
     if (next) next.is_cover = true
   }
+  persistState(s)
 }
 
 export async function devReorderImages(vehicleId: string, orderedIds: string[]): Promise<void> {
@@ -396,6 +463,7 @@ export async function devReorderImages(vehicleId: string, orderedIds: string[]):
     const img = s.images.find((i) => i.id === id && i.vehicle_id === vehicleId)
     if (img) img.sort_order = order
   })
+  persistState(s)
 }
 
 export async function devSetCover(vehicleId: string, imageId: string): Promise<void> {
@@ -403,6 +471,7 @@ export async function devSetCover(vehicleId: string, imageId: string): Promise<v
   for (const img of s.images) {
     if (img.vehicle_id === vehicleId) img.is_cover = img.id === imageId
   }
+  persistState(s)
 }
 
 export async function devAddVideo(
@@ -421,6 +490,7 @@ export async function devAddVideo(
     sort_order: count,
   }
   s.videos.push(created)
+  persistState(s)
   const { vehicle_id: _vid, ...rest } = created
   return rest
 }
@@ -428,7 +498,10 @@ export async function devAddVideo(
 export async function devDeleteVideo(videoId: string): Promise<void> {
   const s = getState()
   const idx = s.videos.findIndex((v) => v.id === videoId)
-  if (idx >= 0) s.videos.splice(idx, 1)
+  if (idx >= 0) {
+    s.videos.splice(idx, 1)
+    persistState(s)
+  }
 }
 
 export async function devLeadsForSaleModal(): Promise<LeadPickItem[]> {

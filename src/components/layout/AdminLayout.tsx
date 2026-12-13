@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   LogOut,
   Plus,
+  RefreshCw,
   Settings,
   ShieldAlert,
   SlidersHorizontal,
@@ -18,6 +19,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router'
 
 import logo from '@/assets/brand/logo.jpg'
+import { InstallPwaGuide } from '@/components/admin/InstallPwaGuide'
 import { Seo } from '@/components/shared/Seo'
 import { EmptyState, ErrorState } from '@/components/shared/States'
 import { Button } from '@/components/ui/button'
@@ -26,8 +28,10 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Toaster } from '@/components/ui/sonner'
 import { useAdminAuth } from '@/contexts/AdminAuthContext'
 import { useAdminNotifications } from '@/hooks/useAdminNotifications'
+import { useOfflineQueue } from '@/hooks/useOfflineQueue'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
 import { canAccessAdminPath } from '@/lib/admin/permissions'
+import { dismissIosInstallGuide, isStandaloneMode, registerAdminServiceWorker, shouldShowIosInstallGuide } from '@/lib/pwa'
 import { cn } from '@/lib/utils'
 import type { StaffRole } from '@/types/database'
 
@@ -74,6 +78,27 @@ export function AdminLayout() {
 
   const [moreOpen, setMoreOpen] = useState(false)
   const [notifOpen, setNotifOpen] = useState(false)
+  const [installGuideOpen, setInstallGuideOpen] = useState(() => shouldShowIosInstallGuide())
+  const { pendingCount, failedCount, syncing, syncNow, discardFailed } = useOfflineQueue(role, user?.id ?? null, online)
+
+  // Register admin-only PWA service worker (/admin scope)
+  useEffect(() => {
+    void registerAdminServiceWorker()
+  }, [])
+
+  // Hide iOS install sheet automatically if app transitions to standalone mode
+  useEffect(() => {
+    if (isStandaloneMode()) {
+      setInstallGuideOpen(false)
+      return
+    }
+    const mql = window.matchMedia('(display-mode: standalone)')
+    const onChange = () => {
+      if (mql.matches) setInstallGuideOpen(false)
+    }
+    mql.addEventListener('change', onChange)
+    return () => mql.removeEventListener('change', onChange)
+  }, [])
 
   // Admin dark mode follows system preference (prefers-color-scheme: dark)
   useEffect(() => {
@@ -326,6 +351,45 @@ export function AdminLayout() {
           </div>
         )}
 
+        {/* Pending Offline Mutations Banner */}
+        {pendingCount > 0 && (
+          <div
+            role="status"
+            className="flex flex-wrap items-center justify-between gap-sm border-b border-blue-600/30 bg-blue-600/10 px-base py-sm font-label text-label-md text-navy-900 dark:text-white"
+          >
+            <div className="flex flex-wrap items-center gap-xs">
+              <RefreshCw className={cn('size-4 shrink-0 text-blue-600 dark:text-blue-300', syncing && 'animate-spin')} aria-hidden="true" />
+              <span>
+                <bdi className="num font-semibold">{pendingCount}</bdi>{' '}
+                {t('pwa.offlineQueue.pendingLabel', { count: pendingCount })}
+              </span>
+              {failedCount > 0 && (
+                <span className="rounded-sm bg-danger/15 px-xs py-0.5 text-label-sm text-danger">
+                  {t('pwa.offlineQueue.failedCount', { count: failedCount })}
+                </span>
+              )}
+            </div>
+            <div className="flex items-center gap-xs">
+              {failedCount > 0 && (
+                <Button type="button" variant="ghost" size="sm" className="h-11" onClick={() => void discardFailed()}>
+                  {t('pwa.offlineQueue.discardFailed')}
+                </Button>
+              )}
+              <Button
+                type="button"
+                variant="default"
+                size="sm"
+                className="h-11"
+                disabled={!online || syncing}
+                onClick={() => void syncNow()}
+              >
+                <RefreshCw className={cn('size-4', syncing && 'animate-spin')} aria-hidden="true" />
+                <span>{syncing ? t('pwa.offlineQueue.syncing') : t('pwa.offlineQueue.syncNow')}</span>
+              </Button>
+            </div>
+          </div>
+        )}
+
         <main className="min-w-0 flex-1 overflow-x-hidden px-5 py-base pb-[calc(96px+env(safe-area-inset-bottom))] lg:px-xl lg:py-xl lg:pb-xl">
           {allowedOnRoute ? (
             <Outlet />
@@ -480,6 +544,14 @@ export function AdminLayout() {
           </div>
         </SheetContent>
       </Sheet>
+
+      <InstallPwaGuide
+        open={installGuideOpen}
+        onDismiss={() => {
+          dismissIosInstallGuide()
+          setInstallGuideOpen(false)
+        }}
+      />
 
       <Toaster />
     </div>

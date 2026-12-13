@@ -676,5 +676,45 @@
       "saved": "Réglages enregistrés.",
       "demoPurged": "{{vehicles}} véhicules démo et {{social}} contenus démo supprimés."
     }
+  },
+  "pwa": {
+    "install": {
+      "title": "Installer ALLIANCE AUTO 13 Admin",
+      "subtitle": "Ajoutez l'application sur l'écran d'accueil de votre iPhone pour l'ouvrir en plein écran et recevoir les alertes.",
+      "step1Title": "Touchez Partager",
+      "step1Desc": "Dans la barre Safari en bas de l'écran, touchez l'icône de partage.",
+      "step2Title": "Sur l'écran d'accueil",
+      "step2Desc": "Faites défiler les actions et choisissez « Sur l'écran d'accueil ».",
+      "step3Title": "Ouvrir l'application",
+      "step3Desc": "Confirmez l'ajout puis lancez AA13 Admin depuis votre écran d'accueil.",
+      "later": "Plus tard",
+      "openGuide": "Guide d'installation",
+      "installedBadge": "Application installée"
+    },
+    "offlineQueue": {
+      "pendingLabel_one": "modification en attente",
+      "pendingLabel_other": "modifications en attente",
+      "failedCount": "{{count}} en échec",
+      "syncNow": "Synchroniser maintenant",
+      "syncing": "Synchronisation...",
+      "discardFailed": "Ignorer les échecs",
+      "syncedToast": "{{count}} modification(s) synchronisée(s).",
+      "failedToast": "{{count}} modification(s) n'ont pas pu être synchronisées."
+    },
+    "push": {
+      "title": "Notifications Push iPhone & navigateur",
+      "readyDesc": "Recevez une alerte immédiate à chaque nouvelle demande client.",
+      "statusActive": "Activées",
+      "statusInactive": "Désactivées",
+      "enableBtn": "Activer les notifications",
+      "disableBtn": "Désactiver les notifications",
+      "iosInstallTitle": "Installation iPhone requise pour le Push",
+      "iosInstallDesc": "Sur iOS, installez d'abord l'app sur l'écran d'accueil pour activer les notifications Push. En attendant, Telegram reste le canal d'alerte garanti.",
+      "unsupportedDesc": "Ce navigateur ne prend pas en charge les notifications Push. Utilisez Telegram pour recevoir vos alertes garanties.",
+      "enabledToast": "Notifications Push activées.",
+      "disabledToast": "Notifications Push désactivées.",
+      "deniedError": "Permission de notification refusée dans les réglages du navigateur.",
+      "vapidMissing": "Clé VAPID publique non configurée dans cet environnement."
+    }
   }
 }

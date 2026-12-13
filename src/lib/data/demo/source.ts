@@ -10,19 +10,11 @@ import {
   devListPublicSocial,
   devListPublicTestimonials,
 } from '@/lib/dev/adminPhase8Store'
-import { devListPublicCatalogueVehicles } from '@/lib/dev/adminVehiclesStore'
+import { devGetPublicVehicleDetail, devListPublicCatalogueVehicles } from '@/lib/dev/adminVehiclesStore'
 import type { PublicSiteSettingsRow } from '@/types/database'
 
 import type { CatalogueSnapshot, VehicleDetail } from '../types'
-import {
-  DEMO_BRANDS,
-  DEMO_FEATURES,
-  DEMO_IMAGES,
-  DEMO_MODELS,
-  DEMO_VEHICLE_FEATURES,
-  DEMO_VIDEOS,
-  DEMO_WILAYAS,
-} from './dataset'
+import { DEMO_BRANDS, DEMO_MODELS, DEMO_WILAYAS } from './dataset'
 
 export function demoSettings(base: PublicSiteSettingsRow): PublicSiteSettingsRow {
   const s = devGetSettingsSnapshot()
@@ -55,16 +47,7 @@ export async function fetchCatalogue(): Promise<CatalogueSnapshot> {
 
 export async function fetchVehicleBySlug(slug: string): Promise<VehicleDetail | null> {
   const demoOn = devGetSettingsSnapshot().demo_mode
-  const vehicles = await devListPublicCatalogueVehicles(demoOn)
-  const vehicle = vehicles.find((v) => v.slug === slug)
-  if (!vehicle) return null
-  const featureIds = new Set(DEMO_VEHICLE_FEATURES.filter((f) => f.vehicle_id === vehicle.id).map((f) => f.feature_id))
-  return {
-    vehicle,
-    images: DEMO_IMAGES.filter((i) => i.vehicle_id === vehicle.id).sort((a, b) => a.sort_order - b.sort_order),
-    videos: DEMO_VIDEOS.filter((v) => v.vehicle_id === vehicle.id),
-    features: DEMO_FEATURES.filter((f) => featureIds.has(f.id)),
-  }
+  return devGetPublicVehicleDetail(demoOn, slug)
 }
 
 export async function fetchSlugByReference(reference: string): Promise<string | null> {

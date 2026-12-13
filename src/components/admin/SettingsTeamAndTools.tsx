@@ -1,13 +1,16 @@
-import { Bell, MessageCircle, Plus, ShieldCheck, Smartphone, UserPlus } from 'lucide-react'
-import { useState } from 'react'
+import { Bell, BellRing, MessageCircle, Plus, ShieldCheck, Smartphone, UserPlus } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
+import { InstallPwaGuide } from '@/components/admin/InstallPwaGuide'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { inviteStaffMember, updateOwnNotificationPrefs, updateStaffMemberRole } from '@/lib/adminSettings'
 import { normalizeDzPhone } from '@/lib/phone'
+import { getWebPushAvailability, isStandaloneMode } from '@/lib/pwa'
+import { getActivePushEndpoint, subscribeToWebPush, unsubscribeFromWebPush } from '@/lib/webPush'
 import type { Lang, ProfileRow, StaffRole } from '@/types/database'
 
 const inputClass =
@@ -146,7 +149,7 @@ export function TeamManagementCard({
                       value={p.role}
                       disabled={busy}
                       onChange={(e) => void handleRoleChange(p, e.target.value as StaffRole)}
-                      className="h-11 rounded-sm border border-silver-300 bg-white px-sm font-label text-label-md text-navy-900 dark:border-navy-800 dark:bg-navy-950 dark:text-white"
+                      className="h-11 rounded-sm border border-silver-300 bg-white px-sm font-body text-body-md text-navy-900 dark:border-navy-800 dark:bg-navy-950 dark:text-white"
                     >
                       {INVITABLE_ROLES.map((r) => (
                         <option key={r} value={r}>
@@ -257,9 +260,16 @@ export function NotificationPrefsCard({
   const { t } = useTranslation('admin')
   const [prefs, setPrefs] = useState<Record<string, string[]>>(() => initialPrefs ?? {})
   const [busy, setBusy] = useState(false)
+  const [pushBusy, setPushBusy] = useState(false)
+  const [pushEndpoint, setPushEndpoint] = useState<string | null>(null)
+  const [guideOpen, setGuideOpen] = useState(false)
+  const pushAvailability = getWebPushAvailability()
+
+  useEffect(() => {
+    void getActivePushEndpoint().then(setPushEndpoint)
+  }, [])
 
   const toggle = async (ev: (typeof EVENTS)[number], ch: (typeof CHANNELS)[number]) => {
-    if (ch === 'push') return
     const current = new Set(prefs[ev] ?? [])
     if (current.has(ch)) current.delete(ch)
     else current.add(ch)
@@ -276,11 +286,86 @@ export function NotificationPrefsCard({
     }
   }
 
+  const handleEnablePush = async () => {
+    setPushBusy(true)
+    try {
+      const res = await subscribeToWebPush(userId)
+      setPushEndpoint(res.endpoint)
+      toast.success(t('pwa.push.enabledToast'))
+    } catch (err) {
+      const code = err instanceof Error ? err.message : ''
+      if (code === 'permission_denied') {
+        toast.error(t('pwa.push.deniedError'))
+      } else if (code === 'vapid_not_configured') {
+        toast.error(t('pwa.push.vapidMissing'))
+      } else {
+        toast.error(t('settings.toasts.actionFailed'))
+      }
+    } finally {
+      setPushBusy(false)
+    }
+  }
+
+  const handleDisablePush = async () => {
+    setPushBusy(true)
+    try {
+      await unsubscribeFromWebPush(userId)
+      setPushEndpoint(null)
+      toast.success(t('pwa.push.disabledToast'))
+    } catch {
+      toast.error(t('settings.toasts.actionFailed'))
+    } finally {
+      setPushBusy(false)
+    }
+  }
+
   return (
     <section className={cardClass}>
-      <div className="flex items-center gap-sm">
-        <Bell className="size-5 text-blue-600 dark:text-blue-300" aria-hidden="true" />
-        <h2 className="font-headline text-headline-sm text-navy-900 dark:text-white">{t('settings.notifications.title')}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-sm">
+        <div className="flex items-center gap-sm">
+          <Bell className="size-5 text-blue-600 dark:text-blue-300" aria-hidden="true" />
+          <h2 className="font-headline text-headline-sm text-navy-900 dark:text-white">{t('settings.notifications.title')}</h2>
+        </div>
+        {pushAvailability.supported && (
+          <Badge variant={pushEndpoint ? 'available' : 'neutral'}>
+            {pushEndpoint ? t('pwa.push.statusActive') : t('pwa.push.statusInactive')}
+          </Badge>
+        )}
+      </div>
+
+      {/* Web Push Activation Box */}
+      <div className="flex flex-col gap-sm rounded-sm border border-silver-300/60 bg-graphite-100/60 p-md dark:border-navy-800 dark:bg-navy-950/60">
+        {pushAvailability.reason === 'ok' ? (
+          <div className="flex flex-wrap items-center justify-between gap-sm">
+            <div className="min-w-0 flex-1">
+              <p className="font-label text-label-md font-semibold text-navy-900 dark:text-white">{t('pwa.push.title')}</p>
+              <p className="font-body text-body-md text-graphite-700 dark:text-silver-300">{t('pwa.push.readyDesc')}</p>
+            </div>
+            {pushEndpoint ? (
+              <Button type="button" variant="outline" className="h-11" disabled={pushBusy} onClick={() => void handleDisablePush()}>
+                {t('pwa.push.disableBtn')}
+              </Button>
+            ) : (
+              <Button type="button" variant="default" className="h-11" disabled={pushBusy} onClick={() => void handleEnablePush()}>
+                <BellRing className="size-4" aria-hidden="true" />
+                <span>{t('pwa.push.enableBtn')}</span>
+              </Button>
+            )}
+          </div>
+        ) : pushAvailability.reason === 'ios_needs_install' ? (
+          <div className="flex flex-wrap items-center justify-between gap-sm">
+            <div className="min-w-0 flex-1">
+              <p className="font-label text-label-md font-semibold text-navy-900 dark:text-white">{t('pwa.push.iosInstallTitle')}</p>
+              <p className="font-body text-body-md text-graphite-700 dark:text-silver-300">{t('pwa.push.iosInstallDesc')}</p>
+            </div>
+            <Button type="button" variant="outline" className="h-11" onClick={() => setGuideOpen(true)}>
+              <Smartphone className="size-4" aria-hidden="true" />
+              <span>{t('pwa.install.openGuide')}</span>
+            </Button>
+          </div>
+        ) : (
+          <p className="font-body text-body-md text-graphite-700 dark:text-silver-300">{t('pwa.push.unsupportedDesc')}</p>
+        )}
       </div>
 
       <div className="flex flex-col divide-y divide-graphite-100 dark:divide-navy-800">
@@ -292,22 +377,16 @@ export function NotificationPrefsCard({
             <div className="flex flex-wrap gap-sm">
               {CHANNELS.map((ch) => {
                 const active = (prefs[ev] ?? []).includes(ch)
-                const isPush = ch === 'push'
                 return (
                   <label
                     key={ch}
-                    className={`inline-flex min-h-11 items-center gap-xs rounded-sm border px-sm font-label text-label-sm ${
-                      isPush
-                        ? 'cursor-not-allowed border-silver-300/40 text-graphite-500 opacity-70 dark:border-navy-800 dark:text-silver-300'
-                        : 'border-silver-300/60 text-navy-900 dark:border-navy-800 dark:text-white'
-                    }`}
-                    title={isPush ? t('settings.notifications.pushNote') : undefined}
+                    className="inline-flex min-h-11 cursor-pointer items-center gap-xs rounded-sm border border-silver-300/60 px-sm font-label text-label-sm text-navy-900 dark:border-navy-800 dark:text-white"
                   >
                     <input
                       type="checkbox"
                       className="size-4 accent-blue-600"
                       checked={active}
-                      disabled={busy || isPush}
+                      disabled={busy}
                       onChange={() => void toggle(ev, ch)}
                     />
                     <span>{t(`settings.notifications.channels.${ch}`)}</span>
@@ -318,13 +397,17 @@ export function NotificationPrefsCard({
           </div>
         ))}
       </div>
-      <p className="font-label text-label-sm text-graphite-500 dark:text-silver-300">{t('settings.notifications.pushNote')}</p>
+
+      <InstallPwaGuide open={guideOpen} onDismiss={() => setGuideOpen(false)} />
     </section>
   )
 }
 
 export function TelegramAndPwaCards({ telegramLinked }: { telegramLinked: boolean }) {
   const { t } = useTranslation('admin')
+  const [guideOpen, setGuideOpen] = useState(false)
+  const standalone = isStandaloneMode()
+
   return (
     <div className="grid grid-cols-1 gap-lg lg:grid-cols-2">
       <section className={cardClass}>
@@ -346,16 +429,29 @@ export function TelegramAndPwaCards({ telegramLinked }: { telegramLinked: boolea
       </section>
 
       <section className={cardClass}>
-        <div className="flex items-center gap-sm">
-          <Smartphone className="size-5 text-blue-600 dark:text-blue-300" aria-hidden="true" />
-          <h2 className="font-headline text-headline-sm text-navy-900 dark:text-white">{t('settings.pwa.title')}</h2>
+        <div className="flex items-center justify-between gap-sm">
+          <div className="flex items-center gap-sm">
+            <Smartphone className="size-5 text-blue-600 dark:text-blue-300" aria-hidden="true" />
+            <h2 className="font-headline text-headline-sm text-navy-900 dark:text-white">{t('settings.pwa.title')}</h2>
+          </div>
+          {standalone && <Badge variant="available">{t('pwa.install.installedBadge')}</Badge>}
         </div>
         <ol className="flex flex-col gap-xs ps-base font-body text-body-md text-graphite-700 list-decimal dark:text-silver-300">
           <li>{t('settings.pwa.step1')}</li>
           <li>{t('settings.pwa.step2')}</li>
           <li>{t('settings.pwa.step3')}</li>
         </ol>
+        {!standalone && (
+          <div>
+            <Button type="button" variant="outline" className="h-11" onClick={() => setGuideOpen(true)}>
+              <Smartphone className="size-4" aria-hidden="true" />
+              <span>{t('pwa.install.openGuide')}</span>
+            </Button>
+          </div>
+        )}
       </section>
+
+      <InstallPwaGuide open={guideOpen} onDismiss={() => setGuideOpen(false)} />
     </div>
   )
 }

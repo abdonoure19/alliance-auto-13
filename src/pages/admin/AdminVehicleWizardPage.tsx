@@ -635,7 +635,7 @@ export default function AdminVehicleWizardPage() {
                 <button
                   type="button"
                   onClick={() => setStep(err.step)}
-                  className="inline-flex min-h-9 items-center gap-xs text-start font-label text-label-md text-navy-900 underline decoration-danger underline-offset-4 hover:text-danger dark:text-white"
+                  className="inline-flex min-h-11 items-center gap-xs text-start font-label text-label-md text-navy-900 underline decoration-danger underline-offset-4 hover:text-danger dark:text-white"
                 >
                   <span>
                     {t('admin:vehicles.validation.stepPrefix', { step: err.step })} — {t(`admin:${err.messageKey}`)}

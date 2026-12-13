@@ -1,3 +1,4 @@
+import { enqueueOfflineMutation, isNavigatorOffline, isNetworkOfflineError } from '@/lib/offlineQueue'
 import { isSupabaseConfigured, supabase } from '@/lib/supabase'
 import type {
   AdminAppointmentSummaryRow,
@@ -103,7 +104,7 @@ export async function fetchLeadDetail(role: StaffRole, userId: string, leadId: s
   }
 }
 
-export async function updateLeadStatus(role: StaffRole, userId: string, params: UpdateLeadStatusParams): Promise<void> {
+export async function updateLeadStatusDirect(role: StaffRole, userId: string, params: UpdateLeadStatusParams): Promise<void> {
   if (useDevStore) return (await devStore()).devUpdateLeadStatus(role, userId, params)
   if (!supabase) throw new Error('supabase_unavailable')
   const { error } = await supabase.rpc('admin_update_lead_status', {
@@ -115,6 +116,22 @@ export async function updateLeadStatus(role: StaffRole, userId: string, params: 
     p_reservation_expires_at: params.reservationExpiresAt ?? null,
   })
   if (error) throw error
+}
+
+export async function updateLeadStatus(role: StaffRole, userId: string, params: UpdateLeadStatusParams): Promise<void> {
+  if (isNavigatorOffline()) {
+    await enqueueOfflineMutation('update_lead_status', params)
+    return
+  }
+  try {
+    await updateLeadStatusDirect(role, userId, params)
+  } catch (err) {
+    if (isNetworkOfflineError(err)) {
+      await enqueueOfflineMutation('update_lead_status', params)
+      return
+    }
+    throw err
+  }
 }
 
 export async function assignLead(role: StaffRole, userId: string, leadId: string, assigneeId: string | null): Promise<void> {
@@ -131,7 +148,7 @@ export async function updateLeadFollowUp(role: StaffRole, userId: string, leadId
   if (error) throw error
 }
 
-export async function addLeadNote(role: StaffRole, userId: string, leadId: string, body: string): Promise<void> {
+export async function addLeadNoteDirect(role: StaffRole, userId: string, leadId: string, body: string): Promise<void> {
   if (useDevStore) return (await devStore()).devAddLeadNote(role, userId, leadId, body)
   if (!supabase) throw new Error('supabase_unavailable')
   const { error } = await supabase.from('lead_notes').insert({
@@ -141,6 +158,22 @@ export async function addLeadNote(role: StaffRole, userId: string, leadId: strin
     via: 'app',
   })
   if (error) throw error
+}
+
+export async function addLeadNote(role: StaffRole, userId: string, leadId: string, body: string): Promise<void> {
+  if (isNavigatorOffline()) {
+    await enqueueOfflineMutation('add_lead_note', { leadId, body })
+    return
+  }
+  try {
+    await addLeadNoteDirect(role, userId, leadId, body)
+  } catch (err) {
+    if (isNetworkOfflineError(err)) {
+      await enqueueOfflineMutation('add_lead_note', { leadId, body })
+      return
+    }
+    throw err
+  }
 }
 
 export async function fetchAdminAppointments(role: StaffRole, userId: string): Promise<AdminAppointmentSummaryRow[]> {

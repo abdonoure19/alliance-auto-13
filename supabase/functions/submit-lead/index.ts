@@ -15,7 +15,7 @@ Deno.serve((req) =>
     secret: hashSecret(),
     allowedOrigins: allowedOrigins(),
     siteHost: siteHost(),
-    alerts: leadAlertChannels(),
+    alerts: leadAlertChannels(db),
     waitUntil,
   }),
 )

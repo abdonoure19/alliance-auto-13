@@ -11,6 +11,7 @@ import { Seo } from '@/components/shared/Seo'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useAdminAuth } from '@/contexts/AdminAuthContext'
+import { registerAdminServiceWorker } from '@/lib/pwa'
 import type { StaffRole } from '@/types/database'
 
 const passwordSchema = z.object({
@@ -41,6 +42,11 @@ export default function AdminLoginPage() {
   const [mode, setMode] = useState<'password' | 'magic'>('password')
   const [serverError, setServerError] = useState<string | null>(null)
   const [magicSent, setMagicSent] = useState(false)
+
+  // Register admin-only PWA service worker early when visiting /admin/login
+  useEffect(() => {
+    void registerAdminServiceWorker()
+  }, [])
 
   // Follow system color scheme on /admin/login as well
   useEffect(() => {
@@ -85,7 +91,7 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col bg-graphite-100 px-base py-xl text-navy-900 dark:bg-navy-950 dark:text-white">
+    <div className="flex min-h-dvh flex-col bg-graphite-100 px-base py-xl pt-safe pb-safe text-navy-900 dark:bg-navy-950 dark:text-white">
       <Seo title={t('login.title')} noindex />
 
       <div className="mx-auto flex w-full max-w-[440px] justify-end">

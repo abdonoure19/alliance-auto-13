@@ -26,7 +26,7 @@ export const supabase: SupabaseClient<Database> | null = isSupabaseConfigured
 /** Public URL of a file in a public bucket, or an app-relative path (demo assets). */
 export function mediaUrl(path: string | null | undefined, bucket: 'vehicle-media' | 'site-media' = 'vehicle-media') {
   if (!path) return null
-  if (path.startsWith('/') || /^https?:\/\//.test(path)) return path
+  if (path.startsWith('/') || /^(https?:\/\/|data:image\/|blob:)/i.test(path)) return path
   if (!url) return null
   return `${url}/storage/v1/object/public/${bucket}/${path.split('/').map(encodeURIComponent).join('/')}`
 }
