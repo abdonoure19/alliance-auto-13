@@ -1,0 +1,16 @@
+{
+  "title": "Véhicules",
+  "titleNew": "Véhicules neufs",
+  "titleUsed": "Véhicules d'occasion",
+  "brandsTitle": "Marques",
+  "results": "{{count}} véhicule",
+  "results_other": "{{count}} véhicules",
+  "availableCount": "{{count}} véhicule disponible · neufs et occasion",
+  "availableCount_other": "{{count}} véhicules disponibles · neufs et occasion",
+  "filters": "Filtres",
+  "sort": "Trier",
+  "showResults": "Voir {{count}} véhicules",
+  "empty": "Aucun véhicule ne correspond.",
+  "emptyWhatsapp": "Dites-nous ce que vous cherchez.",
+  "loadMore": "Afficher plus"
+}

@@ -1,0 +1,163 @@
+{
+  "brand": "ALLIANCE AUTO 13",
+  "tagline": "Votre showroom digital automobile — véhicules neufs et d'occasion vérifiés.",
+  "nav": {
+    "home": "Accueil",
+    "vehicles": "Véhicules",
+    "new": "Neufs",
+    "used": "Occasions",
+    "brands": "Marques",
+    "about": "À propos",
+    "contact": "Contact",
+    "faq": "FAQ",
+    "favorites": "Favoris",
+    "search": "Recherche",
+    "menu": "Menu",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu",
+    "byBody": "Par carrosserie",
+    "byBudget": "Par budget",
+    "allVehicles": "Tous les véhicules",
+    "legal": "Mentions légales",
+    "privacy": "Confidentialité",
+    "mainNav": "Navigation principale",
+    "mobileNav": "Navigation mobile",
+    "skipToContent": "Aller au contenu"
+  },
+  "actions": {
+    "whatsapp": "WhatsApp",
+    "call": "Appeler",
+    "seeVehicles": "Voir les véhicules",
+    "seeAll": "Voir tout",
+    "retry": "Réessayer",
+    "close": "Fermer",
+    "back": "Retour",
+    "share": "Partager",
+    "search": "Rechercher",
+    "more": "Plus d'actions",
+    "home": "Retour à l'accueil"
+  },
+  "language": {
+    "switchLabel": "FR / ع",
+    "switchTo": "التبديل إلى العربية",
+    "fr": "Français",
+    "ar": "العربية"
+  },
+  "footer": {
+    "navigation": "Navigation",
+    "information": "Informations",
+    "contact": "Contact",
+    "follow": "Réseaux",
+    "priceNote": "Prix indicatifs, sous réserve de disponibilité",
+    "rights": "© {{year}} {{name}}"
+  },
+  "whatsappMessage": {
+    "general": "Bonjour, je vous contacte depuis le site {{name}}."
+  },
+  "budget": {
+    "under300": "Moins de 300 millions",
+    "from300to600": "300 à 600 millions",
+    "over600": "Plus de 600 millions"
+  },
+  "price": {
+    "onRequest": "Prix sur demande",
+    "negotiable": "Négociable",
+    "fixed": "Prix ferme",
+    "negotiablePrice": "Prix négociable",
+    "millionsHint": "{{value}} millions"
+  },
+  "badge": {
+    "new": "Neuf",
+    "used": "Occasion",
+    "available": "Disponible",
+    "reserved": "Réservé",
+    "sold": "Vendu",
+    "negotiable": "Négociable",
+    "demo": "Démo",
+    "latest": "Nouveau"
+  },
+  "enums": {
+    "fuel": {
+      "essence": "Essence",
+      "diesel": "Diesel",
+      "gpl": "GPL",
+      "hybride": "Hybride",
+      "electrique": "Électrique"
+    },
+    "transmission": {
+      "manuelle": "Manuelle",
+      "automatique": "Automatique"
+    },
+    "transmissionShort": {
+      "manuelle": "Manuelle",
+      "automatique": "Auto"
+    },
+    "body": {
+      "citadine": "Citadine",
+      "compacte": "Compacte",
+      "berline": "Berline",
+      "suv": "SUV",
+      "break": "Break",
+      "monospace": "Monospace",
+      "pickup": "Pick-up",
+      "utilitaire": "Utilitaire",
+      "coupe": "Coupé",
+      "cabriolet": "Cabriolet"
+    },
+    "condition": {
+      "new": "Neuf",
+      "used": "Occasion"
+    },
+    "status": {
+      "draft": "Brouillon",
+      "available": "Disponible",
+      "reserved": "Réservé",
+      "sold": "Vendu",
+      "archived": "Archivé"
+    },
+    "origin": {
+      "local": "Algérie",
+      "import": "Importé",
+      "other": "Autre"
+    },
+    "brandOrigin": {
+      "europe": "Europe",
+      "asia": "Asie",
+      "america": "Amérique",
+      "other": "Autre"
+    },
+    "priceType": {
+      "fixed": "Prix ferme",
+      "negotiable": "Négociable",
+      "on_request": "Prix sur demande"
+    }
+  },
+  "spec": {
+    "km": "{{value}} km",
+    "new": "Neuf",
+    "hp": "{{value}} ch",
+    "kmUnit": "km"
+  },
+  "states": {
+    "loading": "Chargement…",
+    "errorTitle": "Impossible de charger le contenu",
+    "errorBody": "Vérifiez votre connexion puis réessayez.",
+    "emptyTitle": "Rien à afficher pour le moment",
+    "offline": "Vous êtes hors ligne.",
+    "demoBanner": "Mode démo : véhicules et visuels d'exemple, non contractuels."
+  },
+  "notFound": {
+    "title": "Cette page a pris un autre virage.",
+    "body": "L'adresse demandée n'existe pas ou le véhicule n'est plus en ligne.",
+    "searchPlaceholder": "Marque, modèle ou référence"
+  },
+  "placeholder": {
+    "phase": "Cette page sera construite en phase {{phase}}."
+  },
+  "breadcrumb": {
+    "label": "Fil d'Ariane"
+  },
+  "sheet": {
+    "handle": "Faire glisser pour fermer"
+  }
+}

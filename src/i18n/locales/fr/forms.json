@@ -1,0 +1,12 @@
+{
+  "fullName": "Nom complet",
+  "phone": "Téléphone",
+  "wilaya": "Wilaya",
+  "message": "Message",
+  "consent": "J'accepte que mes données soient utilisées pour être recontacté(e).",
+  "submit": "Envoyer",
+  "errors": {
+    "required": "Champ obligatoire",
+    "phone": "Numéro algérien invalide (05, 06, 07 ou +213)"
+  }
+}

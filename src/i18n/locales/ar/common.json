@@ -1,0 +1,163 @@
+{
+  "brand": "ALLIANCE AUTO 13",
+  "tagline": "معرضك الرقمي للسيارات — سيارات جديدة ومستعملة تم فحصها.",
+  "nav": {
+    "home": "الرئيسية",
+    "vehicles": "السيارات",
+    "new": "جديدة",
+    "used": "مستعملة",
+    "brands": "العلامات",
+    "about": "من نحن",
+    "contact": "اتصل بنا",
+    "faq": "الأسئلة الشائعة",
+    "favorites": "المفضلة",
+    "search": "بحث",
+    "menu": "القائمة",
+    "openMenu": "فتح القائمة",
+    "closeMenu": "إغلاق القائمة",
+    "byBody": "حسب الهيكل",
+    "byBudget": "حسب الميزانية",
+    "allVehicles": "كل السيارات",
+    "legal": "الإشعارات القانونية",
+    "privacy": "سياسة الخصوصية",
+    "mainNav": "التنقل الرئيسي",
+    "mobileNav": "تنقل الهاتف",
+    "skipToContent": "الانتقال إلى المحتوى"
+  },
+  "actions": {
+    "whatsapp": "واتساب",
+    "call": "اتصال",
+    "seeVehicles": "تصفح السيارات",
+    "seeAll": "عرض الكل",
+    "retry": "إعادة المحاولة",
+    "close": "إغلاق",
+    "back": "رجوع",
+    "share": "مشاركة",
+    "search": "بحث",
+    "more": "إجراءات أخرى",
+    "home": "العودة إلى الرئيسية"
+  },
+  "language": {
+    "switchLabel": "FR / ع",
+    "switchTo": "Passer en français",
+    "fr": "Français",
+    "ar": "العربية"
+  },
+  "footer": {
+    "navigation": "التنقل",
+    "information": "معلومات",
+    "contact": "اتصل بنا",
+    "follow": "تابعونا",
+    "priceNote": "الأسعار إرشادية وحسب التوفر",
+    "rights": "© {{year}} {{name}}"
+  },
+  "whatsappMessage": {
+    "general": "السلام عليكم، أتواصل معكم من موقع {{name}}."
+  },
+  "budget": {
+    "under300": "أقل من 300 مليون",
+    "from300to600": "من 300 إلى 600 مليون",
+    "over600": "أكثر من 600 مليون"
+  },
+  "price": {
+    "onRequest": "السعر عند الطلب",
+    "negotiable": "قابل للتفاوض",
+    "fixed": "سعر ثابت",
+    "negotiablePrice": "سعر قابل للتفاوض",
+    "millionsHint": "{{value}} مليون"
+  },
+  "badge": {
+    "new": "جديدة",
+    "used": "مستعملة",
+    "available": "متوفرة",
+    "reserved": "محجوزة",
+    "sold": "مباعة",
+    "negotiable": "قابل للتفاوض",
+    "demo": "تجريبي",
+    "latest": "وصلت حديثًا"
+  },
+  "enums": {
+    "fuel": {
+      "essence": "بنزين",
+      "diesel": "ديزل",
+      "gpl": "غاز البترول المميع",
+      "hybride": "هجينة",
+      "electrique": "كهربائية"
+    },
+    "transmission": {
+      "manuelle": "يدوية",
+      "automatique": "أوتوماتيكية"
+    },
+    "transmissionShort": {
+      "manuelle": "يدوية",
+      "automatique": "أوتوماتيك"
+    },
+    "body": {
+      "citadine": "سيارة مدينة",
+      "compacte": "متوسطة",
+      "berline": "سيدان",
+      "suv": "رباعية الدفع SUV",
+      "break": "ستيشن",
+      "monospace": "عائلية",
+      "pickup": "بيك أب",
+      "utilitaire": "نفعية",
+      "coupe": "كوبيه",
+      "cabriolet": "مكشوفة"
+    },
+    "condition": {
+      "new": "جديدة",
+      "used": "مستعملة"
+    },
+    "status": {
+      "draft": "مسودة",
+      "available": "متوفرة",
+      "reserved": "محجوزة",
+      "sold": "مباعة",
+      "archived": "مؤرشفة"
+    },
+    "origin": {
+      "local": "الجزائر",
+      "import": "مستوردة",
+      "other": "أخرى"
+    },
+    "brandOrigin": {
+      "europe": "أوروبا",
+      "asia": "آسيا",
+      "america": "أمريكا",
+      "other": "أخرى"
+    },
+    "priceType": {
+      "fixed": "سعر ثابت",
+      "negotiable": "قابل للتفاوض",
+      "on_request": "السعر عند الطلب"
+    }
+  },
+  "spec": {
+    "km": "{{value}} كم",
+    "new": "جديدة",
+    "hp": "{{value}} حصان",
+    "kmUnit": "كم"
+  },
+  "states": {
+    "loading": "جارٍ التحميل…",
+    "errorTitle": "تعذر تحميل المحتوى",
+    "errorBody": "تحقق من اتصالك ثم أعد المحاولة.",
+    "emptyTitle": "لا يوجد ما يُعرض حاليًا",
+    "offline": "أنت غير متصل بالإنترنت.",
+    "demoBanner": "وضع تجريبي: سيارات وصور للعرض فقط، غير ملزمة."
+  },
+  "notFound": {
+    "title": "يبدو أن هذه الصفحة سلكت طريقًا آخر.",
+    "body": "العنوان المطلوب غير موجود أو أن السيارة لم تعد معروضة.",
+    "searchPlaceholder": "العلامة أو الطراز أو المرجع"
+  },
+  "placeholder": {
+    "phase": "سيتم إنجاز هذه الصفحة في المرحلة {{phase}}."
+  },
+  "breadcrumb": {
+    "label": "مسار التنقل"
+  },
+  "sheet": {
+    "handle": "اسحب للإغلاق"
+  }
+}

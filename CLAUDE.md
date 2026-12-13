@@ -31,6 +31,7 @@ React 19 + Vite 8 + TypeScript 7 (strict) · Tailwind CSS **v4** (`@tailwindcss/
 npm run dev          # http://localhost:5173  (.claude/launch.json → "web")
 npm run build        # tsc -b && vite build
 npm run lint         # oxlint
+npm run db:test      # migrations + seed (x2, idempotence) + 73 assertions RLS sur PGlite (sans Docker)
 npx shadcn@latest add <composant>   # puis RESTYLER selon Stitch (voir §3.7)
 npx supabase start | db reset | migration new <nom> | functions serve | gen types typescript --local > src/types/database.ts
 ```
@@ -54,6 +55,15 @@ supabase/
   config.jsonc  migrations/  functions/<nom>/index.ts  functions/_shared/
 docs/  stitch-export/  assets/   (références, ne pas modifier)
 ```
+
+### Conventions établies en Phase 1
+- **Supabase client** `src/lib/supabase.ts` : `supabase` vaut `null` si les variables d'env manquent → toutes les fonctions `lib/data/*` retournent un état vide propre (jamais de crash). `mediaUrl(path)` : chemins `/…` (démo, servis depuis `public/`) ou URL complètes rendus tels quels, sinon URL publique du bucket.
+- **Médias démo** : `public/demo/{front,side,rear,interior,video}.svg` (placeholders neutres « Photo démo »), référencés par `vehicle_images.storage_path = '/demo/…'`.
+- **Types DB** `src/types/database.ts` écrits à la main (Docker indisponible) en `type` (pas `interface`, sinon le client typé ne voit pas les vues) — à remplacer par `npx supabase gen types` dès que `supabase start` tourne.
+- **RLS** : `is_privileged()` se base sur le JWT (`service_role`) ou l'absence de `request.jwt.claims`, **jamais sur `current_user`** (toujours l'owner dans une fonction SECURITY DEFINER). Pas de `FORCE ROW LEVEL SECURITY` (casserait les helpers SECURITY DEFINER et le seed). `activity_logs.actor_id` sans FK (append-only).
+- **Langue** : déduite de l'URL (`useLang()`, `useLocalePath()` pour construire les liens). `PublicLayout` charge l'arabe + la police et règle `<html lang dir>`. Admin en FR pour l'instant.
+- **Composants partagés** : `components/ui` (shadcn restylés : Button `primary`, Badge new/used/available/reserved/sold/negotiable/demo, Dialog, Sheet `side=start|end|bottom`, BottomSheet (vaul, poignée), Tabs, Accordion, Toaster sonner, Skeleton, Breadcrumb, DropdownMenu) · `components/shared` (PriceDisplay, SpecLine, LanguageSwitch, Logo, Seo, PageHeader, EmptyState, ErrorState). Galerie visuelle **dev uniquement** : `/dev/ui` et `/ar/dev/ui` (exclue du build).
+- **Navigateur intégré** : quand le panneau est caché, ni `requestAnimationFrame` ni les événements `scroll` ne se déclenchent → tester le scroll avec la molette (`computer scroll`) + capture.
 
 ---
 
@@ -201,7 +211,7 @@ LCP < 2.5s, CLS < 0.1, INP < 200ms (Android moyen 4G) ; Lighthouse mobile fiche 
 Chaque phase se termine par son checkpoint ; ne pas passer à la suivante sans feu vert.
 
 - [x] **Phase 0 — Initialisation** : Vite + React + TS + Tailwind v4 + shadcn/ui + Supabase CLI (`supabase init`), tokens Stitch, CLAUDE.md.
-- [ ] **Phase 1 — Fondations** : toutes les tables, enums, séquences, triggers, vues, RLS, buckets, seed (marques/modèles DZ, features, 58 wilayas, 12 véhicules démo `is_demo`) ; tokens, polices, i18n fr/ar + RTL, shells de layout, composants partagés. ✅ *anon ne lit que `public_vehicles` ; `/ar` est RTL.*
+- [x] **Phase 1 — Fondations** : toutes les tables, enums, séquences, triggers, vues, RLS, buckets, seed (marques/modèles DZ, features, 58 wilayas, 12 véhicules démo `is_demo`) ; tokens, polices, i18n fr/ar + RTL, shells de layout, composants partagés. ✅ *anon ne lit que `public_vehicles` ; `/ar` est RTL.*
 - [ ] **Phase 2 — Catalogue & fiche véhicule** : VehicleCard, catalogue avec filtres URL + FilterSheet mobile, fiche avec galerie, viewer plein écran, StickyContactBar, lien WhatsApp. ✅ *critères 1–4.*
 - [ ] **Phase 3 — Homepage & pages publiques** : hero, quick search compteur live, vedette, arrivages, marques, vidéos (modal TikTok), témoignages, contact, À propos, FAQ, légal, 404. ✅ *tous les textes et contacts lus depuis `site_settings`.*
 - [ ] **Phase 4 — Backend leads** : `submit-lead`, `track-event`, tous les formulaires, événements, capture source/UTM. ✅ *critère 7 (sans Telegram) et 9.*

@@ -1,0 +1,24 @@
+{
+  "appName": "AA13 Admin",
+  "nav": {
+    "home": "Accueil",
+    "vehicles": "Véhicules",
+    "leads": "Demandes",
+    "content": "Contenu",
+    "more": "Plus",
+    "analytics": "Statistiques",
+    "settings": "Réglages",
+    "addVehicle": "Ajouter un véhicule"
+  },
+  "login": {
+    "title": "Connexion",
+    "email": "Adresse e-mail",
+    "password": "Mot de passe",
+    "submit": "Se connecter"
+  },
+  "placeholders": {
+    "phone": "Numéro à configurer",
+    "whatsapp": "WhatsApp à configurer",
+    "address": "Adresse à configurer"
+  }
+}

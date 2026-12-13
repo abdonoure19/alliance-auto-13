@@ -14,6 +14,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: 'bg-blue-600 text-white hover:bg-blue-500 active:brightness-[0.92]',
+        primary: 'bg-blue-600 text-white hover:bg-blue-500 active:brightness-[0.92]',
         secondary: 'bg-navy-900 text-white hover:bg-navy-800 active:brightness-[0.92]',
         outline:
           'border border-silver-300 bg-white text-navy-900 hover:bg-graphite-100 dark:border-silver-300/30 dark:bg-transparent dark:text-white dark:hover:bg-navy-800',
@@ -60,4 +61,6 @@ function Button({
   )
 }
 
+// shadcn convention: buttonVariants is shared with links styled as buttons
+// oxlint-disable-next-line react/only-export-components
 export { Button, buttonVariants }

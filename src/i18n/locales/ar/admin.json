@@ -1,0 +1,24 @@
+{
+  "appName": "AA13 Admin",
+  "nav": {
+    "home": "الرئيسية",
+    "vehicles": "السيارات",
+    "leads": "الطلبات",
+    "content": "المحتوى",
+    "more": "المزيد",
+    "analytics": "الإحصائيات",
+    "settings": "الإعدادات",
+    "addVehicle": "إضافة سيارة"
+  },
+  "login": {
+    "title": "تسجيل الدخول",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "submit": "دخول"
+  },
+  "placeholders": {
+    "phone": "رقم غير مُعدّ بعد",
+    "whatsapp": "رقم واتساب غير مُعدّ بعد",
+    "address": "العنوان غير مُعدّ بعد"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "reference": "Réf. {{ref}}",
+  "favoriteAdd": "Ajouter aux favoris",
+  "favoriteRemove": "Retirer des favoris",
+  "favoritesTitle": "Mes favoris",
+  "favoritesEmpty": "Aucun favori pour l'instant. Touchez le cœur sur un véhicule pour le retrouver ici.",
+  "specs": {
+    "year": "Année",
+    "mileage": "Kilométrage",
+    "fuel": "Énergie",
+    "transmission": "Boîte",
+    "power": "Puissance",
+    "body": "Carrosserie"
+  },
+  "whatsappMessage": "Bonjour, je suis intéressé(e) par {{vehicle}} (réf. {{ref}}) : {{url}}"
+}

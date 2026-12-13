@@ -1,0 +1,16 @@
+{
+  "reference": "المرجع {{ref}}",
+  "favoriteAdd": "إضافة إلى المفضلة",
+  "favoriteRemove": "إزالة من المفضلة",
+  "favoritesTitle": "مفضلتي",
+  "favoritesEmpty": "لا توجد سيارات مفضلة بعد. اضغط على القلب في صفحة السيارة لتجدها هنا.",
+  "specs": {
+    "year": "السنة",
+    "mileage": "المسافة المقطوعة",
+    "fuel": "الوقود",
+    "transmission": "علبة السرعات",
+    "power": "القوة",
+    "body": "الهيكل"
+  },
+  "whatsappMessage": "السلام عليكم، أنا مهتم(ة) بـ {{vehicle}} (المرجع {{ref}}): {{url}}"
+}
